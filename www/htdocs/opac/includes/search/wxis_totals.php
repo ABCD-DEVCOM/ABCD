@@ -27,7 +27,7 @@ function get_wxis_totals($bd_list, $db_path, $busqueda, $sufixo_truncagem = '') 
         }
         $busqueda_decode_arr[$base] = $busqueda_decode;
 
-        $query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . $cipar . ".par&Expresion=" . urlencode($busqueda_decode) . $sufixo_truncagem . "&from=1&count=1&Opcion=buscar&lang=" . $lang;
+        $query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar) . "&Expresion=" . urlencode($busqueda_decode) . $sufixo_truncagem . "&from=1&count=1&Opcion=buscar&lang=" . $lang;
         $resultado = wxisLlamar($base, $query, $xWxis . "opac/buscar.xis");
 
         if (is_array($resultado)) {

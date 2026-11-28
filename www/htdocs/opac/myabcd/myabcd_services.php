@@ -154,7 +154,7 @@ function opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base)
     $debug_log[] = "[Val 5a] Duplication: OK";
 
     // [Validation 5b] Is the item available? (Check.xis)
-    $cipar_biblio = $db_path . $actparfolder . "reserve.par";
+    $cipar_biblio = abcd_par_path("reserve");
     $IsisScript_Check = $xWxis . "opac/reserve_update.xis";
     $query_check = "&base=reserve&cipar=$cipar_biblio&ControlNumber=" . urlencode($control_number) . "&UserCode=" . urlencode($user_id);
 
@@ -225,7 +225,7 @@ function opac_GravarReserva($user_id, $user_type, $user_name, $item_base, $contr
     $uctab_res = $db_path . "isisuc.tab";
 
     // Resolves the reserve cipar by copying the secure technique
-    $par_original = $db_path . "par/reserve.par";
+    $par_original = abcd_par_path("reserve");
     $cipar_seguro = $par_original;
     if (file_exists($par_original)) {
         $par_content = file_get_contents($par_original);
@@ -378,7 +378,7 @@ function opac_AtualizarIndiceReserva_Async()
     $actab_res = $db_path . "isisac.tab";
     $uctab_res = $db_path . "isisuc.tab";
 
-    $par_original = $db_path . "par/reserve.par";
+    $par_original = abcd_par_path("reserve");
     $cipar_seguro = $par_original;
 
     if (file_exists($par_original)) {

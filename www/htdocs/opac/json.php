@@ -2,6 +2,7 @@
 session_start();
 ini_set('error_reporting', E_ALL);
 include realpath(__DIR__ . '/../central/config.php');
+include_once realpath(__DIR__ . '/../central/common/inc_par_path.php');
 
 $prefixo = "TW_";
 $letra = $_GET["letra"] ?? '';
@@ -19,7 +20,7 @@ function buscarIndiceBase($base, $letra, $db_path, $xWxis, $ABCD_scripts_path, $
 
     $query_param = "&base=" . $arrHttp["base"];
     $query_param .= "&count=1000";
-    $query_param .= "&cipar=" . $db_path . "par/" . $arrHttp["cipar"];
+    $query_param .= "&cipar=" . abcd_par_path($arrHttp["cipar"], $db_path);
     $query_param .= "&prefijo=" . $prefixo;
     $query_param .= "&letra=" . $letra;
     $query_param .= "&Opcion=diccionario";

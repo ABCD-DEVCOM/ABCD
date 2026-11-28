@@ -34,7 +34,7 @@ global $terBd,$db_path,$LastKey,$bd_list,$path,$xWxis,$meta_encoding, $actparfol
     		}else{
     			$hasta="count=100";
     		}
-			$query = "&base=$bd&cipar=$db_path".$actparfolder."/$bd".".par&Formato=opac.pft&Opcion=diccionario&prefijo=$Prefijo&campo=Palabras&Diccio=$diccio&$hasta";
+			$query = "&base=$bd&cipar=".abcd_par_path($bd)."&Formato=opac.pft&Opcion=diccionario&prefijo=$Prefijo&campo=Palabras&Diccio=$diccio&$hasta";
 			//echo "</select><p>$bd,$query,$xWxis"."opac/ifp.xis"."<br>";
 			$contenido=wxisLlamar($bd,$query,$xWxis."opac/ifp.xis");
 			foreach ($contenido as $t){

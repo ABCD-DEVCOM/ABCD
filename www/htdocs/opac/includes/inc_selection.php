@@ -31,7 +31,7 @@ global $arrHttp,$xWxis, $actparfolder;
 //echo $Expresion." ";
 //echo "<a href=\"javascript:Eliminar('$Expresion')\">eliminar</a>";
 	$Expresion=urlencode($Expresion);
-	$query = "&base=reserve&cipar=$db_path".$actparfolder."/reserve.par&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
+	$query = "&base=reserve&cipar=".abcd_par_path("reserve")."&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
 	if ($Sort==""){
 		$IsisScript=$xWxis."opac/buscar.xis";
 	}else{
@@ -97,7 +97,7 @@ global $total_registros,$xWxis,$galeria,$yaidentificado,$msgstr,$arrHttp, $actpa
    	$Pft=$Fmt_reserva.'`#$$$#`,';
     $Pft.=$Fmt_control.'`#$$$#`,';
 	$Pft.="@".$fconsolidado.".pft,";
-	$query = "&base=$base&cipar=$db_path".$actparfolder."/$cipar.par&Mfn=$Lista_Mfn&Formato=$Pft&Opcion=buscar&lang=".$_REQUEST["lang"];
+	$query = "&base=$base&cipar=".abcd_par_path($cipar)."&Mfn=$Lista_Mfn&Formato=$Pft&Opcion=buscar&lang=".$_REQUEST["lang"];
 	//echo "$query<br>";
 	$resultado=wxisLlamar($base,$query,$xWxis."opac/imprime_sel.xis");
 
@@ -142,7 +142,7 @@ global $total_registros,$xWxis,$galeria,$yaidentificado,$msgstr,$arrHttp, $actpa
 			if (isset($f[3]))
 				$reverse="ON";
 			$IsisScript=$xWxis."opac/buscar.xis";
-			$query = "&cipar=$db_path".$actparfolder."/$bd_ref.par&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&count=90000&lang=".$_REQUEST["lang"];
+			$query = "&cipar=".abcd_par_path($bd_ref)."&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&count=90000&lang=".$_REQUEST["lang"];
 			if ($reverse!=""){
 				$query.="&reverse=On";
 			}
