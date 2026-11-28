@@ -47,7 +47,7 @@ if (isset($_REQUEST["modo"]) and $_REQUEST["modo"] == "integrado") {
 		$letra = urlencode(substr($letra, 0, 50));
 
 		// CORREÇÃO DE CAMINHO: Remove a barra forçada antes de $cipar
-		$query = "&base=" . $base . "&cipar=$db_path" . $actparfolder . $cipar . ".par" . "&Opcion=$Opcion&prefijo=$Prefijo" . "&letra=$letra" . "&posting=" . $_REQUEST["posting"];
+		$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar) . "&Opcion=$Opcion&prefijo=$Prefijo" . "&letra=$letra" . "&posting=" . $_REQUEST["posting"];
 		$query .= "&count=100";
 
 		$contenido = wxisLLamar($base, $query, $IsisScript);
@@ -114,7 +114,7 @@ foreach ($bd_list as $base => $value) {
 	$letra = urlencode(substr($_REQUEST["letra"], 0, 50));
 
 	// CORREÇÃO: Caminho limpo para o .par
-	$query = "&base=" . $base . "&cipar=$db_path" . $actparfolder . $cipar . ".par" . "&Opcion=$Opcion&prefijo=$Prefijo" . "&letra=$letra" . "&posting=" . $_REQUEST["posting"];
+	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar) . "&Opcion=$Opcion&prefijo=$Prefijo" . "&letra=$letra" . "&posting=" . $_REQUEST["posting"];
 
 	if (isset($_REQUEST["modo"]) and $_REQUEST["modo"] == "integrado")
 		$query .= "&count=100";

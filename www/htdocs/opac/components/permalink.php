@@ -43,7 +43,7 @@ $key_expr = $Pref_key . $key_k;
 
 
 // 3. ENCONTRA O MFN DO REGISTRO
-$query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . $base . ".par&Expresion=" . urlencode($key_expr) . "&count=1&Formato=mfn/&lang=" . $lang;
+$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Expresion=" . urlencode($key_expr) . "&count=1&Formato=mfn/&lang=" . $lang;
 $resultado = wxisLlamar($base, $query, $xWxis . "opac/buscar.xis");
 
 $mfn = null;

@@ -207,7 +207,7 @@ try {
     if ($active_format === null) $active_format = $base;
 
     // 3. Buscar o HTML do registro usando wxisLlamar e imprimir.xis
-    $cipar = $db_path . $actparfolder . $base . ".par";
+    $cipar = abcd_par_path($base);
     $resultado = null;
     $IsisScript = $xWxis;
     $formato_pft_final = null; // Guarda o nome do PFT a ser usado
@@ -269,7 +269,7 @@ try {
                         if (isset($f[3]))
                             $reverse = "ON";
                         $IsisScript = $xWxis . "opac/buscar.xis";
-                        $query = "&cipar=" . $db_path . $actparfolder . "/$bd_ref.par&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=90000&lang=" . $_REQUEST["lang"];
+                        $query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=90000&lang=" . $_REQUEST["lang"];
                         if ($reverse != "") {
                             $query .= "&reverse=On";
                         }

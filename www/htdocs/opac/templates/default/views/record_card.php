@@ -77,7 +77,7 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
     ";
 
     // 4. Executa a chamada ao WXIS usando o seu `unique.xis`
-    $query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . $base . ".par&Mfn=" . $mfn . "&Opcion=directa&Expresion=" . urlencode($Expresion) . "&Formato=" . urlencode($pft_dinamico) . "&lang=" . $lang;
+    $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $mfn . "&Opcion=directa&Expresion=" . urlencode($Expresion) . "&Formato=" . urlencode($pft_dinamico) . "&lang=" . $lang;
     $resultado = wxisLlamar($base, $query, $xWxis . "opac/unique.xis");
 
     // 5. Gera o HTML do botão "Ver Detalhes"
@@ -115,7 +115,7 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
                     if (isset($f[3]))
                         $reverse = "ON";
                     $IsisScript = $xWxis . "opac/buscar.xis";
-                    $query = "&cipar=" . $db_path . $actparfolder . "/$bd_ref.par&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=100&lang=" . $_REQUEST["lang"];
+                    $query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=100&lang=" . $_REQUEST["lang"];
                     if ($reverse != "") {
                         $query .= "&reverse=On";
                     }

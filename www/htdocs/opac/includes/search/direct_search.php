@@ -73,7 +73,7 @@ function searchDirect($bd_list, $db_path, $Expresion, $termo_livre, $Expr_faceta
         }
 
         // Modificando o count= para carregar apenas até o limite (ou total, se menor)
-        $query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . $base . ".par&Expresion=" . urlencode($busqueda_decode_arr[$base]) . $sufixo_truncagem . "&from=1&count=" . $fetch_count . "&Formato=" . urlencode($pft_relevancia) . "&lang=" . $lang;
+        $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Expresion=" . urlencode($busqueda_decode_arr[$base]) . $sufixo_truncagem . "&from=1&count=" . $fetch_count . "&Formato=" . urlencode($pft_relevancia) . "&lang=" . $lang;
 
         $resultado_completo = wxisLlamar($base, $query, $xWxis . "opac/buscar.xis");
 

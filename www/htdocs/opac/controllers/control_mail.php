@@ -68,7 +68,7 @@ foreach ($seleccion as $base => $value) {
 	foreach ($value as $mfn_X) {
 		$Mfn = "'$mfn_X'";
 		$contador = $contador + 1;
-		$query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . "/" . $base . ".par&Mfn=" . $Mfn . "&Formato=" . $Pft . "&Opcion=buscar&lang=" . $_REQUEST["lang"];
+		$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $Mfn . "&Formato=" . $Pft . "&Opcion=buscar&lang=" . $_REQUEST["lang"];
 		//echo "$query<br>";
 		$resultado = wxisLlamar($base, $query, $xWxis . "opac/imprime_sel.xis");
 		foreach ($resultado as $contenido) $mensaje .= $contenido;

@@ -221,7 +221,7 @@ class ToolButtons
                             // Monta consulta para pegar APENAS o campo desejado para este MFN
                             // Usamos Formato=$action_data (ex: v14)
                             $query_fetch = "&base=" . $base .
-                                "&cipar=" . $db_path . $actparfolder . $base . ".par" .
+                                "&cipar=" . abcd_par_path($base) .
                                 "&Expresion=Mfn=" . $mfn_sem_zeros .
                                 "&from=1&count=1" .
                                 "&Formato=" . urlencode($action_data) .

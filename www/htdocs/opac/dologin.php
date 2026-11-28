@@ -61,7 +61,7 @@ if (empty($login_input) || empty($password_input)) {
 
 // --- 3. 3. Authentication Logic (Calling the new login.xis) ---
 $base = "users";
-$cipar = $db_path . $actparfolder . $base . ".par";
+$cipar = abcd_par_path($base);
 $query = "&base=$base&cipar=$cipar&login=" . urlencode($login_input) . "&password=" . urlencode($password_input) . "&lang=" . $lang;
 $IsisScript = $xWxis . "opac/login.xis";
 

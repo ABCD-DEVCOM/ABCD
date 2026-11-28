@@ -14,7 +14,7 @@ function opac_precheck_record($base, $mfn)
             return 'show';
         }
         $restriction_field_tag = "v" . $OPAC_RESTRICTION['restriction_field'];
-        $cipar_check = $db_path . $actparfolder . $base . ".par";
+        $cipar_check = abcd_par_path($base);
         $IsisScript = $xWxis . "opac/unique.xis";
         $query = "&base=$base&cipar=$cipar_check&Mfn=$mfn&Formato=" . urlencode("$restriction_field_tag") . "&lang=" . $lang;
         $result_check = wxisLlamar($base, $query, $IsisScript);

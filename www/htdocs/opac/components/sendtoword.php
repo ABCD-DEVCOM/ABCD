@@ -82,7 +82,7 @@ foreach ($seleccion as $base => $value) {
     		}
     	}
     }
-	$query = "&base=".$base."&cipar=$db_path".$actparfolder."/$base".".par&Mfn=$lista_mfn&Formato=@$fconsolidado.pft&lang=".$_REQUEST["lang"];
+	$query = "&base=".$base."&cipar=".abcd_par_path($base)."&Mfn=$lista_mfn&Formato=@$fconsolidado.pft&lang=".$_REQUEST["lang"];
 	$resultado=wxisLlamar($base,$query,$xWxis."opac/imprime_sel.xis");
 
 	        if (is_array($resultado)) {
@@ -100,7 +100,7 @@ foreach ($seleccion as $base => $value) {
 	                        if (isset($f[3]))
 	                            $reverse = "ON";
 	                        $IsisScript = $xWxis . "opac/buscar.xis";
-	                        $query = "&cipar=" . $db_path . $actparfolder . "/$bd_ref.par&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=90000&lang=" . $_REQUEST["lang"];
+	                        $query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=90000&lang=" . $_REQUEST["lang"];
 	                        if ($reverse != "") {
 	                            $query .= "&reverse=On";
 	                        }

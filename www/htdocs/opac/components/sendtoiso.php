@@ -51,7 +51,7 @@ foreach ($seleccion as $base=>$value){
 			$lista_mfn.="/,'$mfn'";
 	}
 	//$lista_mfn.="/,";
-	$query = "&base=".$base."&cipar=$db_path".$actparfolder."/$base".".par&Seleccionados=$lista_mfn&Opcion=seleccionados&lang=".$lang;
+	$query = "&base=".$base."&cipar=".abcd_par_path($base)."&Seleccionados=$lista_mfn&Opcion=seleccionados&lang=".$lang;
 	//echo $query;//die;
 	$resultado=wxisLlamar($base,$query,$xWxis."opac/export_txt.xis");
 

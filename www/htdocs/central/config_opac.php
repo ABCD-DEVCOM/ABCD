@@ -16,6 +16,7 @@
 * 2025-11-25 rogercgui Added file_exists checks for .def files to prevent errors
 * 2025-12-10 rogercgui Major refactor of multi-context logic and path resolution
 * 2026-03-04 rogercgui Added critical protections to prevent OPAC settings from breaking Central
+* 2026-11-28 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
 * 
 */
 
@@ -42,6 +43,9 @@ if (!$is_central_context) {
 	include realpath(__DIR__ . '/../central/config_inc_check.php');
 	include realpath(__DIR__ . '/../central/config.php');
 }
+
+// Resolution of the location of the <base>.par files (see abcd_par_path())
+include_once realpath(__DIR__ . '/common/inc_par_path.php');
 // =========================================================================
 //  BLOCK 2: USER CONFIGURATION (EDIT HERE)
 // =========================================================================
