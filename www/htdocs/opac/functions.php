@@ -39,23 +39,27 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     }
 }
 
-if (isset($_SESSION['LAST_ACTIVITY'])) {
+// The PHP session is shared with ABCD Central (config_opac.php starts it
+// before session_name() above can take effect), so on timeout only the OPAC
+// user data is removed. Destroying the whole session here logged the
+// librarian out of Central when returning from the OPAC.
+// OPAC_LAST_ACTIVITY is OPAC-only: Central does not update it.
+$opac_session_keys = ['user_id', 'user_name', 'user_photo', 'user_type', 'captcha_validated'];
+
+if (isset($_SESSION['OPAC_LAST_ACTIVITY'])) {
 
     // Checks whether the inactivity time has passed $session_timeout
-    if ((time() - $_SESSION['LAST_ACTIVITY']) > $session_timeout) {
-
-        // Se o tempo passou, destrói a sessão antiga
-        session_unset();     // Remove todas as variáveis da sessão (ex: user_id)
-        session_destroy();   // Destrói os dados da sessão no servidor
-
-        // Inicia uma nova sessão limpa (para o usuário como visitante)
-        session_start();
+    if ((time() - $_SESSION['OPAC_LAST_ACTIVITY']) > $session_timeout) {
+        // Logs out the OPAC user (visitor again), keeping Central data intact
+        foreach ($opac_session_keys as $key) {
+            unset($_SESSION[$key]);
+        }
     }
 }
 
-// Updates the 'last activity' timestamp to the CURRENT time.
+// Updates the OPAC 'last activity' timestamp to the CURRENT time.
 // This happens on EVERY page load, resetting the timer.
-$_SESSION['LAST_ACTIVITY'] = time();
+$_SESSION['OPAC_LAST_ACTIVITY'] = time();
 
 foreach (glob($Web_Dir."classes/*.php") as $filename) {
     include $filename;
