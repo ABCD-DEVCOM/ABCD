@@ -4,6 +4,11 @@ ini_set('error_reporting', E_ALL);
 include realpath(__DIR__ . '/../central/config.php');
 include_once realpath(__DIR__ . '/../central/common/inc_par_path.php');
 
+// PERFORMANCE: this script only reads the session. Releasing the lock lets the
+// autocomplete run while a search is still being built (PHP locks the session
+// file for the whole request, so these requests used to wait for each other).
+session_write_close();
+
 $prefixo = "TW_";
 $letra = $_GET["letra"] ?? '';
 
