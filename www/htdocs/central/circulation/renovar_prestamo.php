@@ -23,7 +23,7 @@ function dateDiff($dformat, $endDate, $beginDate)
 $inventario="TR_P_".trim($arrHttp["searchExpr"]);
 if (!isset($arrHttp["base"])) $arrHttp["base"]="trans";
 $Formato="v10'|'v12'|'v15'|'v20'|'v30'|'v35'|'v40'|'v45'|'v70'|'v80'|'v90'|'v95'|'v98'|'v100/";
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["base"].".par&count=1&Expresion=".$inventario."&Pft=$Formato";
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&count=1&Expresion=".$inventario."&Pft=$Formato";
 $contenido="";
 $IsisScript=$xWxis."buscar_ingreso.xis";
 include("../common/wxis_llamar.php");
@@ -130,7 +130,7 @@ if ($Total==0){
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar_registro.xis";
 	$Formato="";
-	$query = "&base=trans&cipar=$db_path"."par/trans.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
+	$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
 	include("../common/wxis_llamar.php");
     Regresar("");
 die;

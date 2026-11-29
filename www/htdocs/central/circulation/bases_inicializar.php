@@ -52,7 +52,7 @@ echo "<font color=white>&nbsp; &nbsp; Script: circulacion/bases_inicializar.php"
 <?php
 $bd=$arrHttp["base"];
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=".$bd."&cipar=$db_path"."par/".$bd.".par&Opcion=inicializar";
+$query = "&base=".$bd."&cipar=" . abcd_par_path($bd) . "&Opcion=inicializar";
 include("../common/wxis_llamar.php");
 echo "<p>$bd :";
 foreach ($contenido as $value) echo "$value<br>";

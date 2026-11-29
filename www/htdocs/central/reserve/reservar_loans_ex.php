@@ -33,7 +33,7 @@ function MostrarRegistroCatalografico($CN){global $msgstr,$arrHttp,$db_path,$xW
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	foreach ($contenido as $value){
 		if (substr($value,0,8)!="[TOTAL:]")			echo $value."\n";	}
@@ -61,7 +61,7 @@ global $xWxis,$Wxis,$wxisUrl,$db_path,$msgstr;
 	MostrarRegistroCatalografico($NC);
 //SE DETERMINA SI EL USUARIO NO TIENE YA RESERVADO ESE OBJETO
 	$IsisScript=$xWxis."cipres_usuario.xis";
-	$query="&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=CU_".$usuario."&Pft=v10'|'v15'|',v20'|'v30/";
+	$query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=CU_".$usuario."&Pft=v10'|'v15'|',v20'|'v30/";
 	include("../common/wxis_llamar.php");
 	$num_reservas=0;
 	$yareservado="N";
@@ -176,7 +176,7 @@ $np=0;
 // se presenta la  información del usuario
 $formato_us=$db_path."users/loans/".$_SESSION["lang"]."/loans_usdisp.pft";
 if (!file_exists($formato_us)) $formato_us=$db_path."users/loans/".$lang_db."/loans_usdisp.pft";
-$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path/par/users.par&Formato=".$formato_us;
+$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Formato=".$formato_us;
 $contenido="";
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");
@@ -187,7 +187,7 @@ foreach ($contenido as $linea){
 $formato_obj=$db_path."trans/pfts/".$_SESSION["lang"]."/loans_display.pft";
 if (!file_exists($formato_obj)) $formato_obj=$db_path."trans/pfts/".$lang_db."/loans_display.pft";
 $Pft="v40/";
-$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=".$Pft;
+$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=".$Pft;
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");
 $prestamos=array();

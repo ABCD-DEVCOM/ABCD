@@ -90,7 +90,7 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl;
 	// 200:Fecha en que se ejecut� la reserva y se prest� el item al usuario
 	$Pft=urlencode("f(mfn,6,0)'|'v10'|'v30'|'v31'|'v40'|'v60'|'v130'|'v200,'|',v1/");
 	$Expresion=urlencode("CN_".$catalog_db."_".$control_number." AND (ST_3 or ST_0)");
-	$query="&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=$Expresion&Pft=$Pft";
+	$query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$reservas=array();
 	$reservas_3=array();
@@ -157,7 +157,7 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl;
 		$catalog_db=strtolower($catalog_db);
 		$pft_ni="(".$pft_ni."/)";
 	}
-	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=$db_path"."par/$catalog_db.par&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
+	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=" . abcd_par_path($catalog_db) . "&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
 	include("../common/wxis_llamar.php");
 	$obj=array();
 	foreach ($contenido as $value){
@@ -267,7 +267,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_ni,$pft_nc,$
     // control number||database||inventory||main||branch||type||volume||tome
 	}
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copies_title=array();
@@ -349,7 +349,7 @@ if (count($prestamos)>0) $ec_output.= "<strong><a href=javascript:DevolverRenova
 //Se obtiene el codigo, tipo y vigencia del usuario
 $formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig;
 $formato=urlencode($formato);
-$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path".$actparfolder."users.par&Pft=$formato";
+$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");
 $user="";

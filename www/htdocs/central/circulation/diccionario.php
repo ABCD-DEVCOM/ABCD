@@ -26,7 +26,7 @@ global $arrHttp,$terBd,$xWxis,$wxisUrl,$db_path,$Wxis;
 	$Prefijo=$arrHttp["prefijo"];
 	$IsisScript= $xWxis."ifp.xis";
 	$arrHttp["Formato"]="";
-	$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Formato=".$arrHttp["Formato"]."&Opcion=".$arrHttp["Opcion"]."&prefijo=".$arrHttp["prefijo"]."&campo=".$arrHttp["campo"]."&Diccio=".$arrHttp["Diccio"]."&prologo=".$arrHttp["prologo"]."&LastKey=".$arrHttp["LastKey"];
+	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Formato=".$arrHttp["Formato"]."&Opcion=".$arrHttp["Opcion"]."&prefijo=".$arrHttp["prefijo"]."&campo=".$arrHttp["campo"]."&Diccio=".$arrHttp["Diccio"]."&prologo=".$arrHttp["prologo"]."&LastKey=".$arrHttp["LastKey"];
 	include("../common/wxis_llamar.php");
 	foreach ($contenido as $linea){
 		$pre=trim(substr($linea,0,strlen($arrHttp["prefijo"])));

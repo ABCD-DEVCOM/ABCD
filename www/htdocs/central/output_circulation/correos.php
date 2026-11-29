@@ -110,7 +110,7 @@ foreach ($ex as $Mfn){
 		if (isset($_REQUEST["pft"])){			$Formato=$_REQUEST["pft"];		}else{			$Formato=$db_path."trans/pfts/".$_SESSION["lang"]."/mail_dev";		}		$icuenta=$icuenta+1;
 		if ($icuenta>$_REQUEST["count"] and $_REQUEST["count"]!=0) break;
 		if (isset($_REQUEST["base"])) {			$base=$_REQUEST["base"];		}else{			$base="trans";		}
-        $query = "&base=$base&cipar=$db_path"."par/$base.par&from=$Mfn$&to=$Mfn&Formato=$Formato";
+        $query = "&base=$base&cipar=" . abcd_par_path($base) . "&from=$Mfn$&to=$Mfn&Formato=$Formato";
 		$correo=LlamarWxis($query,$IsisScript);
 		$correo=implode("\n",$correo);
 		if (trim($correo)!=""){			$datos=explode('$$$',$correo);

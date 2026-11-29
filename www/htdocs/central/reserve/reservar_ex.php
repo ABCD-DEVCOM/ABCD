@@ -91,7 +91,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp;
 	$IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 	$Expresion=urlencode($Expresion);
 	$Pft="v10'|'v15'|'v20'|'v30,'|',v130'|',v200,'|',v1,'|',v40/";
-	$query = "&Opcion=disponibilidad&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=".$Expresion."&Pft=$Pft";
+	$query = "&Opcion=disponibilidad&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=".$Expresion."&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$user_reserves=array();
 	$total_reserves=0;
@@ -125,7 +125,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$prefix_cn,$lang_db,$permitir_res
 	$permitir_reserva="S";
 	if (file_exists($formato_reserva)){
 		$formato_obj=$formato_reserva;
-		$query = "&Opcion=disponibilidad&base=". strtolower($db)."&cipar=$db_path"."par/$db.par&Expresion=".$Expresion."&Pft=@$formato_obj";
+		$query = "&Opcion=disponibilidad&base=". strtolower($db)."&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=@$formato_obj";
 		include("../common/wxis_llamar.php");
 		foreach ($contenido as $linea){
 			if (trim($linea)=="NO"){
@@ -138,7 +138,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$prefix_cn,$lang_db,$permitir_res
 	if (!file_exists($formato_obj)) {
 		$formato_obj=$db_path."$db/loans/".$lang_db."/loans_display.pft";
 	}
-	$query = "&Opcion=disponibilidad&base=". strtolower($db)."&cipar=$db_path"."par/$db.par&Expresion=".$Expresion."&Pft=@$formato_obj";
+	$query = "&Opcion=disponibilidad&base=". strtolower($db)."&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=@$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$titulo="";
@@ -174,7 +174,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$msgstr,$session;
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."crear_registro.xis";
 	$Pft="v10'|'v12'|'v15'|'v20'|'v30'|'v31'|'v32'|',v40";
-	$query = "&base=reserve&cipar=$db_path"."par/reserve.par&login=".$login."&Pft=$Pft&ValorCapturado=".$ValorCapturado;
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=".$login."&Pft=$Pft&ValorCapturado=".$ValorCapturado;
 	//Se graba el log de prestamos
 	if (file_exists($db_path."logtrans/data/logtrans.mst")){
 		$datos_trans["BD"]=$arrHttp["base"];
@@ -244,7 +244,7 @@ $uskey=$t[0];
 //Se obtiene el código, tipo y vigencia del usuario
 $formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig;
 $formato=urlencode($formato);
-$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path"."par/users.par&Pft=$formato";
+$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 $contenido="";
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");

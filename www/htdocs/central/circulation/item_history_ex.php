@@ -44,7 +44,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$msgstr,$lang_db;
 		if (isset($arrHttp["volumen"])) $query.="V:".$arrHttp["volumen"];
 		if (isset($arrHttp["numero"])) $query.="N:".$arrHttp["numero"];
 	}
-	$query.="&base=trans&cipar=$db_path"."par/trans.par&Formato=".$formato_obj."&reverse=ON";
+	$query.="&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj."&reverse=ON";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$tr_prestamos=array();

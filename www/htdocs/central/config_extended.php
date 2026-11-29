@@ -3,7 +3,10 @@
 20210801 fho4abcd Check valid values unicode (0/1), lineends
 20210801 fho4abcd MULTIPLE_DB_FORMATS always "Y
 20220128 fho4abcd Remove MULTIPLE_DB_FORMATS
+20261128 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
 */
+// Resolution of the location of the <base>.par files (see abcd_par_path())
+include_once(realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR . "common" . DIRECTORY_SEPARATOR . "inc_par_path.php");
 //SE LEEN PARÁMETROS ADICIONALES DE abcd.def
 
 if (!isset($dirtree)) $dirtree=0;

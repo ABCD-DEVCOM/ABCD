@@ -70,7 +70,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_in,$pft_nc,$
 //	$formato_obj=$db_path."biblo/loans/".$_SESSION["lang"]."/loans_display.pft";
 //	if (!file_exists($formato_obj)) $formato_obj=$db_path."biblo/loans/".$lang_db."/loans_display.pft";
 	$formato_obj.=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copies_title=array();
@@ -146,7 +146,7 @@ $uskey=$t[0];
 //Se obtiene el código, tipo y vigencia del usuario
 $formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig;
 $formato=urlencode($formato);
-$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path"."par/users.par&Pft=$formato";
+$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 $contenido="";
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");
@@ -244,7 +244,7 @@ $fecha=date("Ymd");
 $Expresion="ON_X_".$arrHttp["ctrl_num"]."_".$fecha."_".$arrHttp["usuario"];
 $IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 $Expresion=urlencode($Expresion);
-$query = "&base=trans&cipar=$db_path"."par/trans.par&Expresion=".$Expresion;
+$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&Expresion=".$Expresion;
 include("../common/wxis_llamar.php");
 $value=implode("",$contenido);
 if (substr($value,0,9)!='$$TOTAL:0'){
@@ -282,7 +282,7 @@ $num_copias=count($copies_title);
 $Expresion="ON_P_".$arrHttp["ctrl_num"];
 $IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 $Expresion=urlencode($Expresion);
-$query = "&base=trans&cipar=$db_path"."par/trans.par&Expresion=".$Expresion."&Pft=v40/";
+$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&Expresion=".$Expresion."&Pft=v40/";
 include("../common/wxis_llamar.php");
 $copias_prestadas=0;
 $copias_pres=array();
@@ -302,7 +302,7 @@ foreach ($contenido as $value) {
 $Expresion="CN_".$arrHttp["ctrl_num"];
 $IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 $Expresion=urlencode($Expresion);
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=".$Expresion."&Pft=v40/";
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=".$Expresion."&Pft=v40/";
 include("../common/wxis_llamar.php");
 $copias_reservadas=0;
 foreach ($contenido as $value) {
@@ -331,7 +331,7 @@ $f_dev=FechaDevolucion(1,"D","");
 
 $ValorCapturado="<10 0>".$arrHttp["usuario"]."</10><20 0>".$arrHttp["ctrl_num"]."</20><30 0>".date('Ymd')."</30><31 0>".date("H:i:s")."<32 0>web</32><40 0>".substr($f_dev,0,8)."</40>";
 $IsisScript=$xWxis."actualizar.xis";
-$query = "&base=reserve&cipar=$db_path" . "par/reserve.par&path_db=$db_path&login=abcd&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;include("../common/wxis_llamar.php");
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&path_db=$db_path&login=abcd&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;include("../common/wxis_llamar.php");
 foreach ($contenido as $linea){
 	if (substr($linea,0,4)=="MFN:") {
     	$arrHttp["Mfn"]=trim(substr($linea,4));

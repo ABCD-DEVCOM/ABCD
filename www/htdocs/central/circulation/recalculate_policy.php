@@ -16,7 +16,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_
 		$Expresion=$prefix_cn.$nc;
 	}
     $bib_db=strtolower($bib_db);
-	$query = "&Opcion=disponibilidad&base=".$bib_db."&cipar=".$db_path.$actparfolder.$bib_db.".par&Expresion=".$Expresion."&Pft=".urlencode($item);
+	$query = "&Opcion=disponibilidad&base=".$bib_db."&cipar=" . abcd_par_path($bib_db) . "&Expresion=".$Expresion."&Pft=".urlencode($item);
 	include("../common/wxis_llamar.php");
 	$obj="";
 	foreach ($contenido as $value){
@@ -121,7 +121,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_
 		$Formato="&Formato=$Formato";
 		$Pft="mfn/";
 	}
-	$query = "&base=trans&cipar=$db_path".$actparfolder."trans.par&login=".$login."$Formato&ValorCapturado=".$ValorCapturado;
+	$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$login."$Formato&ValorCapturado=".$ValorCapturado;
 
 
 

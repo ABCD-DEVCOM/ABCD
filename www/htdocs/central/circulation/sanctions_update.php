@@ -96,7 +96,7 @@ switch ($arrHttp["type"]){
 $ValorCapturado.="<120>".$_SESSION["login"]."^d".date("Ymd h:i A")."</120>";
 $ValorCapturado=urlencode($ValorCapturado);
 $IsisScript=$xWxis."crear_registro.xis";
-$query = "&base=suspml&cipar=$db_path".$actparfolder."suspml.par&login=".$_SESSION["login"]."&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
+$query = "&base=suspml&cipar=" . abcd_par_path("suspml") . "&login=".$_SESSION["login"]."&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
 
 if (file_exists($db_path."logtrans/data/logtrans.mst")){
 	require_once("../circulation/grabar_log.php");

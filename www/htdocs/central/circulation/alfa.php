@@ -49,7 +49,7 @@ if (!isset($arrHttp["prefijo"]))$arrHttp["prefijo"]="";
 if (!isset($arrHttp["capturar"]))$arrHttp["capturar"]="";
 if (!isset($arrHttp["capturar"]))$arrHttp["capturar"]="";
 if (!isset($arrHttp["pref"]))$arrHttp["pref"]=$arrHttp["prefijo"];
-  	$query = "?xx=".$arrHttp["base"] ."&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"]."&prefijo=".$arrHttp["prefijo"]."&pref=".$arrHttp["pref"]."&formato_e=".urlencode($arrHttp["formato_e"]);
+  	$query = "?xx=".$arrHttp["base"] ."&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"]."&prefijo=".$arrHttp["prefijo"]."&pref=".$arrHttp["pref"]."&formato_e=".urlencode($arrHttp["formato_e"]);
 	putenv('REQUEST_METHOD=GET');
 	putenv('QUERY_STRING='.$query);
 	$contenido="";

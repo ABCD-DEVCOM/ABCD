@@ -61,7 +61,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$config_date_format,$actparfolder;
 	$IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 	$Expresion=urlencode($Expresion);
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=".$Expresion."&Pft=$formato_ex";
+	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=".$Expresion."&Pft=$formato_ex";
 	include("../common/wxis_llamar.php");
 	$loanobjects=array();
 	$ix=0;
@@ -87,7 +87,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis;
     	$Expresion="IN_".$inventory;
    		$Expresion=urlencode($Expresion);
 
-		$query = "&Opcion=disponibilidad&base=copies&cipar=$db_path"."par/copies.par&Expresion=".$Expresion."&Pft=$formato_ex";
+		$query = "&Opcion=disponibilidad&base=copies&cipar=" . abcd_par_path("copies") . "&Expresion=".$Expresion."&Pft=$formato_ex";
 		include("../common/wxis_llamar.php");
 		$nc="";
         foreach ($contenido as $linea){
@@ -100,7 +100,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis;
         if ($nc==""){  //se obtiene el número de control desde loanobjects
         	$Expresion="IN_".$inventory;
    			$Expresion=urlencode($Expresion);
-			$query = "&Opcion=disponibilidad&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=".$Expresion."&Pft=$formato_ex";
+			$query = "&Opcion=disponibilidad&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=".$Expresion."&Pft=$formato_ex";
 			include("../common/wxis_llamar.php");
 			$nc="";
         	foreach ($contenido as $linea){
@@ -119,7 +119,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis;
     $formato_ex="v1'|'v10'|'v30'|',v200^a,|-|v200^b/";
 	//se ubican las copias del título
 	$Expresion=urlencode($Expresion);
-	$query = "&Opcion=disponibilidad&base=copies&cipar=$db_path"."par/copies.par&Expresion=".$Expresion."&Pft=$formato_ex";
+	$query = "&Opcion=disponibilidad&base=copies&cipar=" . abcd_par_path("copies") . "&Expresion=".$Expresion."&Pft=$formato_ex";
 	include("../common/wxis_llamar.php");
 	$ix=0;
 	foreach ($contenido as $linea){
@@ -164,7 +164,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_in,$pft_nc,$
 	$Expresion=urlencode($Expresion);
 	$formato_obj=$db_path."$db/loans/".$_SESSION["lang"]."/loans_display.pft";
 	if (!file_exists($formato_obj)) $formato_obj=$db_path."$db/loans/".$lang_db."/loans_display.pft";
-	$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path"."par/$db.par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$titulo="";

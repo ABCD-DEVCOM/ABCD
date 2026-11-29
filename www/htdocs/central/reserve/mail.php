@@ -82,7 +82,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db;
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	foreach ($contenido as $value){
@@ -183,12 +183,12 @@ $Pft="v15`$$$`V20`$$$`V10, `$$$`V30,`$$$`V40,`$$$`V1".'`$$$`f(mfn,1,0)`$$$`,@'.$
 $ValorCapturado ="d1d60d40<1 0>3</1>";
 $ValorCapturado.="<60 0>$fecha_inicio</60><40 0>$fdev</40>";
 $ValorCapturado=urlencode($ValorCapturado);
-$query="&base=reserve&cipar=$db_path"."par/reserve.par&ValorCapturado=$ValorCapturado&Opcion=actualizar&Mfn=".$arrHttp["Mfn"]."&login=".$_SESSION["login"];
+$query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&ValorCapturado=$ValorCapturado&Opcion=actualizar&Mfn=".$arrHttp["Mfn"]."&login=".$_SESSION["login"];
 $IsisScript=$xWxis."actualizar.xis";
 $contenido=LlamarWxis($IsisScript,$query);
 //foreach($contenido as $value) echo "$value<br>";
 
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=".$Pft;
 $IsisScript=$xWxis."leer_mfnrange.xis";
 $contenido=LlamarWxis($IsisScript,$query);
 //foreach($contenido as $value) echo "$value<br>";

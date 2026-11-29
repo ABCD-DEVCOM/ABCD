@@ -59,7 +59,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db;
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	foreach ($contenido as $value){
@@ -86,7 +86,7 @@ $Pft="v15`$$$`V20`$$$`V10, `$$$`V30,`$$$`V40,`$$$`V1".'`$$$`f(mfn,1,0)`$$$`,@'.$
 //v30: Fecha de reserva
 //v40: Esperar hasta
 //v1:  Situacion
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=".$Pft;
 $IsisScript=$xWxis."leer_mfnrange.xis";
 $contenido=LlamarWxis($IsisScript,$query);
 

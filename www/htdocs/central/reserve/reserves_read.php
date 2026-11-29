@@ -21,7 +21,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Centra
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	if (isset($CentralPath))
     	include($CentralPath."common/wxis_llamar.php");
     else
@@ -107,7 +107,7 @@ v1/    ";
 		//v200 Fecha en la cual se procesó el préstamo
 		//v15 Base de datos
 		//v20 Número de control
-    $query="&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=$Expresion&Pft=$Formato";
+    $query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Pft=$Formato";
     if (isset($CentralPath))
     	include($CentralPath."common/wxis_llamar.php");
     else

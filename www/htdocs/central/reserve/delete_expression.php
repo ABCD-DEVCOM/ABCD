@@ -14,7 +14,7 @@ $script_php="../output_circulation/rs01.php";
 
 $IsisScript=$xWxis."eliminarregistro_busqueda.xis";
 $Formato="";
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&login=".$_SESSION["login"]."&Expresion=".$arrHttp["Expresion"];
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=".$_SESSION["login"]."&Expresion=".$arrHttp["Expresion"];
 include("../common/wxis_llamar.php");
 //foreach ($contenido as $value) echo "****$value<br>";die;
 ?>

@@ -145,7 +145,7 @@ global $db_path,$xWxis,$arrHttp,$pft_ustype,$pft_usdisp,$msgstr;
 	//Se obtiene el código, tipo y vigencia del usuario
 	$formato=$pft_ustype.'\'$$\''.$pft_usdisp;
 	$formato=urlencode($formato);
-	$query = "&Expresion=".trim($uskey).$usuario."&base=users&cipar=$db_path"."par/users.par&Pft=$formato";
+	$query = "&Expresion=".trim($uskey).$usuario."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 	$contenido="";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
@@ -188,7 +188,7 @@ function LocalizarTransacciones($control_number,$prefijo){
 global $db_path,$xWxis,$wxisUrl,$arrHttp,$lang;
 	$formato_obj=$db_path."trans/pfts/".$_SESSION["lang"]."/loans_display.pft";
 	if (!file_exists($formato_obj)) $formato_obj=$db_path."trans/pfts/".$lang."/loans_display.pft";
-	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=$db_path"."par/trans.par&Formato=".$formato_obj;
+	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();
@@ -278,7 +278,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr;
 	$formato_ex="(if p(v959) then v959^i,'||',v959^o/ fi)";
     // control number||database||inventory||main||branch||type||volume||tome
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$res=DeterminarItems($contenido,$politica,$tipoUsuario,$prestamos,$msgstr);
 	$copies_title=$res[0];
@@ -338,7 +338,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr,$lang_db;
 	//READ LOANOBJECT DATABASE TO GET THE RECORD WITH THE ITEMS OF THE TITLE
 	$IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 	$Expresion=urlencode($Expresion);
-	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
+	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
 	include("../common/wxis_llamar.php");
 	$res=DeterminarItems($contenido,$politica,$tipoUsuario,$prestamos,$msgstr);
 	$copies_title=$res[0];
@@ -549,7 +549,7 @@ global $arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Expresion;
 	if (!isset($arrHttp["Formato"]))$arrHttp["Formato"]="ALL";
 	$Formato=$arrHttp["Formato"];
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Pft=$Pft";
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	MostrarResultados($contenido);
 

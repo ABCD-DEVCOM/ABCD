@@ -75,7 +75,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$msgstr,$lang_db,$actparfolder;
 		if (isset($arrHttp["volumen"])) $query.="V:".$arrHttp["volumen"];
 		if (isset($arrHttp["numero"])) $query.="N:".$arrHttp["numero"];
 	}
-	$query.="&base=trans&cipar=$db_path".$actparfolder."trans.par&Formato=".$formato_obj;
+	$query.="&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();
@@ -119,7 +119,7 @@ global $xWxis,$Wxis,$wxisUrl,$db_path,$actparfolder;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	$Pft="v1,'|',v10,'|',v15,'|',v20,'|',v40/";
 	$Formato=$db_path."reserve/pfts/".$_SESSION["lang"]."/tbreserve.pft";
-	$query="&base=reserve&cipar=$db_path".$actparfolder."reserve.par&Expresion=$Expresion&Pft=$Pft";
+	$query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$cuenta=0;
 	//SE OBTIENE EL NUMERO DE RESERVAS
@@ -151,7 +151,7 @@ foreach ($items as $num_inv){
 		$Formato="v10'|$'v20'|$'v30'|$'v35'|$'v40'|$'v45'|$'v70'|$'if p(v81) then v81 else v80 fi'|$'v100,'|$'f(nocc(v200),1,0)'|$'v400,'|$'v95,'|$'v98";
 		//Se agrega el formato para obtener el total de ejemplares prestados
 		$Formato.="'|$'f(npost(['trans']'ON_P_'v95'_'v98),1,0),'|$'v85/";
-		$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&count=1&Expresion=".$inventario."&Pft=$Formato";
+		$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&count=1&Expresion=".$inventario."&Pft=$Formato";
 
 		ECHO $query."<br>";
 
@@ -219,7 +219,7 @@ foreach ($items as $num_inv){
 			//Se obtiene el codigo, tipo y vigencia del usuario
 			$formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig;
 			$formato=urlencode($formato);
-			$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path".$actparfolder."users.par&Pft=$formato";
+			$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 			$contenido="";
 			$IsisScript=$xWxis."cipres_usuario.xis";
 			include("../common/wxis_llamar.php");
@@ -316,7 +316,7 @@ foreach ($items as $num_inv){
 						if (isset($_SESSION["library"])) $pft_ni=str_replace('#library#',$_SESSION['library'],$pft_ni);
 						$pft_ni="(".$pft_ni."/)";
 					}
-					$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=$db_path".$actparfolder."$catalog_db.par&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
+					$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=" . abcd_par_path($catalog_db) . "&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
 					include("../common/wxis_llamar.php");
 					$obj=array();
 					foreach ($contenido as $value){
@@ -401,11 +401,11 @@ foreach ($items as $num_inv){
 				$ValorCapturado=urlencode($ValorCapturado);
 				$IsisScript=$xWxis."actualizar_registro.xis";
 				$Formato="";
-				$query = "&base=trans&cipar=$db_path".$actparfolder."trans.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
+				$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
 				$resultado.=";".$num_inv." ".$msgstr["renewed"];
 				if (file_exists($db_path."logtrans/data/logtrans.mst")){
 
-					$datos_trans["BD"]=$bd_obj;
+					$datos_trans["BD"]=$catalog_db;
 					$datos_trans["NUM_CONTROL"]=$num_ctrl;
 					$datos_trans["NUM_INVENTARIO"]=trim($inventario);
 					$datos_trans["TIPO_OBJETO"]=$tipo_objeto;
@@ -441,6 +441,7 @@ foreach ($items as $num_inv){
 }
 $cu="";
 $recibo="";
+$Mfn_rec="";   // renewals do not generate return receipts
 
 
 if (isset($arrHttp["usuario"]))

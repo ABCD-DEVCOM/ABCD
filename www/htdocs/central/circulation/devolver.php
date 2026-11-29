@@ -164,7 +164,7 @@ if (isset($arrHttp["devuelto"]) and $arrHttp["devuelto"]=="S" and isset($arrHttp
 			$Formato="v10,' ',mdl,v100'<br>'";
 			$Formato="&Pft=$Formato";
 			$IsisScript=$xWxis."leer_mfnrange.xis";
-			$query = "&base=trans&cipar=$db_path"."par/trans.par&from=$Mfn&to=$Mfn$Formato";
+			$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 			include("../common/wxis_llamar.php");
 			foreach ($contenido as $value){
 				echo $value;
@@ -213,7 +213,7 @@ if (isset($arrHttp["rec_dev"])) {
 			if ($Formato!="") {
                 $Formato="&Formato=$Formato";
 				$IsisScript=$xWxis."leer_mfnrange.xis";
-				$query = "&base=trans&cipar=$db_path"."par/trans.par&from=$Mfn&to=$Mfn$Formato";
+				$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 				include("../common/wxis_llamar.php");
 				foreach ($contenido as $value){
 					$recibo.=trim($value);

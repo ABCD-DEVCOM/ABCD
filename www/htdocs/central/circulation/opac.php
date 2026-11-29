@@ -33,7 +33,7 @@ if (!isset($arrHttp["from"])) $arrHttp["from"]=1;
 if (!isset($arrHttp["to"])) $arrHttp["to"]="20";
 $Formato=$db_path.$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/$Pft" ;
 if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["base"]."/pfts/".$lang_db."/$Pft"  ;
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&Expresion=".urlencode($arrHttp["Expresion"])."&Formato=@$Formato&Total=s&Opcion=buscar&from=".$arrHttp["from"]."&to=".$arrHttp["to"];
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . ""."&Expresion=".urlencode($arrHttp["Expresion"])."&Formato=@$Formato&Total=s&Opcion=buscar&from=".$arrHttp["from"]."&to=".$arrHttp["to"];
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $rec=0;

@@ -86,7 +86,7 @@ global $arrHttp,$xWxis,$Wxis;
 	$ec="";
 	$Sort="";
 	$Expresion=urlencode($Expresion);
-	$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=$Expresion&Opcion=buscar&Pft=".$Pft;
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Opcion=buscar&Pft=".$Pft;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
 
 	include("../common/wxis_llamar.php");
@@ -163,7 +163,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$msgstr;
 		if (isset($arrHttp["volumen"])) $query.="V:".$arrHttp["volumen"];
 		if (isset($arrHttp["numero"])) $query.="N:".$arrHttp["numero"];
 	}
-	$query.="&base=trans&cipar=$db_path"."par/trans.par&Formato=".$formato_obj;
+	$query.="&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();
@@ -200,7 +200,7 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl;
 			$pft_ni.="(".$ni_pft[1]."/)";
 
 	}
-	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=$db_path"."par/$catalog_db.par&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
+	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=" . abcd_par_path($catalog_db) . "&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
 	include("../common/wxis_llamar.php");
 	$obj=array();
 	foreach ($contenido as $value){
@@ -236,7 +236,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Pft_ni
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	foreach ($contenido as $value){
@@ -254,7 +254,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Pft_ni
 		$Pft_copies="($Pft_ni/)";
 		$Expresion=$pref_cn.$CN;
 	}
-	$query = "&Opcion=disponibilidad&base=$db_copies&cipar=$db_path"."par/$db_copies.par&Expresion=".$Expresion."&Pft=$Pft_copies";
+	$query = "&Opcion=disponibilidad&base=$db_copies&cipar=" . abcd_par_path($db_copies) . "&Expresion=".$Expresion."&Pft=$Pft_copies";
 	include("../common/wxis_llamar.php");
 	$items_existentes=$contenido;
 	$items_prestados=LocalizarTransacciones($CN,$pref_cn,$dbname);
@@ -394,7 +394,7 @@ $Expresion=urlencode($Expresion);
 if ($ec=="S"){
 	echo "<td>".$msgstr["vence"]."</td>"."<td>".$msgstr["suspen"]."</td>"."<td>".$msgstr["multas"]."</td>"."<td>".$msgstr["reserve"]."</td><td></td>";
 }
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
 if ($Sort==""){
 	$IsisScript=$xWxis."imprime.xis";
 }else{
@@ -428,7 +428,7 @@ foreach ($contenido as $value){
 		$Referencia=MostrarRegistroCatalografico($v[0],$v[1],$with_copies);
 		if ($ec=="S"){
 			//SE LEEN LOS PRESTAMOS PENDIENTES DEL USUARIO PARA DETERMINAR SI HAY ATRASOS
-			$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=V40/";
+			$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=V40/";
 			$IsisScript=$xWxis."cipres_usuario.xis";
 			$pp=LlamarWxis($IsisScript,$query);
 			$vencidos=0;
@@ -443,7 +443,7 @@ foreach ($contenido as $value){
 			//SE LEEN LAS SUSPENSIONES DEL USUARIO
 			$Expresion="(TR_S_".$arrHttp["usuario"]." or TR_M_".$arrHttp["usuario"].") and ST_0";
 
-			$query = "&Expresion=$Expresion&base=suspml&cipar=$db_path"."par/suspml.par&Pft=v1'|',v60/";
+			$query = "&Expresion=$Expresion&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=v1'|',v60/";
 			$IsisScript=$xWxis."cipres_usuario.xis";
 			$total_multa=0;
 			$total_susp=0;

@@ -39,7 +39,7 @@ if (isset($arrHttp["vienede"]) and ($arrHttp["vienede"]=="ecta_web" or $arrHttp[
 	else
 		$Expresion="CN_3";
 
-	$query = "&Expresion=$Expresion&base=reserve&cipar=$db_path"."par/reserve.par&Formato=$formato_obj";
+	$query = "&Expresion=$Expresion&base=reserve&cipar=" . abcd_par_path("reserve") . "&Formato=$formato_obj";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$reservas=array();

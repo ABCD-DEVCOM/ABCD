@@ -46,7 +46,7 @@ include("../lang/prestamo.php");
 function LeerRegistro($Pft,$base){
 global $arrHttp,$Wxis,$xWxis,$wxisUrl,$db_path;
 	if (isset($arrHttp["Mfn"])){
-		$query = "&base=$base&cipar=$db_path"."par/$base".".par&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=$Pft";
+		$query = "&base=$base&cipar=" . abcd_par_path($base) . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=$Pft";
 		$contenido="";
 		$IsisScript=$xWxis."leer_mfnrange.xis";
 		include("../common/wxis_llamar.php");

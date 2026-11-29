@@ -23,7 +23,7 @@ function AcumularSuspensiones()
 	global $Wxis, $xWxis, $wxisUrl, $db_path, $locales, $arrHttp, $msgstr;
 	$formato_obj = "v1'|',v10'|',v20'|',v30'|',v40'|',v50'|',v60'|',mhl,v100'|',f(mfn,1,0)/";
 	$Expresion = "TR_S_" . $arrHttp["usuario"] . " and ST_0";
-	$query = "&Expresion=$Expresion" . "&base=suspml&cipar=$db_path" . "par/suspml.par&Pft=" . $formato_obj;
+	$query = "&Expresion=$Expresion" . "&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=" . $formato_obj;
 	include("../common/wxis_llamar.php");
 	return $contenido;
 }
@@ -104,7 +104,7 @@ function Sanciones($fecha_d, $atraso, $cod_usuario, $inventario, $ppres, $ncontr
 		$ValorCapturado .= "<120>" . $_SESSION["login"] . "^d" . date("Ymd h:s:i") . "</120>";
 		$ValorCapturado = urlencode($ValorCapturado);
 		$IsisScript = $xWxis . "actualizar_registro.xis";
-		$query = "&base=suspml&cipar=$db_path" . "par/suspml.par&lang=" . $_SESSION['lang'] . "&login=" . $_SESSION["login"] . "&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;
+		$query = "&base=suspml&cipar=" . abcd_par_path("suspml") . "&lang=" . $_SESSION['lang'] . "&login=" . $_SESSION["login"] . "&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;
 	}
 
 	if (file_exists($db_path . "logtrans/data/logtrans.mst")) {

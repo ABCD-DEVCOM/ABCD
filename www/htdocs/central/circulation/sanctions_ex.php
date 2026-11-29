@@ -104,7 +104,7 @@ function EnviarForma(){
 // se presenta la  informacion del usuario
 	$formato_us=$db_path."users/loans/".$_SESSION["lang"]."/loans_usdisp.pft";
     if (!isset($formato_us)) $formato_us=$db_path."users/loans/".$lang_db."/loans_usdisp.pft";
-   	$query = "&Expresion=CO_".$arrHttp["usuario"]."&base=users&cipar=".$db_path.$actparfolder."users.par&Formato=".$formato_us;
+   	$query = "&Expresion=CO_".$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Formato=".$formato_us;
 	$contenido="";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");

@@ -99,7 +99,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica;
 	$formato_ex="(if p(v959) then v959^i,'||',v959^o/ fi)";
     // control number||database||inventory||main||branch||type||volume||tome
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copies_title=array();
@@ -158,7 +158,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr,$lang_db;
 	//READ LOANOBJECT DATABASE TO GET THE RECORD WITH THE ITEMS OF THE TITLE
 	$IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 	$Expresion=urlencode($Expresion);
-	$query = "&Opcion=disponibilidad&base=$base&cipar=$db_path"."par/$base".".par&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
+	$query = "&Opcion=disponibilidad&base=$base&cipar=" . abcd_par_path($base) . "&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copies_title=array();
@@ -191,7 +191,7 @@ function LocalizarTransacciones($control_number,$prefijo){
 global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$msgstr,$tr_prestamos;
 	$formato_obj=$db_path."trans/pfts/".$_SESSION["lang"]."/loans_display.pft";
 	if (!file_exists($formato_obj)) $formato_obj=$db_path."trans/pfts/".$lang_db."/loans_display.pft";
-	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=$db_path"."par/trans.par&Formato=".$formato_obj;
+	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();
@@ -287,7 +287,7 @@ if (!file_exists($Pft)){
 }
 $Sort="V15,v20";
 $Pft="v15`$$$`V20`$$$`V10 `$$$`V40".'`$$$`f(mfn,1,0)`$$$`,@'.$Pft;
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=ST_3&Opcion=buscar&Formato=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=ST_3&Opcion=buscar&Formato=".$Pft;
 if ($Sort==""){
 	$IsisScript=$xWxis."imprime.xis";
 }else{
@@ -314,7 +314,7 @@ foreach ($contenido as $value){
 		}
 		$Mfn=$v[4];
 		//SE LEEN LOS PRESTAMOS PENDIENTES DEL USUARIO PARA EXTRAER LA FECHA DE DEVOLUCION
-		$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=V40/";
+		$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=V40/";
 		$IsisScript=$xWxis."cipres_usuario.xis";
 		$pp=LlamarWxis($IsisScript,$query);
 		$vencidos=0;
@@ -328,7 +328,7 @@ foreach ($contenido as $value){
 		}
 		//SE LEEN LAS SUSPENSIONES DEL USUARIO
 		$Expresion="(TR_S_".$arrHttp["usuario"]." or TR_M_".$arrHttp["usuario"].") and ST_0";
-		$query = "&Expresion=$Expresion&base=suspml&cipar=$db_path"."par/suspml.par&Pft=v1'|',v60/";
+		$query = "&Expresion=$Expresion&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=v1'|',v60/";
 		$IsisScript=$xWxis."cipres_usuario.xis";
 		$total_multa=0;
 		$total_susp=0;
