@@ -26,7 +26,7 @@ include("../lang/profile.php");
 $ABCD_lang = $_SESSION["lang"];
 $ABCD_permission = $_SESSION["permiso"];
 $ABCD_base = $arrHttp['base'];
-$ABCD_cipar = $db_path.$actparfolder.$ABCD_base.".par";
+$ABCD_cipar = abcd_par_path($ABCD_base);
 
 //$Formato
 $table_browser = "tb" . $ABCD_base;
@@ -116,7 +116,7 @@ if (isset($arrHttp["unlock"]) and $arrHttp["Mfn"]!="New"){
             $IsisScript=$xWxis."eliminarregistro.xis";
         else
             $IsisScript=$xWxis."unlock.xis";
-        $query = "&base=" . $arrHttp["base"] . "&cipar=$db_path".$actparfolder.$arrHttp["base"]. ".par&Mfn=" . $arrHttp["Mfn"]."&login=".$_SESSION["login"];
+        $query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["base"]) . "&Mfn=" . $arrHttp["Mfn"]."&login=".$_SESSION["login"];
         include("../common/wxis_llamar.php");
         $res=implode("",$contenido);
         $res=trim($res);

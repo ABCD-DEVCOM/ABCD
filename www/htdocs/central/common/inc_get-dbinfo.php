@@ -37,7 +37,7 @@ function get_dbinfo () {
          die;
     }
     $IsisScript=$xWxis."administrar.xis";
-    $fullciparpath=$db_path.$actparfolder.$arrHttp["base"].".par";
+    $fullciparpath=abcd_par_path($arrHttp["base"]);
     if (!file_exists($fullciparpath)){
         echo "<h3><font color=red>".$fullciparpath.": Does not exist</font></h3>";
     }

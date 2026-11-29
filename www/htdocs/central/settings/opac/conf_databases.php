@@ -117,7 +117,7 @@ include "../../common/inc_div-helper.php";
                         // Start of functionality added (in the correct location)
                         // Updates .Par only when the base is first configured
                         // =================================================================================
-                        $par_file = $db_path . "par/" . $dbName . ".par";
+                        $par_file = abcd_par_path($dbName);
                         if (file_exists($formato_file_opac)) {
                             $formatos = file($formato_file_opac, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 

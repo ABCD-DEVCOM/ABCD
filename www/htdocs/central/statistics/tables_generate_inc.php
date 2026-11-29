@@ -319,9 +319,9 @@ function ExecutarEstatisticasMultiLoop($arrHttp, $lang_db, $tab_vars, $db_path, 
 	foreach ($execution_tasks as $i => $task) {
 		$query = "";
 		if ($task['Opcion'] == "MFN") {
-			$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Opcion=rango&Formato=" . $task['Formato'] . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["to"];
+			$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Opcion=rango&Formato=" . $task['Formato'] . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["to"];
 		} elseif ($task['Opcion'] == "BUSQUEDA") {
-			$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Opcion=buscar&Formato=" . $task['Formato'] . "&Expresion=" . urlencode(stripslashes($task['Expresion']));
+			$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Opcion=buscar&Formato=" . $task['Formato'] . "&Expresion=" . urlencode(stripslashes($task['Expresion']));
 		}
 
 		if ($query != "") {

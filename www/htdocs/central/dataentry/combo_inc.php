@@ -12,7 +12,7 @@ global $db_path,$xWxis,$Wxis;
 	}else{
 		$Formato=$Pft;
 	}
-	$query ="&base=".$base ."&cipar=$db_path"."par/".$base.".par&Opcion=autoridades"."&prefijo=$Prefijo&pref=$Prefijo&count=200&postings=1&formato_e=".urlencode($Formato);
+	$query ="&base=".$base ."&cipar=" . abcd_par_path($base) . "&Opcion=autoridades"."&prefijo=$Prefijo&pref=$Prefijo&count=200&postings=1&formato_e=".urlencode($Formato);
 	include("../common/wxis_llamar.php");
 	$contenido = array_unique ($contenido);
 	$arr_combo="";

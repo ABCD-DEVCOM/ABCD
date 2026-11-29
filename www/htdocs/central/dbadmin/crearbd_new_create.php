@@ -88,7 +88,7 @@ global $arrHttp,$xWxis,$db_path,$Wxis,$mx_path,$UNICODE,$actparfolder;
   	fclose($fp);
 
  	$IsisScript=$xWxis."inicializar_bd.xis";
- 	$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["cipar"];
+ 	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"]);
  	include("../common/wxis_llamar.php");
 	foreach ($contenido as $linea){
 	   	echo "$linea\n";

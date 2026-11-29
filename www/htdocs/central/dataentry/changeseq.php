@@ -29,7 +29,7 @@ if (isset($arrHttp["prefix"])) {
 
 if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["base"]."/pfts/".$lang_db."/".$arrHttp["base"].".pft" ;
 $Expresion=$cn_prefix.$arrHttp["cn"];
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par"."&Expresion=$Expresion&Formato=@$Formato&Opcion=buscar";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=$Expresion&Formato=@$Formato&Opcion=buscar";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $cont_database=implode('',$contenido);

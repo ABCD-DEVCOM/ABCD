@@ -83,7 +83,7 @@ include "../common/inc_div-helper.php";
 // Not all very likely to occur, but better safe than sorry
 $errors=0;
 $databasefolder=$db_path.$arrHttp["base"];
-$parfullname   =$db_path.$actparfolder.$arrHttp["base"].".par";
+$parfullname   =abcd_par_path($arrHttp["base"]);
 if (!file_exists($databasefolder)){
     echo "<h3><font color=red>".$databasefolder.": ".$msgstr["folderne"]."</font></h3>";
     $errors++;
@@ -135,7 +135,7 @@ if ($arrHttp["confirmcount"]<2) {
 }
 // This part will be excuted the second invocation. 
 
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Opcion=inicializar";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Opcion=inicializar";
 $IsisScript=$xWxis."administrar.xis";
 // the actual initialisation
 include("../common/wxis_llamar.php");

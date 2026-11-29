@@ -189,7 +189,7 @@ include "../common/inc_div-helper.php" ?>
 			$base = $arrHttp["base"];
 			$IsisScript = $xWxis . "crear_registro.xis";
 			$Formato = "ALL";
-			$query = "&base=$base&cipar=" . $db_path . $actparfolder . "$base.par" . "&login=" . $_SESSION["login"] . "&Mfn=$Mfn" . "&Pft=$Formato" . "&ValorCapturado=" . $ValorCapturado;
+			$query = "&base=$base&cipar=" . abcd_par_path($base) . "&login=" . $_SESSION["login"] . "&Mfn=$Mfn" . "&Pft=$Formato" . "&ValorCapturado=" . $ValorCapturado;
 			$contenido = array();
 			include("../common/wxis_llamar.php");
 			foreach ($contenido as $linea) {

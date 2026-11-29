@@ -31,8 +31,7 @@ function LeerRegistro() {
 	if (!isset($MD5) or  $MD5!=0){
 		$pass=md5($pass);
 	}
-	if ($actparfolder=="/")$actparfolder="acces/"; // initial value can be empty
-	$query = "&base=acces&cipar=$db_path".$actparfolder."acces.par&login=".$arrHttp["login"];
+	$query = "&base=acces&cipar=" . abcd_par_path("acces") . "&login=".$arrHttp["login"];
 	include("wxis_llamar.php");
 	$llave_ret="";
 	foreach ($contenido as $linea){

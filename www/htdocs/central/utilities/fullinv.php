@@ -265,7 +265,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
             <?php
             // Ensure that the parameter file exists
             $ciparfile = $arrHttp["base"] . ".par";
-            $fullciparpath = $db_path . $actparfolder . $ciparfile;
+            $fullciparpath = abcd_par_path($ciparfile);
             if (!file_exists($fullciparpath)) {
                 echo "<div class='fullinv-alert'><i class='fas fa-exclamation-triangle'></i> " . $fullciparpath . ": " . $msgstr["notreadable"] . "</div>";
             }
@@ -422,9 +422,9 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
     ** Read parameters from $actparfolder<basename>.par file.
     ** The existence of the file is already checked at script start : error message here only an if to prevent many errors
     */
-                $fullciparpath = $db_path . $actparfolder . $arrHttp["base"] . ".par";
+                $fullciparpath = abcd_par_path($arrHttp["base"]);
                 if (file_exists($fullciparpath)) {
-                    echo "<div style=color:blue>" . $msgstr["checking"] . " " . $actparfolder . $arrHttp["base"] . ".par" . "</div>";
+                    echo "<div style=color:blue>" . $msgstr["checking"] . " " . str_replace($db_path, '', abcd_par_path($arrHttp["base"])) . "</div>";
                     $def_cipar = parse_ini_file($fullciparpath);
                     /*
         ** Get parameters $actab and $uctab and $stw from the .par file.
@@ -537,7 +537,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                 $htmlgizmoerr = "";
                 if ($gizmorequired == 1) {
                     $htmlgizmoexample = "<br><span style='color:blue'>&nbsp;&nbsp;&nbsp;&nbsp;" . $msgstr["examplefor"] . ": ";
-                    $htmlgizmoexample .= $actparfolder . $base . ".par &rArr;&nbsp;htmlgizmo.*=";
+                    $htmlgizmoexample .= str_replace($db_path, '', abcd_par_path($base)) . " &rArr;&nbsp;htmlgizmo.*=";
                     $htmlgizmoexample .= $db_path . $base . "/data/htmlgizmo.*</span>";
                     if (isset($def_cipar["htmlgizmo.*"])) {
                         // The .par exists and there is a gizmo entry
@@ -558,7 +558,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                         }
                     } else {
                         // The .par does not exist or has no gizmo entry
-                        $htmlgizmoerr = "<span style='color:red'>" . $msgstr["error_gizmospec"] . " " . $db_path . $actparfolder . $base . ".par</span>";
+                        $htmlgizmoerr = "<span style='color:red'>" . $msgstr["error_gizmospec"] . " " . abcd_par_path($base) . "</span>";
                         $htmlgizmoerr .= $htmlgizmoexample;
                     }
                 }

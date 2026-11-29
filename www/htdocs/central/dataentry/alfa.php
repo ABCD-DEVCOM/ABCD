@@ -135,7 +135,7 @@ if (substr($formato_e,0,1)=="@"){
 }else{
     $Formato=$formato_e;
 }
-$query ="&base=".$base ."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"];
+$query ="&base=".$base ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"];
 $query.="&prefijo=".urlencode($prefijo)."&pref=".$pref."&formato_e=".urlencode($Formato)."&bymfn=S";
 //echo $query;
 include("../common/wxis_llamar.php");

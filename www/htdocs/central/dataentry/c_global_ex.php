@@ -27,7 +27,7 @@ $backtoscript = "../dataentry/c_global.php"; // The default return script
 function CambiarCampo($Mfn, $ValorCapturado, $Tag)
 {
 	global $xWxis, $db_path, $Wxis, $arrHttp, $wxisUrl, $actparfolder;
-	$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Mfn=$Mfn&count=1";
+	$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Mfn=$Mfn&count=1";
 	$query .= "&login=" . $arrHttp["login"] . "&ValorCapturado=" . urlencode($ValorCapturado);
 	$contenido = "";
 	$IsisScript = $xWxis . "actualizar_cg.xis";
@@ -341,7 +341,7 @@ global  $arrHttp, $xWxis;
 							$hasta = $arrHttp["to"];
 							$ixMfn = 0;
 						} else {
-							$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"];
+							$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]);
 							$query .= "&Formato=mfn/&Expresion=" . urlencode(stripslashes($arrHttp["Expresion"])) . "&Opcion=" . $arrHttp["Opcion"];
 							$IsisScript = $xWxis . "act_tabla.xis";
 							include("../common/wxis_llamar.php");
@@ -361,7 +361,7 @@ global  $arrHttp, $xWxis;
 
 						foreach ($arr_mfn as $Mfn) {
 							$IxMfn = $IxMfn + 1;
-							$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Mfn=$Mfn&count=1";
+							$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Mfn=$Mfn&count=1";
 							$query .= "&Formato=" . urlencode($Formato) . "&Opcion=rango";
 							$contenido = "";
 							$IsisScript = $xWxis . "act_tabla.xis";

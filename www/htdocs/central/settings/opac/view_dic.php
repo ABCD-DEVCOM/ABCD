@@ -29,7 +29,6 @@ $action = isset($_REQUEST["action"]) ? $_REQUEST["action"] : (isset($_REQUEST["d
 if ($base) {
     $db_path = $_SESSION["db_path"];
     $dic_file_path = $db_path . $base . "/opac/" . $base . ".dic";
-    $actparfolder = "par/";
 }
 
 // =========================================================================
@@ -52,7 +51,7 @@ if ($action === 'process_batch') {
     $letter = isset($_REQUEST['letter']) ? $_REQUEST['letter'] : '';
 
     $IsisScript = $xWxis . "opac/alfabetico.xis";
-    $cipar = $db_path . $actparfolder . $base . ".par";
+    $cipar = abcd_par_path($base, $db_path);
 
     $query = "&base=" . $base . "&cipar=" . $cipar . "&Opcion=autoridades&prefijo=" . urlencode($prefix) . "&letra=" . urlencode($letter) . "&posting=ALL&count=999999";
 

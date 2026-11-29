@@ -25,7 +25,7 @@ include("../common/header.php");
 //foreach ($arrHttp as $var => $value) 	echo "$var = $value<br>";
 
 $IsisScript=$xWxis."leer_all.xis";
-$query="&base=".$arrHttp["base"]."&cipar=".$db_path.$actparfolder.$arrHttp["cipar"]."&Mfn=".$arrHttp["Mfn"]."&count=1";
+$query="&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Mfn=".$arrHttp["Mfn"]."&count=1";
 include("../common/wxis_llamar.php");
 /*
 ** The code on Windows shows unfortunately ISO-8859-1 codes to mark the left and right side of the string

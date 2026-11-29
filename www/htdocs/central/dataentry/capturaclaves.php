@@ -102,7 +102,7 @@ if ($cisis_ver=="unicode/"){
     $ver="&cisis_ver=".$cisis_ver;
 }
 
-$query ="&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&autoridades=S&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"];
+$query ="&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&autoridades=S&Opcion=autoridades"."&tagfst=".$arrHttp["tagfst"];
 $query.="&prefijo=".urlencode($Prefijo)."&pref=".urlencode($Pref)."&postings=".$arrHttp["postings"]."&formato_e=".urlencode($Formato).$ver;
 //echo "query=".$query."<br>";
 //echo "unencoded Formato&rarr;".$Formato."&larr;, length=".strlen($Formato)."<br>";
@@ -588,7 +588,7 @@ global $arrHttp,$Formato,$xWxis,$Wxis,$wxisUrl,$db_path,$actparfolder;
 	$Termino=str_replace($arrHttp["pref"],"",$Termino);
 	$Termino=urlencode($Termino);
 	$contenido="";
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&autoridades=S&Opcion=autoridades";
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&autoridades=S&Opcion=autoridades";
     $query.= "&tagfst=".substr($arrHttp["tagfst"],3);
     $query.= "&prefijo=".strtoupper($arrHttp["pref"]).$Termino;
     $query.= "&to=".strtoupper($arrHttp["pref"]).$Termino."ZZ";

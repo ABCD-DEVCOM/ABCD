@@ -171,7 +171,7 @@ function CambiarFormatoRegistro(){  // ChangeRegisterFormat
     $ValorCapturado=urlencode($ValorCapturado);
     $IsisScript=$xWxis."z3950_cnv.xis";
     $Pft=urlencode($Pft);
-    $query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&ValorCapturado=".$ValorCapturado."&Pft=$Pft";
+    $query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&ValorCapturado=".$ValorCapturado."&Pft=$Pft";
     include("../common/wxis_llamar.php");
     $res=implode("\n",$contenido);
     $res=explode("$$^^$$",$res);
@@ -219,7 +219,7 @@ function EjecutarBusqueda(){ //RunSearch
     $registro="";
     $IsisScript=$xWxis."buscar_ingreso.xis";
     $Expresion=str_replace('¨',"'",$Expresion);
-    $query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Expresion=".urlencode($Expresion)."&count=1&from=".$arrHttp["from"]."&Formato=$Formato&prologo=@prologoact.pft&epilogo=@epilogoact.pft";
+    $query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".urlencode($Expresion)."&count=1&from=".$arrHttp["from"]."&Formato=$Formato&prologo=@prologoact.pft&epilogo=@epilogoact.pft";
     include("../common/wxis_llamar.php");
     $ficha_bib=$contenido;
     if ($arrHttp["Formato"]=="") $arrHttp["Formato"]="ALL";
@@ -255,7 +255,7 @@ function EjecutarBusqueda(){ //RunSearch
 		$reverse="";
 		if (isset($f[3])) 	$reverse="ON";
 		$IsisScript=$xWxis."buscar.xis";
-		$query = "&cipar=$db_path".$actparfolder.$bd_ref. ".par&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
+		$query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
 		if ($reverse!=""){
 		    $query.="&reverse=On";
 		}

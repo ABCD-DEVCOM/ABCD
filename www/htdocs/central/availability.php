@@ -70,7 +70,7 @@ if ($EmpWeb == '0') {                            //Central Loans
 	$Expresion="CONTROL_".$_GET["copyId"];
 	$IsisScript= $xWxis."buscar_ingreso.xis";
 	$Pft="v1'|',v10'~',(v959^i'!'v959^v'!'v959^l'!'v959^o'|')/";
-	$query = "&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=$Expresion&Pft=$Pft";
+	$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=$Expresion&Pft=$Pft";
 	include("common/wxis_llamar.php");
 	$tcopias="";	
 	foreach ($contenido as $linea){		
@@ -108,7 +108,7 @@ if ($EmpWeb == '0') {                            //Central Loans
 	     $Expresion="TR_P_".$onecopy[0];
 		 $IsisScript= $xWxis."buscar_ingreso.xis";
 		 $Pft="v1'|',v10'~',v40'|',v45'|'/";
-		 $query = "&base=trans&cipar=$db_path"."par/trans.par&Expresion=$Expresion&Pft=$Pft";
+		 $query = "&base=trans&cipar=" . abcd_par_path("trans") . "&Expresion=$Expresion&Pft=$Pft";
 		 include("common/wxis_llamar.php");
 		 $Copyloant="";
 		 foreach ($contenido as $lineaT){	

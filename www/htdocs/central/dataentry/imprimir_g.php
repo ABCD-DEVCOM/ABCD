@@ -145,7 +145,7 @@ if (isset($tipoacro)){
 } // end if (isset tipof
 
 // Setup the query string for execution of the report
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["cipar"];
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"]);
 if (isset($Expresion)) $query.="&Expresion=".$Expresion;
 $query.="&Opcion=$Opcion&Word=S&Formato=".$Formato;
 
@@ -190,7 +190,7 @@ foreach ($ficha as $linea){
  					$pft_ref=$db_path.$bd_ref."/pfts/".$lang_db."/" .$pft_ref;
         		}
 	 			$IsisScript=$xWxis."imprime.xis";
- 				$query = "&cipar=$db_path".$actparfolder.$bd_ref. ".par&count=9999&Expresion=".$expr_ref."&Opcion=buscar&base=" .$bd_ref."&Formato=@$pft_ref.pft";
+ 				$query = "&cipar=" . abcd_par_path($bd_ref) . "&count=9999&Expresion=".$expr_ref."&Opcion=buscar&base=" .$bd_ref."&Formato=@$pft_ref.pft";
 				include("../common/wxis_llamar.php");
 				$ixcuenta=0;
 				foreach($contenido as $linea_alt){

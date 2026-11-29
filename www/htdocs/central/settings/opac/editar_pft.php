@@ -6,6 +6,7 @@ $db_path=$_REQUEST["db_path"];
 
 include "../../lang/opac.php";
 include "../../lang/admin.php";
+include_once "../../common/inc_par_path.php";
 
 if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 	$fp=fopen($_REQUEST["archivo"],"w");
@@ -26,7 +27,7 @@ $Pft=$_REQUEST["Pft"].".pft";
 $lang=$_REQUEST["lang"];
 $par_array=array();
 $db_path=$_REQUEST["db_path"];
-$archivo=$db_path."par/$base.par";
+$archivo=abcd_par_path($base, $db_path);
 if (!file_exists($archivo)){
 	echo "Error: missing $archivo<br>";
 }else{

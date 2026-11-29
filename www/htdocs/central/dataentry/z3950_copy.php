@@ -99,7 +99,7 @@ foreach ($fp as $value) {	$value=trim($value);	if ($value!=""){		$ix=strpos($
 }
 $IsisScript=$xWxis."z3950_cnv.xis";
 $Pft=urlencode($Pft);
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&ValorCapturado=".$ValCap."&Pft=$Pft";
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&ValorCapturado=".$ValCap."&Pft=$Pft";
 include("../common/wxis_llamar.php");
 if ($err_wxis!="") {
     die;

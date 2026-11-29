@@ -150,7 +150,6 @@ if ($tstphp_step==0){
     // the excution of the test commands
     $tstphp_loginname=$_POST["tstphp_loginname"];
     $tstphp_logindatabase=$_POST["tstphp_logindatabase"];
-    if ($actparfolder=="/")$actparfolder=$tstphp_logindatabase."/"; // initial value can be empty
     ?>
     <form name=reentervalues action='' method='post' accept-charset=utf-8>
         <input type=hidden name="tstphp_step" value="1" >
@@ -256,7 +255,7 @@ if ($tstphp_step==0){
 	echo "<div><font color=blue>Testing the acces to the login database using wxis_llamar.php</font></div>";
 	echo "<div><font color=blue>wxis_llamar.php uses parameters of the config.php file</font></div><hr>";
 	$IsisScript=$tstphp_xwxis."login.xis";
-	$tstphp_cipar=$db_path.$actparfolder.$tstphp_logindatabase.".par";
+	$tstphp_cipar=abcd_par_path($tstphp_logindatabase);
 	$query = "&base=".$tstphp_logindatabase."&cipar=".$tstphp_cipar."&login=".$tstphp_loginname;
 	$tstphp_fulldbpath=$db_path.$tstphp_logindatabase;
 	$postMethod = $tstphp_postmethod;
@@ -350,7 +349,7 @@ if ($tstphp_step==0){
 	unset ($contenido);
 	echo "<div><font color=blue>Testing the acces to the login database using exec</font></div><hr>";
 	$IsisScript=$xWxis."login.xis";
-	$tstphp_cipar=$db_path.$actparfolder.$tstphp_logindatabase.".par";
+	$tstphp_cipar=abcd_par_path($tstphp_logindatabase);
 	$query = "&base=".$tstphp_logindatabase."&cipar=".$tstphp_cipar."&login=".$tstphp_loginname."&path_db=".$db_path;
 	$command="\"".$tstphp_wxis."\" IsisScript=$IsisScript ";
 	$tstphp_fulldbpath=$db_path.$tstphp_logindatabase;
@@ -398,7 +397,7 @@ if ($tstphp_step==0){
 	echo "<div><font color=blue>Testing the acces to the login database using wxis_llamar.php</font></div>";
 	echo "<div><font color=blue>wxis_llamar.php uses parameters of the config.php file</font></div><hr>";
 	$IsisScript=$tstphp_xwxis."login.xis";
-	$tstphp_cipar=$db_path.$actparfolder.$tstphp_logindatabase.".par";
+	$tstphp_cipar=abcd_par_path($tstphp_logindatabase);
 	$query = "base=".$tstphp_logindatabase."&cipar=".$tstphp_cipar."&login=".$tstphp_loginname;
 	$tstphp_fulldbpath=$db_path.$tstphp_logindatabase;
 	$postMethod = $tstphp_postmethod;

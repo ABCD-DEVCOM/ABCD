@@ -43,7 +43,7 @@ function LeerRegistro() {
  foreach ($tags as $linea){
   if ($linea!="IsisScript"){
   	if ($linea=="cipar")
-  		$query.= '&'.$linea."=$db_path".$actparfolder. $arrHttp[$linea];
+  		$query.= '&'.$linea."=".abcd_par_path($arrHttp[$linea]);
   	else
    		$query.='&'.$linea."=". $arrHttp[$linea];
   }
@@ -102,7 +102,7 @@ global $valortag,$OS,$xWxis,$arrHttp,$db_path,$Wxis,$wxisUrl,$def,$actparfolder;
 	if (!isset($arrHttp["prologo"]))  $arrHttp["prologo"]="";
 	if (!isset($arrHttp["epilogo"]))  $arrHttp["epilogo"]="";
 	$IsisScript=$xWxis."ingreso.xis";
-   	$query =  "&cipar=$db_path".$actparfolder.$cipar. "&Mfn=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"]. "&Formato=" . $arrHttp["Formato"] . "&prologo=".$arrHttp["prologo"]."&epilogo=".$arrHttp["epilogo"]."&Opcion=".$Opcion."&base=" .$base."&userid=".$userid;
+   	$query =  "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"]. "&Formato=" . $arrHttp["Formato"] . "&prologo=".$arrHttp["prologo"]."&epilogo=".$arrHttp["epilogo"]."&Opcion=".$Opcion."&base=" .$base."&userid=".$userid;
 	include("../common/wxis_llamar.php");
    	$tag= "";
    	$ic=-1;

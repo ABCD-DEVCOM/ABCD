@@ -47,7 +47,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 
 }else{
 	$base=$_REQUEST["base"];
-	$archivo=$db_path.$actparfolder."$base.par";
+	$archivo=abcd_par_path($base);
 	if (!file_exists($archivo)){
 		echo "Error: missing $archivo<br>";
 	}else{
@@ -128,7 +128,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 			}
 			echo "<hr>";
 		}
-		$file=$db_path.$actparfolder."$base.par";
+		$file=abcd_par_path($base);
 		echo "<strong>".$msgstr["edit"].": ". $file."</strong>";
 		echo "<div  style=\"display:block;\">\n";
 		echo "<form name=savepar"."Frm method=post>\n";

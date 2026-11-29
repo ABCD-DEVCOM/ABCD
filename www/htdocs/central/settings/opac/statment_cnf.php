@@ -68,17 +68,17 @@ if (!is_dir($db_path."circulation"))
 	echo "<br><font color=red>".$msgstr["missing_folder"]." "."<strong>$db_path"."/circulation</strong> (".$msgstr["ver"]." <a href=http://wiki.abcdonline.info/Configuraci%C3%B3n_del_sistema_de_pr%C3%A9stamos target=_blank>"."Configuración de préstamos"."</a>)</font>";
 if (!is_dir($db_path."trans"))
 	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["trans_db"]." (trans)</font>";
-if (!file_exists($db_path."par/trans.par")){
+if (!file_exists(abcd_par_path("trans"))){
 	echo "<br><font color=red>".$msgstr["missing"]." "."trans.par</font>";
 }
 if (!is_dir($db_path."suspml"))
 	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["suspml_db"]." (suspml)</font>";
-if (!file_exists($db_path."par/suspml.par")){
+if (!file_exists(abcd_par_path("suspml"))){
 	echo "<br><font color=red>".$msgstr["missing"]." "."suspml.par</font>";
 }
 if (!is_dir($db_path."users"))
 	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["users_db"]." (users)</font>";
-if (!file_exists($db_path."par/users.par")){
+if (!file_exists(abcd_par_path("users"))){
 	echo "<br><font color=red>".$msgstr["missing"]." "."users.par</font>";
 }
 if (file_exists($db_path."opac_conf/".$_REQUEST["lang"]."/bases.dat")){
