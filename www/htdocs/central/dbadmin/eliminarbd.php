@@ -85,8 +85,8 @@ include  "../common/inc_div-helper.php";
 // Set up and perform necessay checks
 $errors=0;
 $databasefolder =$db_path.$arrHttp["base"];
-$parfullname    =$db_path.$actparfolder.$arrHttp["base"].".par";
-$deffullname    =$db_path.$actparfolder.strtoupper($arrHttp["base"]).".def";
+$parfullname    =abcd_par_path($arrHttp["base"]);
+$deffullname    =abcd_def_path($arrHttp["base"]);
 $fullbasesdotdat=$db_path."bases.dat";
 
 //Check that the database is not protected. This is a real error

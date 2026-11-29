@@ -373,8 +373,6 @@ if ($field[0]=='^') return str_replace( '^','',$field);
 return $field;
 }
 
-$parloanobjectsfolder=$actparfolder;
-if ( $actparfolder!="par/") $parloanobjectsfolder="loanobjects/";
 
 if (isset($_POST["submit"]))
 {
@@ -415,7 +413,7 @@ if ($tomesf=="") $tomefent=$tomef; else $tomefent=$tomef."^".$tomesf;
 if ($volumesf=="") $volumefent=$volumef; else $volumefent=$volumef."^".$volumesf;
 $IsisScript=$xWxis."administrar.xis";
 
-$query = "&base=loanobjects&cipar=$db_path".$parloanobjectsfolder."loanobjects.par&Opcion=status";
+$query = "&base=loanobjects&cipar=".abcd_par_path("loanobjects")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {
@@ -465,7 +463,7 @@ $mxinv=$converter_path." ".$db_path."loanobjects/data/loanobjects fst=@".$db_pat
 exec($mxinv, $outputmxinv,$banderamxinv);
 //End of Loanobjects Work----------------------------------------------------------------------
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=loanobjects&cipar=$db_path".$parloanobjectsfolder."loanobjects.par&Opcion=status";
+$query = "&base=loanobjects&cipar=".abcd_par_path("loanobjects")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {

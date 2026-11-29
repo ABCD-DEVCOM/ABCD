@@ -259,17 +259,11 @@ if ($arrHttp["checkdup"]==1 ) {
     ** Note that existing actab/uctab entries (old or new) will not be copied
     ** They can be wrong (due to change of ansi<->utf8
     */
-    if ($actparfolder=="par/") {
-        // set actparfolders to par/
-        $loc_actparfolderold=$actparfolder;
-        $loc_actparfoldernew=$actparfolder;
-    } else {
-        // recompute $actparfolder for the current base
-        $loc_actparfolderold=$base_old."/";
-        $loc_actparfoldernew=$base_new."/";
-    }
-    $oldfile=$db_path.$loc_actparfolderold."$base_old.par";
-    $newfile=$db_path.$loc_actparfoldernew."$base_new.par";
+    // Existing .par of the source database (bases/par/ or its own folder)
+    // New .par created according to $actparfolder (see common/inc_par_path.php)
+    $oldfile=abcd_par_path($base_old);
+    $newfile=abcd_par_new_path($base_new);
+    $newparfile=$newfile;
     // The show button gives the content of the parameter file
     $showbutton=
         '<a href="../utilities/show_par_file.php?par_file='.$newfile.'" target=testshow onclick=OpenWindow()>'.$msgstr["show"].' &lt;dbn&gt;.par</a>';
@@ -304,7 +298,7 @@ if ($arrHttp["checkdup"]==1 ) {
         $contenido.=$actabline.PHP_EOL;
     } 
     else {
-        echo "<span style='color:blue'>".$msgstr["parmfile"].": ".$loc_actparfoldernew.$base_new.".par ".$msgstr["parmdefault"]."<br>";
+        echo "<span style='color:blue'>".$msgstr["parmfile"].": ".str_replace($db_path, '', $newparfile)." ".$msgstr["parmdefault"]."<br>";
         echo "&rarr; <b>actab=</b> <br></span>";
     }
     if (isset($olductab) ) {
@@ -312,7 +306,7 @@ if ($arrHttp["checkdup"]==1 ) {
         $contenido.=$uctabline.PHP_EOL;
     } 
     else {
-        echo "<span style='color:blue'>".$msgstr["parmfile"].": ".$loc_actparfoldernew.$base_new.".par ".$msgstr["parmdefault"]."<br>";
+        echo "<span style='color:blue'>".$msgstr["parmfile"].": ".str_replace($db_path, '', $newparfile)." ".$msgstr["parmdefault"]."<br>";
         echo "&rarr; <b>uctab=</b> <br></span>";
     }
     CrearArchivo($newfile,$contenido);
@@ -322,8 +316,8 @@ if ($arrHttp["checkdup"]==1 ) {
     ** Copy and update the iah.def file
     ** The actparfolder is set by the code for the .par file
     */
-    $oldfile=$db_path.$loc_actparfolderold.strtoupper($base_old).".def";
-    $newfile=$db_path.$loc_actparfoldernew.strtoupper($base_new).".def";
+    $oldfile=abcd_def_path($base_old);
+    $newfile=abcd_def_new_path($base_new);
     if (file_exists($oldfile)) {
         // The show button gives the content of the iah.def file
         $showbutton_iah=
@@ -415,7 +409,7 @@ if ($arrHttp["checkdup"]==1 ) {
     // $query = "&base=".$base_new."&cipar=$db_path"."<db>/".$base_new.".par";
 
     echo "<br>";
-    $query = "&base=".$base_new."&cipar=$db_path".$loc_actparfoldernew.$base_new.".par"."&Opcion=inicializar";
+    $query = "&base=".$base_new."&cipar=".$newparfile."&Opcion=inicializar";
     $IsisScript=$xWxis."administrar.xis";
     include("../common/wxis_llamar.php");
     foreach ($contenido as $linea){
