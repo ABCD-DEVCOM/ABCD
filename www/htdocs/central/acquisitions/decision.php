@@ -80,7 +80,7 @@ $tit_tab=implode("",$fp);
 $Formato="@$Formato,/";
 $Expresion="(STA_1 or STA_3 or STA_4)";
 if (!isset($arrHttp["see_all"])) $Expresion.=" and OPERADOR_".$_SESSION["login"];
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $recom=array();

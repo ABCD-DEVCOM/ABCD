@@ -28,7 +28,7 @@ $arrHttp["base"]="suggestions";
 $ABCD_lang = $_SESSION["lang"];
 $ABCD_permission = $_SESSION["permiso"];
 $ABCD_base = $arrHttp['base'];
-$ABCD_cipar = $db_path."par/".$ABCD_base.".par";
+$ABCD_cipar = abcd_par_path($ABCD_base);
 
 //$Formato - copied from dataentry/browse.php 
 $table_browser="tb".$ABCD_base."";
@@ -77,7 +77,7 @@ include("../common/header.php");
 
 
 // Se determina el total de registros seg�n cada status del proceso
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&prefijo=STA_&Opcion=diccionario";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&prefijo=STA_&Opcion=diccionario";
 $IsisScript=$xWxis."ifp.xis";
 include("../common/wxis_llamar.php");
 $Total=array(0,0,0,0,0,0,0,0);

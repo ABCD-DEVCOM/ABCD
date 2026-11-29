@@ -24,7 +24,7 @@ foreach ($rels as $value){
 $Formato="v$term_tag/".$Formato;
 //echo "<xmp>";var_dump($rels);echo "</xmp>";
 //echo $Formato;
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=rango&Formato=".$Formato;
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=rango&Formato=".$Formato;
 $query.="&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
 $IsisScript=$xWxis. "imprime.xis";
 $contenido=WxisLLamar($IsisScript,$query);
@@ -46,7 +46,7 @@ foreach($contenido as $value) {
 		//echo $Formato."<br>";
 		$Expresion=$prefix.$v[1];
 
-		$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=buscar&Formato=".$Formato;
+		$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=buscar&Formato=".$Formato;
 		$query.="&Expresion=$Expresion";
 		echo $Expresion."<br>";
 		$IsisScript=$xWxis. "imprime.xis";

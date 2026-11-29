@@ -11,7 +11,7 @@
 function Agregar($base,$termino,$key,$Mfn){
 global $db_path,$xWxis,$msgstr;
 	$Formato="(v$key/)";
-	$query="&base=".$base."&cipar=$db_path"."par/".$base.".par&from=$Mfn&to=$Mfn&Pft=$Formato";
+	$query="&base=".$base."&cipar=" . abcd_par_path($base) . "&from=$Mfn&to=$Mfn&Pft=$Formato";
 	$query.="&Pft=".urlencode($Formato)."&Opcion=rango";
 	$contenido="";
 	$IsisScript=$xWxis."imprime.xis";
@@ -20,7 +20,7 @@ global $db_path,$xWxis,$msgstr;
 	foreach ($resultado as $value) {		$value=trim($value);
 		if (trim($value)!=""){			if (strtoupper($termino)==strtoupper($value)) $Agregar="N";		}
 	}	if ($Agregar=="S" ){		$ValorCapturado="a".$key."×".$termino."×\n";
-		$query="&base=".$base."&cipar=$db_path"."par/".$base.".par&Mfn=$Mfn&count=1";
+		$query="&base=".$base."&cipar=" . abcd_par_path($base) . "&Mfn=$Mfn&count=1";
 		$query.="&login=".$_SESSION["login"]."&ValorCapturado=".urlencode($ValorCapturado);
 		$IsisScript=$xWxis."actualizar_cg.xis";
 		$contenido=WxisLLamar($IsisScript,$query);
@@ -30,7 +30,7 @@ global $db_path,$xWxis,$msgstr;
 function Eliminar($base,$termino,$key,$Mfn){
 global $db_path,$xWxis,$msgstr;
 	$Formato="(v$key/)";
-	$query="&base=".$base."&cipar=$db_path"."par/".$base.".par&from=$Mfn&to=$Mfn&Pft=$Formato";
+	$query="&base=".$base."&cipar=" . abcd_par_path($base) . "&from=$Mfn&to=$Mfn&Pft=$Formato";
 	$query.="&Pft=".urlencode($Formato)."&Opcion=rango";
 	$contenido="";
 	$IsisScript=$xWxis."imprime.xis";
@@ -45,7 +45,7 @@ global $db_path,$xWxis,$msgstr;
 	}
 	if ($Eliminar=="S" ){
 		$ValorCapturado="d".$key."\n".$ValorCapturado;
-		$query="&base=".$base."&cipar=$db_path"."par/".$base.".par&Mfn=$Mfn&count=1";
+		$query="&base=".$base."&cipar=" . abcd_par_path($base) . "&Mfn=$Mfn&count=1";
 		$query.="&login=".$_SESSION["login"]."&ValorCapturado=".urlencode($ValorCapturado);
 		$IsisScript=$xWxis."actualizar_cg.xis";
 		$contenido=WxisLLamar($IsisScript,$query);
@@ -108,7 +108,7 @@ foreach ($arr_actual as $key=>$value){	foreach ($value as $term=>$val){
 //echo "<xmp>";var_dump($relacion);echo "</xmp>";
 echo "<h2><font color=darkblue>$terminoenproceso</font></h2>";
 if (count($relacion)==0) echo "<h3>".$msgstr["tes_noupdate"]."</h2>";
-foreach ($relacion as $key => $value){	foreach ($value as $term=>$accion){		$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=ubicar";
+foreach ($relacion as $key => $value){	foreach ($value as $term=>$accion){		$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=ubicar";
 		$query.="&Expresion=".$term_prefix.$term."&to=".$term_prefix.$term ;
 		$IsisScript=$xWxis."buscar.xis";
 		$cont_rels=WxisLLamar($IsisScript,$query);

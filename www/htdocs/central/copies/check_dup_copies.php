@@ -22,7 +22,7 @@ $arrHttp["base"]=$bd_ref;
 $arrHttp["cipar"]=$bd_ref.".par";
 $arrHttp["Opcion"]="buscar";
 $Formato="ALL";
-$query = "&cipar=$db_path"."par/".$arrHttp["cipar"]. "&Expresion=$Expresion&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato&prologo=NNN";
+$query = "&cipar=" . abcd_par_path($arrHttp["cipar"]). "&Expresion=$Expresion&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato&prologo=NNN";
 
 include("../common/wxis_llamar.php");
 

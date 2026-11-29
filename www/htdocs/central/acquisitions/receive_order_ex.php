@@ -65,7 +65,7 @@ include "../common/inc_div-helper.php";
 // Se localiza la �rden de compra
 $Formato=$db_path.$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/receiving.pft" ;
 if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["base"]."/pfts/".$lang_db."/receiving.pft" ;
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&Expresion=ON_".$arrHttp["searchExpr"]."&Formato=@$Formato&Opcion=buscar";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=ON_".$arrHttp["searchExpr"]."&Formato=@$Formato&Opcion=buscar";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 //foreach ($contenido as $value)  echo "$value<br>";

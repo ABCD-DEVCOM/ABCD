@@ -114,7 +114,7 @@ $fecha=date($formato_fecha);
 //
 $Formato=$db_path.$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/purchaseorder.pft" ;
 if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["base"]."/pfts/".$lang_db."/purchaseorder.pft" ;
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=@$Formato&Opcion=rango";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=@$Formato&Opcion=rango";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 foreach ($contenido as $value) echo "$value\n";

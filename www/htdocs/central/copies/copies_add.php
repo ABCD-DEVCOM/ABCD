@@ -129,7 +129,7 @@ if ($tag_ctl != "") {
 
 	//READ THE BIBLIOGRAPHIC RECORD TO GET THE CONTROL NUMBER
 
-	$query = "&base=" . $db_addto . "&cipar=$db_path" . "par/" . $db_addto . ".par" . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"] . "&Formato=$Formato&Opcion=rango";
+	$query = "&base=" . $db_addto . "&cipar=" . abcd_par_path($db_addto) . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"] . "&Formato=$Formato&Opcion=rango";
 	$IsisScript = $xWxis . "imprime.xis";
 	include("../common/wxis_llamar.php");
 	$valortag[1] = implode("", $contenido);

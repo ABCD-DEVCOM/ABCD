@@ -55,7 +55,7 @@ if (isset($arrHttp["objectid"]) and trim($arrHttp["objectid"])!=""){
 	if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["database"]."/pfts/".$lang_db."/".$arrHttp["database"].".pft" ;
 	$Formato="@$Formato,/";
 	$Expresion="CN_".$arrHttp["objectid"];
-	$query = "&base=".$arrHttp["database"]."&cipar=$db_path"."par/".$arrHttp["database"].".par"."&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
+	$query = "&base=".$arrHttp["database"]."&cipar=" . abcd_par_path($arrHttp["database"]) . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
 	$IsisScript=$xWxis."imprime.xis";
 	include("../common/wxis_llamar.php");
 //	foreach ($contenido as $value) echo "==$value<br>";
@@ -137,7 +137,7 @@ global $arrHttp,$db_path,$xWxis,$Wxis,$valortag,$tl,$nr,$Mfn,$wxisUrl,$lang_db,$
 //	$contenido="";
 	$registro="";
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$Db&cipar=$db_path"."par/$Db.par&Expresion=".$Expresion."&count=1&from=1&Formato=$formato";
+	$query = "&base=$Db&cipar=" . abcd_par_path($Db) . "&Expresion=".$Expresion."&count=1&from=1&Formato=$formato";
 	include("../common/wxis_llamar.php");
 
 	foreach ($contenido as $linea){

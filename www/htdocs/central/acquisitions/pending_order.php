@@ -77,7 +77,7 @@ $tit_tab=implode("",$fp);
 
 $Formato="@$Formato_order,/";
 $Expresion="";
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&from=1&Formato=$Formato&Opcion=buscar&Expresion=PO_$";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=1&Formato=$Formato&Opcion=buscar&Expresion=PO_$";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $recom=array();

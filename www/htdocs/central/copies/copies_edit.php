@@ -23,7 +23,7 @@ if ($error==""){
 	$Formato="v".$tag_ctl;
     //Se lee el registro bibliográfico para capturar el número del objeto
 
-	$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=$Formato&Opcion=rango";
+	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=$Formato&Opcion=rango";
 	$IsisScript=$xWxis."imprime.xis";
 	include("../common/wxis_llamar.php");
 	$valortag[1]=implode("",$contenido);

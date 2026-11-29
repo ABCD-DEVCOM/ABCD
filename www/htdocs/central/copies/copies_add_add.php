@@ -63,7 +63,7 @@ include "../common/inc_div-helper.php" ?>
         if (!file_exists($Formato)) $Formato = $db_path . $arrHttp["database"] . "/pfts/" . $lang_db . "/" . $arrHttp["database"] . ".pft";
         $Formato = "@$Formato,/";
         $Expresion = "$pref_ctl" . $arrHttp["objectid"];
-        $query = "&base=" . $arrHttp["database"] . "&cipar=$db_path" . "par/" . $arrHttp["database"] . ".par" . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
+        $query = "&base=" . $arrHttp["database"] . "&cipar=" . abcd_par_path($arrHttp["database"]) . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
         $IsisScript = $xWxis . "imprime.xis";
         include("../common/wxis_llamar.php");
         $cont_database = implode('', $contenido);
@@ -149,7 +149,7 @@ include "../common/inc_div-helper.php" ?>
                 $ValorCapturado .= "<30 0>" . $cn . "</30>";
                 $ValorCapturado = urlencode($ValorCapturado);
                 $IsisScript = $xWxis . "actualizar.xis";
-                $query = "&base=copies&cipar=$db_path" . "par/copies.par&login=" . $_SESSION["login"] . "&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;
+                $query = "&base=copies&cipar=" . abcd_par_path("copies") . "&login=" . $_SESSION["login"] . "&Mfn=New&Opcion=crear&ValorCapturado=" . $ValorCapturado;
                 include("../common/wxis_llamar.php");
                 foreach ($contenido as $linea) {
                     if (substr($linea, 0, 4) == "MFN:") {
@@ -227,7 +227,7 @@ function ProximoNumero($base, $modo = "ler") {
             }
 
             $IsisScript = $xWxis . "ifp.xis";
-            $query = "&base=copies&cipar=$db_path" . "par/copies.par&Opcion=diccionario&prefijo=$Prefijo&campo=1";
+            $query = "&base=copies&cipar=" . abcd_par_path("copies") . "&Opcion=diccionario&prefijo=$Prefijo&campo=1";
             $contenido = array();
             include("../common/wxis_llamar.php");
             foreach ($contenido as $linea) {
