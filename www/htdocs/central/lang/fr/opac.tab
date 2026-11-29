@@ -638,3 +638,5 @@ y=Y
 yes=Oui
 you_expression=Vouliez-vous dire l'expression ?
 you_search=Vous recherchez
+cfg_opac_theme=Thème de l'OPAC
+cfg_opac_theme_help=Dossier dans opac/templates/. Les fichiers absents du thème sont pris dans le thème par défaut.

@@ -20,6 +20,7 @@
  * 2025-09-22 rogercgui Added cache control headers to prevent caching issues.
  * 2025-10-01 rogercgui Added Dark Mode class to body based on cookie.
  * 2026-09-29 rogercgui Added a hook for additional head content if the function exists.
+ * 2026-11-29 rogercgui Loads the active theme stylesheet (theme_asset_url).
  * -------------------------------------------------------------------------
  */
 
@@ -78,6 +79,13 @@ $ActualDir = getcwd();
     <link rel="stylesheet" href="<?php echo $OpacHttp; ?>assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?php echo $OpacHttp; ?>assets/css/styles.css?<?php echo time(); ?>">
     <link rel="stylesheet" href="<?php echo $OpacHttp; ?>assets/css/jquery-ui.css?<?php echo time(); ?>">
+    <?php
+    // Theme stylesheet (templates/<theme>/assets/css/theme.css), loaded after the base CSS.
+    // The default theme has none, so nothing changes for it.
+    $theme_css = theme_asset_url('assets/css/theme.css');
+    if ($theme_css !== '') : ?>
+        <link rel="stylesheet" href="<?php echo htmlspecialchars($theme_css, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php endif; ?>
 
 
     <?php foreach (["highlight.js", "lr_trim.js", "selectbox.js", "jquery-3.6.4.min.js", "get_cookies.js", "canvas.js", "autocompletar.js", "script_b.js"] as $script) : ?>

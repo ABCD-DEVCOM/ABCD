@@ -11,6 +11,7 @@
 * 2025-11-16 rogercgui Added file upload capability for logo and shortIcon fields
 * 2025-11-16 rogercgui Added robust permission checking to processUpload()
 * 2025-11-16 rogercgui Corrected upload logic to save relative paths (uploads/file.png) instead of absolute URLs
+* 2026-11-29 rogercgui Added the OPAC theme selector (OPAC_THEME)
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -329,6 +330,27 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 
 			<button type="button" class="accordion"><?php echo $msgstr['apariencia'] ?></button>
 			<div class="panel">
+				<?php
+				// Theme selector: lists opac/templates/<theme>/ folders that have a theme.def
+				include_once($ABCD_scripts_path . $opac_path . "functions/theme.php");
+				$opac_themes = opac_list_themes($ABCD_scripts_path . $opac_path . "templates/");
+				$current_theme = (isset($opac_gdef['OPAC_THEME']) && trim($opac_gdef['OPAC_THEME']) !== '') ? trim($opac_gdef['OPAC_THEME']) : 'default';
+				?>
+				<div class="formRow">
+					<label><?php echo $msgstr["cfg_opac_theme"] ?? "OPAC theme"; ?></label>
+					<select name="conf_OPAC_THEME">
+						<?php if (empty($opac_themes)) : ?>
+							<option value="default">default</option>
+						<?php endif; ?>
+						<?php foreach ($opac_themes as $theme_name => $theme_info) :
+							$theme_label = $theme_info['NAME'] ?? $theme_name;
+							if (!empty($theme_info['DESCRIPTION'])) $theme_label .= " - " . $theme_info['DESCRIPTION'];
+						?>
+							<option value="<?php echo htmlspecialchars($theme_name); ?>" <?php if ($theme_name === $current_theme) echo " selected"; ?>><?php echo htmlspecialchars($theme_label); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<small><?php echo $msgstr["cfg_opac_theme_help"] ?? "Folder in opac/templates/. Files missing in the theme are taken from the default theme."; ?></small>
+				</div>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_url_logo"]; ?></label>
 
