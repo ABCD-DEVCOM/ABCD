@@ -638,3 +638,5 @@ y=Y
 yes=Sí
 you_expression=¿Quiso decir la expresión?
 you_search=Usted busca por
+cfg_opac_theme=Tema del OPAC
+cfg_opac_theme_help=Carpeta en opac/templates/. Los archivos que el tema no tiene se toman del tema predeterminado.

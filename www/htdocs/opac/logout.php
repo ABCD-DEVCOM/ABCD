@@ -12,6 +12,7 @@
  * Changelog:
  * -----------------------------------------------------------------------
  * 2025-10-22 rogercgui Initial version
+ * 2026-11-29 rogercgui Logout clears only OPAC user data (session is shared with Central)
  * -------------------------------------------------------------------------
  */
 
@@ -23,23 +24,14 @@ include("../central/config_opac.php");
 // Isso garante que iniciamos a sessão com o nome correto (OPAC_SESSION_ID)
 include_once("functions.php");
 
-// --- 2. Clears session data ---
-$_SESSION = array();
-
-// --- 3. Destroy the session ---
-if (ini_get("session.use_cookies")) {
-    $params = session_get_cookie_params();
-    setcookie(
-        session_name(), // Agora session_name() retorna "OPAC_SESSION_ID"
-        '',
-        time() - 42000,
-        $params["path"],
-        $params["domain"],
-        $params["secure"],
-        $params["httponly"]
-    );
+// --- 2. Clears the OPAC user data only ---
+// The PHP session is shared with ABCD Central (config_opac.php starts it),
+// so destroying it here also logged the librarian out of Central.
+// $opac_session_keys comes from functions.php.
+foreach ($opac_session_keys as $key) {
+    unset($_SESSION[$key]);
 }
-session_destroy();
+unset($_SESSION['OPAC_LAST_ACTIVITY']);
 
 // --- 4. Redirects to the home page ---
 $lang = isset($_REQUEST['lang']) ? $_REQUEST['lang'] : "pt";

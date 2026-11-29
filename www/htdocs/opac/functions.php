@@ -16,6 +16,7 @@
  *                    with a function and save it in the /inc/ directory.
  *  2025-10-06 rogercgui Added Cloudflare Turnstile CAPTCHA validation function
  *  2025-11-18 rogercgui Added session management with inactivity timeout
+ *  2026-11-29 rogercgui Theme engine moved to functions/theme.php (OPAC_THEME in opac.def)
  * -------------------------------------------------------------------------
  */
 
@@ -39,23 +40,27 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     }
 }
 
-if (isset($_SESSION['LAST_ACTIVITY'])) {
+// The PHP session is shared with ABCD Central (config_opac.php starts it
+// before session_name() above can take effect), so on timeout only the OPAC
+// user data is removed. Destroying the whole session here logged the
+// librarian out of Central when returning from the OPAC.
+// OPAC_LAST_ACTIVITY is OPAC-only: Central does not update it.
+$opac_session_keys = ['user_id', 'user_name', 'user_photo', 'user_type', 'captcha_validated'];
+
+if (isset($_SESSION['OPAC_LAST_ACTIVITY'])) {
 
     // Checks whether the inactivity time has passed $session_timeout
-    if ((time() - $_SESSION['LAST_ACTIVITY']) > $session_timeout) {
-
-        // Se o tempo passou, destrói a sessão antiga
-        session_unset();     // Remove todas as variáveis da sessão (ex: user_id)
-        session_destroy();   // Destrói os dados da sessão no servidor
-
-        // Inicia uma nova sessão limpa (para o usuário como visitante)
-        session_start();
+    if ((time() - $_SESSION['OPAC_LAST_ACTIVITY']) > $session_timeout) {
+        // Logs out the OPAC user (visitor again), keeping Central data intact
+        foreach ($opac_session_keys as $key) {
+            unset($_SESSION[$key]);
+        }
     }
 }
 
-// Updates the 'last activity' timestamp to the CURRENT time.
+// Updates the OPAC 'last activity' timestamp to the CURRENT time.
 // This happens on EVERY page load, resetting the timer.
-$_SESSION['LAST_ACTIVITY'] = time();
+$_SESSION['OPAC_LAST_ACTIVITY'] = time();
 
 foreach (glob($Web_Dir."classes/*.php") as $filename) {
     include $filename;
@@ -153,37 +158,8 @@ function MontarUrlOpac($script = "index.php", $params_extra = array())
 
 
 /**
- * Resolves the file path whilst respecting the theme hierarchy.
- * Enables a gradual migration from the old layout to the /templates/ folder.
+ * Theme engine (get_template_file, theme_asset_url, render_template...)
+ * now lives in functions/theme.php, loaded by the loop above.
+ * The active theme comes from OPAC_THEME in opac_conf/opac.def.
  */
-
-// In future, this will be managed via the admin panel or the .def file, but for now we set it here as a global variable.
-$active_theme = 'default';
-
-
-function get_template_file($file_path)
-{
-    global $active_theme, $Web_Dir;
-
-    // Se nenhum tema foi configurado, assume o 'default'
-    $theme = $active_theme ?? 'default';
-
-    // Garante que temos o diretório base do sistema
-    $base_dir = $Web_Dir ?? '';
-
-    // 1. Tenta achar o arquivo no Tema Ativo
-    $theme_file = "templates/" . $theme . "/" . $file_path;
-    if (file_exists($base_dir . $theme_file)) {
-        return $base_dir . $theme_file;
-    }
-
-    // 2. Tenta achar no Tema Padrão (Fallback)
-    $default_file = "templates/default/" . $file_path;
-    if (file_exists($base_dir . $default_file)) {
-        return $base_dir . $default_file;
-    }
-
-    // 3. Fallback Final: Retorna o caminho original antigo absoluto
-    // Assim, se o arquivo ainda estiver na raiz, nada quebra.
-    return $base_dir . $file_path;
-}
+opac_theme_bootstrap();

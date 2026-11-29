@@ -47,6 +47,6 @@ if ($desde_atual <= 0) $desde_atual=1;
     $query_string=http_build_query($parametros);
 
 
-    include 'templates/default/nav_page.php' ;
+    include get_template_file("nav_page.php");
     }
     ?>
