@@ -102,7 +102,7 @@ if (!file_exists($Pft)){
 }
 $Sort="V10";
 $Pft="v10".'`$$$`f(mfn,1,0)`$$$`,v40,`$$$`,@'.$Pft;
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=ST_3&Opcion=buscar&Formato=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=ST_3&Opcion=buscar&Formato=".$Pft;
 if ($Sort==""){
 	$IsisScript=$xWxis."imprime.xis";
 }else{
@@ -120,7 +120,7 @@ foreach ($contenido as $value){
 		$Mfn=$v[1];
 		$Fecha_anulacion=$v[2];
 		$v[3]=strip_tags($v[3]);
-		$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=V40/";
+		$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=V40/";
 		$IsisScript=$xWxis."cipres_usuario.xis";
 		$pp=LlamarWxis($IsisScript,$query);
 		$vencidos=0;
@@ -134,7 +134,7 @@ foreach ($contenido as $value){
 		}
 		//SE LEEN LAS SUSPENSIONES DEL USUARIO
 		$Expresion="(TR_S_".$arrHttp["usuario"]." or TR_M_".$arrHttp["usuario"].")";
-		$query = "&Expresion=$Expresion&base=suspml&cipar=$db_path"."par/suspml.par&Pft=v1'|',v60/";
+		$query = "&Expresion=$Expresion&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=v1'|',v60/";
 		$IsisScript=$xWxis."cipres_usuario.xis";
 		$total_multa=0;
 		$total_susp=0;

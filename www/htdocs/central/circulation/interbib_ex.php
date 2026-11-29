@@ -173,7 +173,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_
 		$Formato="&Formato=$Formato";
 		$Pft="mfn/";
 	}
-	$query = "&base=trans&cipar=$db_path"."par/trans.par&login=".$_SESSION["login"]."$Formato&ValorCapturado=".$ValorCapturado;
+	$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$_SESSION["login"]."$Formato&ValorCapturado=".$ValorCapturado;
 
 	//Se graba el log de prestamos
 	if (file_exists($db_path."logtrans/data/logtrans.mst")){
@@ -258,7 +258,7 @@ if (count($prestamos)>0) {
 //Se obtiene el c�digo, tipo y vigencia del usuario
 $formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig.'\'$$\''.$pft_usmore;
 $formato=urlencode($formato);
-$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=$db_path"."par/users.par&Pft=$formato";
+$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=$formato";
 $contenido="";
 $IsisScript=$xWxis."cipres_usuario.xis";
 include("../common/wxis_llamar.php");
@@ -621,7 +621,7 @@ if (isset($arrHttp["devuelto"]) and $arrHttp["devuelto"]=="S"){
 				$Formato="v10,' ',mdl,v100'<br>'";
 				$Formato="&Pft=$Formato";
 				$IsisScript=$xWxis."leer_mfnrange.xis";
-				$query = "&base=trans&cipar=$db_path"."par/trans.par&from=$Mfn&to=$Mfn$Formato";
+				$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 				include("../common/wxis_llamar.php");
 				foreach ($contenido as $value){
 					echo $value;
@@ -701,7 +701,7 @@ if (isset($arrHttp["rec_dev"])){
 			if ($Formato!="") {
                 $Formato="&Formato=$Formato";
 				$IsisScript=$xWxis."leer_mfnrange.xis";
-				$query = "&base=trans&cipar=$db_path"."par/trans.par&from=$Mfn&to=$Mfn$Formato";
+				$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 				include("../common/wxis_llamar.php");
 				$recibo="";
 				foreach ($contenido as $value){

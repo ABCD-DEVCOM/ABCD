@@ -19,13 +19,13 @@ function CancelReserve($Mfn){global $db_path,$Wxis,$xWxis,$arrHttp;	$fecha_dev
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar_registro.xis";
 	$Formato="";
-	$query = "&base=reserve&cipar=$db_path"."par/reserve.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
 	//include("../common/wxis_llamar.php");
 	//foreach ($contenido as $value) echo "$value<br>";die;
 }
 
 function DeleteReserve($Mfn){
-global $db_path,$Wxis,$xWxis,$arrHttp;	$query = "&base=reserve&cipar=$db_path"."par/reserve.par&login=".$_SESSION["login"]."&Mfn=" . $Mfn."&Opcion=eliminar";
+global $db_path,$Wxis,$xWxis,$arrHttp;	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=".$_SESSION["login"]."&Mfn=" . $Mfn."&Opcion=eliminar";
 	$IsisScript=$xWxis."eliminarregistro.xis";
 	include("../common/wxis_llamar.php");}
 
@@ -37,7 +37,7 @@ function AssignReserve($Mfn){global $db_path,$Wxis,$xWxis,$arrHttp;	$fecha=dat
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar_registro.xis";
 	$Formato="";
-	$query = "&base=reserve&cipar=$db_path"."par/reserve.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&ValorCapturado=".$ValorCapturado;
 	include("../common/wxis_llamar.php");}
 
 

@@ -77,7 +77,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db;
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	foreach ($contenido as $value){
@@ -225,7 +225,7 @@ $Expresion=urlencode($Expresion);
 if ($ec=="S"){
 	echo "<td>".$msgstr["vence"]."</td>"."<td>".$msgstr["suspen"]."</td>"."<td>".$msgstr["multas"]."</td><td></td>";
 }
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Opcion=buscar&Formato=".$Pft;
 if ($Sort==""){
 	$IsisScript=$xWxis."imprime.xis";
 }else{
@@ -256,7 +256,7 @@ foreach ($contenido as $value){
 		$Referencia=MostrarRegistroCatalografico($v[0],$v[1]);
 		if ($ec=="S"){
 			//SE LEEN LOS PRESTAMOS PENDIENTES DEL USUARIO PARA DETERMINAR SI HAY ATRASOS
-			$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=V40/";
+			$query = "&Expresion=TRU_P_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=V40/";
 			$IsisScript=$xWxis."cipres_usuario.xis";
 			$pp=LlamarWxis($IsisScript,$query);
 			$vencidos=0;
@@ -271,7 +271,7 @@ foreach ($contenido as $value){
 			//SE LEEN LAS SUSPENSIONES DEL USUARIO
 			$Expresion="(TR_S_".$arrHttp["usuario"]." or TR_M_".$arrHttp["usuario"].") and ST_0";
 
-			$query = "&Expresion=$Expresion&base=suspml&cipar=$db_path"."par/suspml.par&Pft=v1'|',v60/";
+			$query = "&Expresion=$Expresion&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=v1'|',v60/";
 			$IsisScript=$xWxis."cipres_usuario.xis";
 			$total_multa=0;
 			$total_susp=0;

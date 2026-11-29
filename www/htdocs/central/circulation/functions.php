@@ -63,7 +63,7 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl,$actparfolder;
 			$pft_ni.="(".$ni_pft[1]."/)";
 
 	}
-	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=$db_path".$actparfolder."$catalog_db.par&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
+	$query = "&Opcion=disponibilidad&base=$catalog_db&cipar=" . abcd_par_path($catalog_db) . "&Expresion=".$Expresion."&Pft=".urlencode($pft_ni);
 	include("../common/wxis_llamar.php");
 	$obj=array();
 	foreach ($contenido as $value){
@@ -96,7 +96,7 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl,$actparfolder;
 	// 1: Situación de la reserva
 	$Pft=urlencode("f(mfn,6,0)'|'v10'|'v30'|'v31'|'v40'|'v60'|'v130'|'v200,'|',v1/");
 	$Expresion=urlencode("CN_".$catalog_db."_".$control_number." AND (ST_3 or ST_0)");
-	$query="&base=reserve&cipar=$db_path".$actparfolder."reserve.par&Expresion=$Expresion&Pft=$Pft";
+	$query="&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 
 	$reservas=array();
@@ -236,7 +236,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_
 		$Expresion=$prefix_cn.$nc;
 	}
     $bib_db=strtolower($bib_db);
-	$query = "&Opcion=disponibilidad&base=".$bib_db."&cipar=".$db_path.$actparfolder.$bib_db.".par&Expresion=".$Expresion."&Pft=".urlencode($item);
+	$query = "&Opcion=disponibilidad&base=".$bib_db."&cipar=" . abcd_par_path($bib_db) . "&Expresion=".$Expresion."&Pft=".urlencode($item);
 	include("../common/wxis_llamar.php");
 	$obj="";
 	foreach ($contenido as $value){
@@ -341,7 +341,7 @@ global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_
 		$Formato="&Formato=$Formato";
 		$Pft="mfn/";
 	}
-	$query = "&base=trans&cipar=$db_path".$actparfolder."trans.par&login=".$login."$Formato&ValorCapturado=".$ValorCapturado;
+	$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$login."$Formato&ValorCapturado=".$ValorCapturado;
 
 
 
@@ -449,7 +449,7 @@ global $Expresion,$db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_n
 	if (!file_exists($formato_obj)) $formato_obj=$db_path.$db. "/loans/".$_SESSION['lang']."/loans_display.pft";
 	//$formato_obj.=", /".urlencode($formato_ex).urlencode($pft_storobj);
     $formato_obj.=urlencode(", /".$formato_ex.$pft_storobj);
-	$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path".$actparfolder."$db.par&Expresion=".$Expresion."&Pft=@$formato_obj";
+	$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=@$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$titulo="";
@@ -543,7 +543,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_ni,$pft_nc,$
     // control number||database||inventory||main||branch||type||volume||tome
 	}
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=".$db_path.$actparfolder.$arrHttp["base"].".par&Expresion=".$Expresion."&Pft=".$formato_obj;
+	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Pft=".$formato_obj;
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copies_title=array();
@@ -590,7 +590,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$msgstr,$actparfolder;
 		if (isset($arrHttp["volumen"])) $query.="V:".$arrHttp["volumen"];
 		if (isset($arrHttp["numero"])) $query.="N:".$arrHttp["numero"];
 	}
-	$query.="&base=trans&cipar=$db_path".$actparfolder."trans.par&Formato=".$formato_obj;
+	$query.="&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();

@@ -44,7 +44,7 @@ global $arrHttp,$Wxis,$xWxis,$wxisUrl,$db_path;
 	if (isset($arrHttp["Mfn"])){
 		echo urldecode($Pft)."<p>";
 		$IsisScript=$xWxis."leer_mfnrange.xis";
-		$query = "&base=$base&cipar=$db_path"."par/$base".".par&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=$Pft";
+		$query = "&base=$base&cipar=" . abcd_par_path($base) . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Pft=$Pft";
 		include("../common/wxis_llamar.php");
 		foreach ($contenido as $value) echo "$value<br>";
 

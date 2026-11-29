@@ -74,7 +74,7 @@ function ReservesAssign($key, $espera)
 	$Expresion = $key . " and (ST_0 or ST_3)";
 	$IsisScript = $xWxis . "cipres_usuario.xis";
 	$Pft = "f(mfn,1,0),'|',v10,'|'v60,'|',v40,'|',v130,'|',v200,'|'v30,'|',v31,'|'v12,'|'v15,'|'v20/";
-	$query = "&base=reserve&cipar=$db_path" . "par/reserve.par&Expresion=$Expresion&Pft=$Pft";
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$Usuario = "";
 	$tipo_usuario = "";
@@ -165,7 +165,7 @@ foreach ($items as $num_inv) {
 		$num_inv = "TR_P_" . $num_inv;
 		if (!isset($arrHttp["base"])) $arrHttp["base"] = "trans";
 		$Formato = "v10'|$'v20'|$'v30'|$'v35'|$'v40'|$'v45'|$'v70'|$'if p(v81) then v81 else v80 fi'|$'v100,'|$',v40,'|$'v400,'|$'v500,'|$',v95,'|$',v98,'|$',v85/";
-		$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["base"] . ".par&count=1&Expresion=" . $num_inv . "&Pft=$Formato";
+		$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["base"]) . "&count=1&Expresion=" . $num_inv . "&Pft=$Formato";
 		$contenido = "";
 		$IsisScript = $xWxis . "buscar_ingreso.xis";
 		include("../common/wxis_llamar.php");
@@ -270,7 +270,7 @@ foreach ($items as $num_inv) {
 					$Formato = "&Formato=$Formato";
 				}
 			}
-			$query = "&base=trans&cipar=$db_path" . "par/trans.par&login=" . $_SESSION["login"] . "&Mfn=" . $Mfn . "&ValorCapturado=" . $ValorCapturado . "$Formato";
+			$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=" . $_SESSION["login"] . "&Mfn=" . $Mfn . "&ValorCapturado=" . $ValorCapturado . "$Formato";
 
 			if ($Formato != "") {
 				$Mfn_rec .= ";" . $Mfn;

@@ -45,7 +45,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$actparfolder;
 	$ValorCapturado.="<110>".$_SESSION["login"]."^d".date("Ymd h:i A")."</110>";
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar_registro.xis";
-	$query = "&base=suspml&cipar=".$db_path.$actparfolder."suspml.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
+	$query = "&base=suspml&cipar=" . abcd_par_path("suspml") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
 
 	//SE GRABA EL LOG CON LA CANCELACION DE LA MULTA O LA SUSPENSI�N
 	if (file_exists($db_path."logtrans/data/logtrans.mst")){
@@ -59,7 +59,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$actparfolder;
 
 function EliminarRegistro($Mfn,$trans){
 global $db_path,$Wxis,$xWxis,$wxisUrl, $arrHttp,$actparfolder;
-	$query = "&base=suspml&cipar=".$db_path.$actparfolder."suspml.par&login=".$_SESSION["login"]."&Mfn=" . $Mfn."&Opcion=eliminar";
+	$query = "&base=suspml&cipar=" . abcd_par_path("suspml") . "&login=".$_SESSION["login"]."&Mfn=" . $Mfn."&Opcion=eliminar";
 	$IsisScript=$xWxis."eliminarregistro.xis";
 	//SE GRABA EL LOG CON LA CANCELACION DE LA MULTA O LA SUSPENSI�N
 	if (file_exists($db_path."logtrans/data/logtrans.mst")){

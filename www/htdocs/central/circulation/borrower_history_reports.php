@@ -116,7 +116,7 @@ global $locales,$config_date_format;;
 // se presenta la  información del usuario
 	$formato_us=$db_path."users/loans/".$_SESSION["lang"]."/loans_usdisp.pft";
     if (!isset($formato_us)) $formato_us=$db_path."users/loans/".$lang_db."/loans_usdisp.pft";
-   	$query = "&Expresion=CO_".$arrHttp["usuario"]."&base=users&cipar=$db_path/par/users.par&Formato=".$formato_us;
+   	$query = "&Expresion=CO_".$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Formato=".$formato_us;
 	$contenido="";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
@@ -128,7 +128,7 @@ global $locales,$config_date_format;;
 // se leen los prestamos pendientes
 	$formato_obj=$db_path."trans/pfts/".$_SESSION["lang"]."/loans_display.pft";
     if (!file_exists($formato_obj)) $formato_obj=$db_path."trans/pfts/".$lang_db."/loans_display.pft";
-   	$query = "&Expresion=CU_".$arrHttp["usuario"]."&base=trans&cipar=$db_path"."par/trans.par&Formato=".$formato_obj;
+   	$query = "&Expresion=CU_".$arrHttp["usuario"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Formato=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();

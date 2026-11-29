@@ -211,7 +211,7 @@ if (isset($arrHttp["usuario"])){
 	//Se obtiene el código, tipo y vigencia del usuario
 	$formato=$pft_uskey.'\'$$\''.$pft_ustype.'\'$$\''.$pft_usvig.'\'$$\''.$pft_usmore;
 	$formato=urlencode($formato);
-	$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=".$db_path.$actparfolder."users.par&Pft=".$formato;
+	$query = "&Expresion=".trim($uskey).$arrHttp["usuario"]."&base=users&cipar=" . abcd_par_path("users") . "&Pft=".$formato;
 	$contenido="";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
@@ -677,7 +677,7 @@ global $msgstr,$msg_error_0,$arrHttp,$signatura,$msg_1,$cont,$institution_name,$
 					$Formato=" '<td>'v10,'</td><td>',mdl,v100'</td></tr>'";
 					$Formato="&Pft=$Formato";
 					$IsisScript=$xWxis."leer_mfnrange.xis";
-					$query = "&base=trans&cipar=$db_path".$actparfolder."trans.par&from=$Mfn&to=$Mfn$Formato";
+					$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 					include("../common/wxis_llamar.php");
 					foreach ($contenido as $value){
 						echo $value;
@@ -758,7 +758,7 @@ global $msgstr,$msg_error_0,$arrHttp,$signatura,$msg_1,$cont,$institution_name,$
 				if ($Formato!="") {
                 	$Formato="&Formato=$Formato";
 					$IsisScript=$xWxis."leer_mfnrange.xis";
-					$query = "&base=trans&cipar=$db_path".$actparfolder."trans.par&from=$Mfn&to=$Mfn$Formato";
+					$query = "&base=trans&cipar=" . abcd_par_path("trans") . "&from=$Mfn&to=$Mfn$Formato";
 					include("../common/wxis_llamar.php");
 					$recibo="";
 					foreach ($contenido as $value){

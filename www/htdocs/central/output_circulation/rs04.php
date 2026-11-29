@@ -66,7 +66,7 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db;
 	$arrHttp["count"]="";
 	$Formato=$formato_obj;
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=$dbname&cipar=$db_path"."par/".$dbname.".par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&base=$dbname&cipar=" . abcd_par_path($dbname) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	foreach ($contenido as $value){
@@ -133,7 +133,7 @@ if (!file_exists($Pft)){
 }
 $Sort="ref(['users']l(['users']'CO_'v10),v30,)";
 $Pft='@'.$Pft;
-$query = "&base=reserve&cipar=$db_path"."par/reserve.par&Expresion=ST_4&Opcion=buscar&Formato=".$Pft;
+$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&Expresion=ST_4&Opcion=buscar&Formato=".$Pft;
 if ($Sort==""){
 	$IsisScript=$xWxis."imprime.xis";
 }else{

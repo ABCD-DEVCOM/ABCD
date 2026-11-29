@@ -19,8 +19,11 @@ function GrabarLog($movimiento,$datos_trans,$Wxis,$xWxis,$wxisUrl,$db_path,$acci
 			$ValorCapturado.= "<200 0>".$datos_trans["CODIGO_USUARIO"]."</200>";
 		if (isset($datos_trans["TIPO_USUARIO"]))
 			$ValorCapturado.= "<210 0>".$datos_trans["TIPO_USUARIO"]."</210>";
-		if (isset($datos_trans["FECHA_DEVOLUCION"]))
+		// Scheduled date: callers send FECHA_PROGRAMADA (renovar_ex.php sends FECHA_DEVOLUCION)
+		if (isset($datos_trans["FECHA_PROGRAMADA"]))
 			$ValorCapturado.= "<300 0>".$datos_trans["FECHA_PROGRAMADA"]."</300>";
+		elseif (isset($datos_trans["FECHA_DEVOLUCION"]))
+			$ValorCapturado.= "<300 0>".$datos_trans["FECHA_DEVOLUCION"]."</300>";
 		if (isset($datos_trans["ATRASO"]))
 			$ValorCapturado.= "<310 0>".$datos_trans["ATRASO"]."</310>";
 		if (isset($datos_trans["DIAS_SUSPENSION"]))
@@ -34,7 +37,7 @@ function GrabarLog($movimiento,$datos_trans,$Wxis,$xWxis,$wxisUrl,$db_path,$acci
 			return $ValorCapturado;
 		}else{
 			//echo $ValorCapturado;die;
-			$query="&Mfn=New&Opcion=crear&base=logtrans&cipar=$db_path"."par/logtrans.par&login=".$_SESSION["login"]."&ValorCapturado=$ValorCapturado";
+			$query="&Mfn=New&Opcion=crear&base=logtrans&cipar=" . abcd_par_path("logtrans") . "&login=".$_SESSION["login"]."&ValorCapturado=$ValorCapturado";
 			include("../common/wxis_llamar.php");
 		}
 			//foreach ($contenido as $value) echo "$value<br>";die;

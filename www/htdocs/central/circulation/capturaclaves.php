@@ -50,7 +50,7 @@ if (!isset($arrHttp["postings"])) $arrHttp["postings"]="ALL";
 if (!isset($arrHttp["Tag"]))$arrHttp["Tag"]="";
 if (!isset($arrHttp["Repetible"]))$arrHttp["Repetible"]="";
 if ($arrHttp["Formato"]=="ifp"){
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=diccionario"."&tagfst=".substr($arrHttp["tagfst"],3)."&prefijo=".strtoupper($arrHttp["prefijo"])."&pref=".strtoupper($arrHttp["pref"]);
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=diccionario"."&tagfst=".substr($arrHttp["tagfst"],3)."&prefijo=".strtoupper($arrHttp["prefijo"])."&pref=".strtoupper($arrHttp["pref"]);
 }else{
 	$arrHttp["Formato"]=stripslashes($arrHttp["Formato"]);
 	if (substr($arrHttp["Formato"],0,1)=="@"){
@@ -60,7 +60,7 @@ if ($arrHttp["Formato"]=="ifp"){
 	}else{
 		$Formato=$arrHttp["Formato"];
 	}
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=autoridades"."&tagfst=".substr($arrHttp["tagfst"],3)."&prefijo=".strtoupper($arrHttp["prefijo"])."&pref=".strtoupper($arrHttp["pref"])."&postings=".$arrHttp["postings"]."&formato_e=".$Formato;
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=autoridades"."&tagfst=".substr($arrHttp["tagfst"],3)."&prefijo=".strtoupper($arrHttp["prefijo"])."&pref=".strtoupper($arrHttp["pref"])."&postings=".$arrHttp["postings"]."&formato_e=".$Formato;
 }
 //echo $Formato;die;
 $IsisScript=$xWxis."ifp.xis";

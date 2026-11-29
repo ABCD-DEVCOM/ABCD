@@ -135,7 +135,7 @@ if ($msgerr==""){
 				break;
 		}
 	}
-	$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Expresion=".$Expresion."&Opcion=$Opcion&Formato=".$Pft;
+	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Opcion=$Opcion&Formato=".$Pft;
 	if ($Sort==""){
 		$IsisScript=$xWxis."imprime.xis";
 	}else{

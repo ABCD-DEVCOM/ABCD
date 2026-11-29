@@ -47,13 +47,13 @@ $Formato=$db_path."users/pfts/".$_SESSION["lang"]."/tbusers";
 if (!file_exists($Formato)) $Formato=$db_path."users/pfts/".$lang_db."/tbusers";
 $to=$arrHttp["from"]+9;
 if (!isset($arrHttp["Expresion"])){
-	$query = "&base=users&cipar=$db_path"."par/users.par"."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato&Opcion=buscar";
+	$query = "&base=users&cipar=" . abcd_par_path("users") . ""."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato&Opcion=buscar";
 	$IsisScript=$xWxis."leer_mfnrange.xis";
 	include("../common/wxis_llamar.php");
 	$lista_users=$contenido;
 }else{
 	$to=$arrHttp["from"]+9;
-	$query = "?xx=CCCCC" ."&base=users&cipar=$db_path"."par/users.par"."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato".".pft&Expresion=".urlencode($arrHttp["Expresion"]);
+	$query = "?xx=CCCCC" ."&base=users&cipar=" . abcd_par_path("users") . ""."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato".".pft&Expresion=".urlencode($arrHttp["Expresion"]);
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$lista_users=$contenido;

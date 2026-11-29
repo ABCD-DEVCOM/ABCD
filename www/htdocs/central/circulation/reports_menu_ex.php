@@ -53,7 +53,7 @@ if (isset($arrHttp["Expresion"])) {
 	$Opcion="rango";
 }
 
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Expresion=".$Expresion."&Opcion=$Opcion&Word=S&Formato=".$Formato;
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".$Expresion."&Opcion=$Opcion&Word=S&Formato=".$Formato;
 $query.="&from=".$arrHttp["Mfn"]."&to=".$arrHttp["to"];
 if (!isset($arrHttp["sortkey"])){
 	$IsisScript=$xWxis."imprime.xis";
@@ -146,7 +146,7 @@ function UserData($user){
 global $db_path,$Wxis,$wxisUrl,$xWxis,$lang_db;
 	$formato_us=$db_path."users/loans/".$_SESSION["lang"]."/tbuser.pft";
     if (!isset($formato_us)) $formato_us=$db_path."users/loans/".$lang_db."/tbuser.pft";
-   	$query = "&Expresion=CO_".$user."&base=users&cipar=$db_path/par/users.par&Formato=".$formato_us;
+   	$query = "&Expresion=CO_".$user."&base=users&cipar=" . abcd_par_path("users") . "&Formato=".$formato_us;
 	$contenido="";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");

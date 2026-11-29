@@ -13,7 +13,7 @@ include("../lang/prestamo.php");
 // se leen los prestamos pendientes para obtener el número del usuario
 	$formato_obj=$db_path."trans/pfts/".$_SESSION["lang"]."/loans_display.pft";
     if (!isset($formato_obj)) $formato_obj=$db_path."trans/pfts/".$lang_db."/loans_display.pft";
-   	$query = "&Expresion=TR_P_".$arrHttp["inventory"]."&base=trans&cipar=$db_path"."par/trans.par&Pft=v20";
+   	$query = "&Expresion=TR_P_".$arrHttp["inventory"]."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=v20";
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();

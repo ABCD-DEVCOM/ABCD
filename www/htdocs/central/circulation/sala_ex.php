@@ -122,7 +122,7 @@ global $db_path, $item_data, $arrHttp;
 	if (isset($_SESSION["library"])) $ValorCapturado.="<150 0>".$_SESSION["library"]."</150>";
 	$ValorCapturado.="<120 0>^a".$_SESSION["login"]."^b".date("Ymd h:i A")."</120>";
 	$ValorCapturado=urlencode($ValorCapturado);
-    $query = "&base=trans&cipar=$db_path"."par/trans.par&login=".$_SESSION["login"]."&Pft=mfn/&ValorCapturado=".$ValorCapturado;
+    $query = "&base=trans&cipar=" . abcd_par_path("trans") . "&login=".$_SESSION["login"]."&Pft=mfn/&ValorCapturado=".$ValorCapturado;
     $contenido= wxisLLamar($query,"trans","crear_registro.xis");
     return $contenido;
 }
@@ -145,7 +145,7 @@ global $db_path,$arrHttp,$pft_totalitems,$pft_ni,$copies_title,$prefix_in,$forma
 	}else{
 		$dbi_base="loanobjects";
 	}
-	$query = "&Opcion=disponibilidad&base=$dbi_base&cipar=$db_path"."par/$dbi_base.par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=$dbi_base&cipar=" . abcd_par_path($dbi_base) . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	$contenido=wxisLlamar($query,$dbi_base,"loans/prestamo_disponibilidad.xis");
 	$total=0;
 	$copies_title=array();
@@ -211,7 +211,7 @@ global $Expresion,$db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$pft_totalitems,$pft_n
 	if (!file_exists($formato_obj)) $formato_obj=$db_path.$db. "/loans/".$lang_db."/loans_display.pft";
 	//$formato_obj.=", /".urlencode($formato_ex).urlencode($pft_storobj);
     $formato_obj.=urlencode(", /".$formato_ex.$pft_storobj);
-	$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path"."par/$db.par&Expresion=".$Expresion."&Pft=@$formato_obj";
+	$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=@$formato_obj";
 	$contenido=wxisLlamar($query,$db,"loans/prestamo_disponibilidad.xis");
 	$total=0;
 	$titulo="";

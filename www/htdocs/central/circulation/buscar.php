@@ -56,7 +56,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp;
 	//base de datos
 	//Fecha de devolucion
 	//comentarios
-	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=$db_path"."par/trans.par&Pft=".$formato_obj;
+	$query = "&Expresion=".$prefijo."_P_".$control_number."&base=trans&cipar=" . abcd_par_path("trans") . "&Pft=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$prestamos=array();
@@ -86,7 +86,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr;
 	$formato_obj=urlencode($formato_ex);
 	//se ubican las copias del titulo
 	$Expresion=urlencode($Expresion);
-	$query = "&Opcion=disponibilidad&base=copies&cipar=$db_path"."par/copies.par&Expresion=".$Expresion."&Pft=$formato_ex";
+	$query = "&Opcion=disponibilidad&base=copies&cipar=" . abcd_par_path("copies") . "&Expresion=".$Expresion."&Pft=$formato_ex";
 	include("../common/wxis_llamar.php");
 	$ix=0;
 	$copies=array();
@@ -99,7 +99,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr;
 	}
 	$formato_ex="(if P(v959) then v1[1]'||'v10[1]'||'v959^i,'$$$ ',v959^l,'$$$ ',v959^b,'$$$ ',v959^o,'$$$ ',v959^v,'$$$ ',v959^t/ fi)";
 	$formato_obj=urlencode($formato_ex);
-	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=".$Expresion."&Pft=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=".$Expresion."&Pft=$formato_obj";
 	include("../common/wxis_llamar.php");
 	foreach ($contenido as $linea){
 		if (trim($linea)!="" and substr($linea,0,8)!='$$TOTAL:'){
@@ -165,7 +165,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$arrHttp,$politica,$msgstr,$lang_db,$pft_t
 	$Pft="($pft_totalitems'||'".$pft_typeofr."/)/";
 	if ($tofr2!="")
 		$Pft.=",('||'".$tofr2."/)/";
-	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
+	$query = "&Opcion=disponibilidad&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=".$Expresion."&Pft=($pft_totalitems'||'".$pft_typeofr."/)/";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$copias=array();
@@ -388,7 +388,7 @@ global $arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Expresion;
 	if (!isset($arrHttp["Formato"]))$arrHttp["Formato"]="ALL";
 	$Formato=$arrHttp["Formato"];
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Pft=$Pft";
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	MostrarResultados($contenido);
 

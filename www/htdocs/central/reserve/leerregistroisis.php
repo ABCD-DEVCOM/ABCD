@@ -3,7 +3,7 @@
 function LeerRegistro($base,$cipar,$from,&$maxmfn,$Opcion,$login,$password,$Formato) {global $OS,$valortag,$tl,$nr,$xWxis,$arrHttp,$session_id,$msgstr,$db_path,$Wxis,$wxisUrl,$deleted_record;
 	$query="";
 	if (isset($arrHttp["lock"])){    	$IsisScript=$xWxis."lock.xis";
-    	$query = "&base=" . $base . "&cipar=$db_path"."par/".$cipar. "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
+    	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
     	include("../common/wxis_llamar.php");
     	$res=implode("|",$contenido);
     	$res=explode("|",$res);
@@ -13,7 +13,7 @@ function LeerRegistro($base,$cipar,$from,&$maxmfn,$Opcion,$login,$password,$Form
     $query="";
     if (isset($arrHttp["unlock"])){
     	$IsisScript=$xWxis."unlock.xis".
-    	$query = "&base=" . $base . "&cipar=$db_path"."par/".$cipar. "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
+    	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
     	include("../common/wxis_llamar.php");
     	$res=implode("",$contenido);
     	$res=trim($res);
@@ -21,7 +21,7 @@ function LeerRegistro($base,$cipar,$from,&$maxmfn,$Opcion,$login,$password,$Form
     }
 
 	$IsisScript=$xWxis."leer.xis";
-	$query = "&base=" . $base . "&cipar=$db_path"."par/".$cipar. "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$Opcion."&login=".$login."&password=".$password;
+	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$Opcion."&login=".$login."&password=".$password;
 
 	if ($Formato!="") $query.="&Formato=".$arrHttp["Formato"];
 	include("../common/wxis_llamar.php");
@@ -85,7 +85,7 @@ global $valortag,$xWxis,$arrHttp,$tagisis,$msgstr,$db_path,$Wxis,$wxisUrl,$lang_
  	}
 
  	$IsisScript=$xWxis."buscar.xis";
- 	$query = "&cipar=$db_path"."par/".$arrHttp["cipar"]. "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato";
+ 	$query = "&cipar=" . abcd_par_path($arrHttp["cipar"]). "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	$record_deleted="N";

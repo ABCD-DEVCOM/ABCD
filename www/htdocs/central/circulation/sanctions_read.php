@@ -57,7 +57,7 @@ function CalculaVencimiento ($FechaP){
 			$Expresion="(TR_S_".$arrHttp["usuario"]." or "."TR_M_".$arrHttp["usuario"]." or "."TR_N_".$arrHttp["usuario"].") and ST_0";
 		}
    	}
-   	$query = "&Expresion=$Expresion"."&base=suspml&cipar=$db_path"."par/suspml.par&Pft=".$formato_obj;
+   	$query = "&Expresion=$Expresion"."&base=suspml&cipar=" . abcd_par_path("suspml") . "&Pft=".$formato_obj;
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");
 	$susp=array();

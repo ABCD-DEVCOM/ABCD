@@ -53,7 +53,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$lang_db,$msgstr,$actparfolder;
 	//se ubica el título en la base de datos de objetos de préstamo
 	$IsisScript=$xWxis."loans/prestamo_disponibilidad.xis";
 	$Expresion=urlencode($Expresion);
-	$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path".$actparfolder."$db.par&Expresion=".$Expresion."&Pft=$pft_cn";
+	$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=$pft_cn";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$titulo="";
@@ -81,7 +81,7 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$lang_db,$pft_in,$msgstr,$config_date_form
 	$Expresion=urlencode($Expresion);
 	$formato_obj=$db_path."$db/loans/".$_SESSION["lang"]."/loans_display.pft";
 	if (!file_exists($formato_obj)) $formato_obj=$db_path."$db/loans/".$lang_db."/loans_display.pft";
-	$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path".$actparfolder."/$db.par&Expresion=".$Expresion."&Formato=$formato_obj";
+	$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Formato=$formato_obj";
 	include("../common/wxis_llamar.php");
 	$total=0;
 	$titulo="";
@@ -102,9 +102,9 @@ global $db_path,$Wxis,$xWxis,$wxisUrl,$lang_db,$pft_in,$msgstr,$config_date_form
 	if ($kardex=="S"){
 		//$Pft_Kardex="v1,|_A:|v17,|V:|v18,|N:|v19";
 		$Expresion='KARDEX_P_'.$control_number;
-		$query="&Opcion=disponibilidad&base=trans&cipar=$db_path"."par/trans.par&Expresion=".$Expresion."&Pft=$Pft";
+		$query="&Opcion=disponibilidad&base=trans&cipar=" . abcd_par_path("trans") . "&Expresion=".$Expresion."&Pft=$Pft";
 	}else{
-		$query = "&Opcion=disponibilidad&base=$db&cipar=$db_path"."par/$db.par&Expresion=".$Expresion."&Pft=$Pft";
+		$query = "&Opcion=disponibilidad&base=$db&cipar=" . abcd_par_path($db) . "&Expresion=".$Expresion."&Pft=$Pft";
 	}
 	include("../common/wxis_llamar.php");
 	$total=0;
