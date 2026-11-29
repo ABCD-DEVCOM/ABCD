@@ -155,10 +155,11 @@ if (is_dir($spectrum_src)) {
     migrationLog($msgstr["mig_spectrum_copied"] ?? "Spectrum database structure injected safely.");
 }
 
-// Inject spectrum.par
+// Inject spectrum.par (unless the installation already has it in bases/par/ or in bases/spectrum/)
 $par_src = $bases_src_dir . '/par/spectrum.par';
 $par_dst = $bases_dst_dir . '/par/spectrum.par';
-if (file_exists($par_src) && !file_exists($par_dst)) {
+$par_own = $bases_dst_dir . '/spectrum/spectrum.par';
+if (file_exists($par_src) && !file_exists($par_dst) && !file_exists($par_own)) {
     if (!is_dir(dirname($par_dst))) @mkdir(dirname($par_dst), 0755, true);
     @copy($par_src, $par_dst);
 }

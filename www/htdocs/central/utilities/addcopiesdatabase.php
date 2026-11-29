@@ -565,10 +565,6 @@ return $field;
 }
 
 
-$parcopiesfolder=$actparfolder;
-if ( $actparfolder!="par/") $parcopiesfolder="copies/";
-$parloanobjectsfolder=$actparfolder;
-if ( $actparfolder!="par/") $parloanobjectsfolder="loanobjects/";
 
 if (isset($_POST["submit"]))
 {
@@ -790,7 +786,7 @@ if ($snsf=="") $snfent=$snf; else $snfent=$snf."^".$snsf;
 if ($condsf=="") $condfent=$condf; else $condfent=$condf."^".$condsf;
 if ($exchangesf=="") $exchangefent=$exchangef; else $exchangefent=$exchangef."^".$exchangesf;
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=copies&cipar=$db_path".$parcopiesfolder."copies.par&Opcion=status";
+$query = "&base=copies&cipar=".abcd_par_path("copies")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {
@@ -805,7 +801,7 @@ foreach($contenido as $linea) {
 }
 $cantcopiersbefore=(int) $tag["MAXMFN"];
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=loanobjects&cipar=$db_path".$parloanobjectsfolder."loanobjects.par&Opcion=status";
+$query = "&base=loanobjects&cipar=".abcd_par_path("loanobjects")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {
@@ -1030,7 +1026,7 @@ exec($mxchcopies, $outputchcopie,$banderamxchcopie);
 
 //End of Loanobjects Work----------------------------------------------------------------------
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=copies&cipar=$db_path".$parcopiesfolder."copies.par&Opcion=status";
+$query = "&base=copies&cipar=".abcd_par_path("copies")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {
@@ -1047,7 +1043,7 @@ $cantcopiersafter=(int) $tag["MAXMFN"];
 $cantadd=$cantcopiersafter-$cantcopiersbefore;
 echo '<br /><span style="color: blue"><b>&nbsp;&nbsp;'.$cantadd.' copies added from the database records</b></span>';
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=loanobjects&cipar=$db_path".$parloanobjectsfolder."loanobjects.par&Opcion=status";
+$query = "&base=loanobjects&cipar=".abcd_par_path("loanobjects")."&Opcion=status";
 include("../common/wxis_llamar.php");
 $ix=-1;
 foreach($contenido as $linea) {

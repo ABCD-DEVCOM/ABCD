@@ -98,7 +98,11 @@ $institution_name = "";
 $cisis_ver = ""; // initialisation of $cisis_ver as empty = default standard CISIS-version
 $base = "";
 if (isset($arrHttp["base"])) $base = $arrHttp["base"]; // The base folder (if any)
-$actparfolder = "par/";                                // The folder where the <bases>.par file is located
+// Location of the database parameter files <base>.par and <BASE>.def (see common/inc_par_path.php)
+//   "par/" : shared folder bases/par/ (default, traditional layout)
+//   ""     : each database keeps them in its own folder bases/<base>/ (portable databases)
+// Existing files are found in both locations; this setting decides where new ones are created.
+$actparfolder = "par/";
 
 // Check existence of locations/files
 // These checks are not bulletproof: succesfull check does not guarantee correct configuration

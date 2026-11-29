@@ -76,7 +76,8 @@ if ($acao == 'preview') {
     shell_exec($cmd_reorder);
 
     // 3. Creation of a temporary .par file so that WXIS can read the _conv
-    $par_temp_path = $db_path . $actparfolder . $base . "_conv.par";
+    // Temporary .par next to the database's own .par
+    $par_temp_path = dirname(abcd_par_path($base)) . "/" . $base . "_conv.par";
     $par_content = $base . "_conv.*=" . $data_dir . $base . "_conv.*\n";
     file_put_contents($par_temp_path, $par_content);
 
@@ -110,7 +111,7 @@ if ($acao == 'preview') {
     $preview_after = "";
     if (file_exists($db_temp . ".mst")) {
         for ($mfn = $mfn_start; $mfn <= $mfn_end; $mfn++) {
-            $query = "&base=" . $base . "_conv&cipar=" . abcd_par_path($base) . "_conv.par&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
+            $query = "&base=" . $base . "_conv&cipar=" . $par_temp_path . "&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
             $contenido = array();
             include("../common/wxis_llamar.php");
 

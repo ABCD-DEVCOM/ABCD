@@ -71,7 +71,7 @@ global $arrHttp,$xWxis,$db_path,$Wxis,$mx_path,$UNICODE,$actparfolder;
   	flock($fp, 3);
   	fclose($fp);
 
-  	@ $fp = fopen($db_path.$actparfolder.$arrHttp['base'].".par", "a");
+  	@ $fp = fopen(abcd_par_new_path($arrHttp['base']), "a");
 	@  flock($fp, 2);
   	if (!$fp){
     	echo "<p><strong> Error ocurred in ISIS Script."
@@ -309,14 +309,14 @@ $contenido.="\n".$bd."|".$descripcion;
 $ce=CrearArchivo($filename,$contenido);
 
 //Archivo .par
-$filename=$db_path.$actparfolder."$bd.par";
+$filename=abcd_par_new_path($bd);
 $contenido="$bd.*=%path_database%"."$bd/data/$bd.*\n";
 $contenido.="$bd.pft=%path_database%"."$bd/pfts/".$_SESSION["lang"]."/$bd.pft\n";
 $contenido.="prologoact.pft=%path_database%"."www/prologoact.pft\nepilogoact.pft=%path_database%"."www/epilogoact.pft\n";
 $ce=CrearArchivo($filename,$contenido);
 
 //ARCHIVO DBN.DEF
-$filename=$db_path.$actparfolder.strtoupper($bd).".def";
+$filename=abcd_def_new_path($bd);
 $contenido="[FILE_LOCATION]\n\nFILE DATABASE.*=%path_database%$bd/data/$bd.*";
 $ce=CrearArchivo($filename,$contenido);
 
