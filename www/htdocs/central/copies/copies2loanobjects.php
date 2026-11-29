@@ -12,7 +12,7 @@ $arrHttp["base"]="copies";
 
 $IsisScript=$xWxis."imprime.xis";
 $Formato="V1'|',v10'|^i',v30,'|^t'v50,'|^v'v60,'|',v63,'|',ref(['libros']l(['libros']'CN_'v1),v3)/";
-$query ="&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["base"].".par&Opcion=rango&from=1&to=99999&Formato=".urlencode($Formato);
+$query ="&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=rango&from=1&to=99999&Formato=".urlencode($Formato);
 //echo $query;
 include("../common/wxis_llamar.php");
 foreach ($contenido as $value){
@@ -63,7 +63,7 @@ foreach ($inven as $key=>$value){
 		echo "<xmp>$ValorCapturado</xmp>";
 		$IsisScript=$xWxis."actualizar.xis";
 		$ValorCapturado=urlencode($ValorCapturado);
-  		$query = "&base=loanobjects&cipar=$db_path"."par/loanobjects.par&login=abcd&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
+  		$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&login=abcd&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
 		include("../common/wxis_llamar.php");
 		foreach ($contenido as $linea) echo "$linea<br>";
 	}

@@ -54,7 +54,7 @@ if (!file_exists($Formato))
 	$Formato=$db_path.$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/".$arrHttp["index"] ;
 $Formato="@$Formato,/";
 $Expresion=$arrHttp["Expresion"];
-$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["base"].".par"."&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
+$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $recom=array();

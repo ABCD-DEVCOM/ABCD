@@ -44,7 +44,7 @@ if (!isset($arrHttp["cn"])) {
 
 		//Se lee el registro bibliográfico para capturar el número del objeto
 
-		$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . "par/" . $arrHttp["base"] . ".par" . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"] . "&Formato=$Formato&Opcion=rango";
+		$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["Mfn"] . "&Formato=$Formato&Opcion=rango";
 		$IsisScript = $xWxis . "imprime.xis";
 		include("../common/wxis_llamar.php");
 		$valortag[1] = implode("", $contenido);
@@ -64,7 +64,7 @@ if (!isset($arrHttp["cn"])) {
 $Formato = $db_path . "loanobjects/pfts/" . $_SESSION["lang"] . "/loanobjects_add.pft";
 if (!file_exists($Formato)) $Formato = $db_path . "loanobjects/pfts/" . $lang_db . "/loanobjects_add.pft";
 $Expresion = $arrHttp["cn"];
-$query = "&base=loanobjects&cipar=$db_path" . "par/loanobjects.par" . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=" . urlencode($Expresion) . "&cttype=s";
+$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=" . urlencode($Expresion) . "&cttype=s";
 $IsisScript = $xWxis . "imprime.xis";
 include("../common/wxis_llamar.php");
 $old_c = $contenido;
@@ -89,7 +89,7 @@ foreach ($contenido as $value) {
 $Formato = $db_path . "copies/pfts/" . $_SESSION["lang"] . "/copies_add.pft";
 if (!file_exists($Formato)) $Formato = $db_path . "copies/pfts/" . $lang_db . "/copies_add.pft";
 $Expresion = $arrHttp["cn"] . "* STATUS_1";
-$query = "&base=copies&cipar=$db_path" . "par/copies.par" . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=" . $Expresion;
+$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=" . $Expresion;
 $IsisScript = $xWxis . "imprime.xis";
 $contenido = array();
 include("../common/wxis_llamar.php");

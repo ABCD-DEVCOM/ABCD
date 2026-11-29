@@ -62,7 +62,7 @@ global $arrHttp,$xWxis,$Wxis,$wxisUrl,$db_path;
     $arrHttp["Mfn"]=$arrHttp["Mfn_order"];
     $ValorCapturado="d0500<500 0>Y</500>";
     $IsisScript=$xWxis."actualizar.xis";
-  	$query = "&base=".$Db ."&cipar=$db_path"."par/".$Db.".par&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
+  	$query = "&base=".$Db ."&cipar=" . abcd_par_path($Db) . "&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
 	include("../common/wxis_llamar.php");
 }
 

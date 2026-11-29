@@ -23,7 +23,7 @@ if (isset($arrHttp["unlock"])){
     		$IsisScript=$xWxis."eliminarregistro.xis";
     	else
     		$IsisScript=$xWxis."unlock.xis";
-    	$query = "&base=copies&cipar=$db_path"."par/copies.par&Mfn=" . $arrHttp["Mfn"]."&login=".$_SESSION["login"];
+    	$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&Mfn=" . $arrHttp["Mfn"]."&login=".$_SESSION["login"];
     	include("../common/wxis_llamar.php");
     	$res=implode("",$contenido);
     	$res=trim($res);
@@ -38,13 +38,13 @@ if (!file_exists($Formato.".pft")) $Formato=$db_path."copies/pfts/".$lang_db."/t
 //$to=$arrHttp["from"]+9;
 $to="";
 if (!isset($arrHttp["Expresion"])){
-	$query = "&base=copies&cipar=$db_path"."par/copies.par"."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato&Opcion=buscar";
+	$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&from=".$arrHttp["from"]."&to=$to&Formato=$Formato&Opcion=buscar";
 	//$query.='&cttype=s';
 	$IsisScript=$xWxis."leer_mfnrange.xis";
 	include("../common/wxis_llamar.php");
 	$inventary=$contenido;
 }else{
-	$query = "&base=copies&cipar=$db_path"."par/copies.par"."&from=".$arrHttp["from"]."&to=$to&Formato=$Formato".".pft&Expresion=".urlencode($arrHttp["Expresion"]);
+	$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&from=".$arrHttp["from"]."&to=$to&Formato=$Formato".".pft&Expresion=".urlencode($arrHttp["Expresion"]);
 	//$query.='&cttype=s';
 	$IsisScript=$xWxis."cipres_usuario.xis";
 	include("../common/wxis_llamar.php");

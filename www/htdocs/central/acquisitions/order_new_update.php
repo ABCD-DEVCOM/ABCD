@@ -45,7 +45,7 @@ $order=$valortag[1];
 //VERIFY IS THE ORDER NUMBER ALREADY EXISTS IN THE DATABASE
 $Prefijo='ON_'.$order;
 $IsisScript= $xWxis."ifp.xis";
-$query = "&base=purchaseorder&cipar=$db_path"."par/purchaseorder.par&Opcion=diccionario&prefijo=$Prefijo&campo=1";
+$query = "&base=purchaseorder&cipar=" . abcd_par_path("purchaseorder") . "&Opcion=diccionario&prefijo=$Prefijo&campo=1";
 $contenido=array();
 include("../common/wxis_llamar.php");
 foreach ($contenido as $linea){

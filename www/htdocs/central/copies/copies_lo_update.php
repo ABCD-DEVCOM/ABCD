@@ -18,7 +18,7 @@ exec($mx1,$outmx1,$banderamx1);
 	$Expresion="CN_".$db."_".$cn;
 	$IsisScript= $xWxis."buscar_ingreso.xis";
 	$Pft="v1'|',v10'|',(v959'|')/";
-	$query = "&base=loanobjects&cipar=$db_path"."par/loanobjects.par&Expresion=$Expresion&Pft=$Pft";
+	$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$Mfn="";$Total="";$MyRecord="";
 	foreach ($contenido as $linea){	

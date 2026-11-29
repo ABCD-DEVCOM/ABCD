@@ -95,7 +95,7 @@ echo "
 	$IsisScript=$xWxis."buscar.xis";
 	$arrHttp["from"]=1;
 
-	$query = "&base=$tesaurus&cipar=$db_path"."par/$tesaurus.par&Expresion=".$Expresion."&count=1&from=".$arrHttp["from"]."&Formato=$Formato&prologo=prologoact&epilogo=epilogoact&Opcion=buscar";
+	$query = "&base=$tesaurus&cipar=" . abcd_par_path($tesaurus) . "&Expresion=".$Expresion."&count=1&from=".$arrHttp["from"]."&Formato=$Formato&prologo=prologoact&epilogo=epilogoact&Opcion=buscar";
 	include("../common/wxis_llamar.php");
     foreach ($contenido as $value)  echo "$value";
 

@@ -22,7 +22,7 @@ include("../dataentry/actualizarregistro.php");
 $Formato=$db_path."loanobjects/pfts/".$_SESSION["lang"]."/loanobjects_add.pft" ;
 if (!file_exists($Formato)) $Formato=$db_path."loanobjects/pfts/".$lang_db."/loanobjects_add.pft"  ;
 $Expresion="CN_".$base_ant."_".$arrHttp["cn"];
-$query = "&base=loanobjects&cipar=$db_path"."par/loanobjects.par"."&from=1&Formato=@$Formato&Opcion=buscar&Expresion=".urlencode($Expresion);
+$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=".urlencode($Expresion);
 //echo $query;die;
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
@@ -95,7 +95,7 @@ if ($variables["tag959"]!="") {
 $Formato=$db_path."loanobjects/pfts/".$_SESSION["lang"]."/loanobjects_add.pft" ;
 if (!file_exists($Formato)) $Formato=$db_path."loanobjects/pfts/".$lang_db."/loanobjects_add.pft"  ;
 $Expresion="CN_".$base_ant."_".$arrHttp["cn"];
-$query = "&base=loanobjects&cipar=$db_path"."par/loanobjects.par"."&from=1&Formato=@$Formato&Opcion=buscar&Expresion=".urlencode($Expresion);
+$query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&from=1&Formato=@$Formato&Opcion=buscar&Expresion=".urlencode($Expresion);
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $old_c=$contenido;
@@ -161,7 +161,7 @@ global $msgstr,$arrHttp,$xWxis,$Wxis,$wxisUrl,$db_path;
 	$Expresion="IN_".$inven;
 	$IsisScript= $xWxis."buscar_ingreso.xis";
 	$Pft="v1'|',v10'|',v20/";
-	$query = "&base=copies&cipar=$db_path"."par/copies.par&Expresion=$Expresion&Pft=$Pft";
+	$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&Expresion=$Expresion&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 	$Mfn="";
 	foreach ($contenido as $linea){
@@ -176,7 +176,7 @@ global $msgstr,$arrHttp,$xWxis,$Wxis,$wxisUrl,$db_path;
 	$ValorCapturado.="<500 0>^a".date("Ymd")."^b".$_SESSION["login"]."</500>";
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar.xis";
-	$query = "&base=copies&cipar=$db_path"."par/copies.par&login=".$_SESSION["login"]."&Mfn=$Mfn&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
+	$query = "&base=copies&cipar=" . abcd_par_path("copies") . "&login=".$_SESSION["login"]."&Mfn=$Mfn&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
 	include("../common/wxis_llamar.php");
 	//foreach ($contenido as $value) echo "???$value<br>";
 }

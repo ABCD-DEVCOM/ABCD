@@ -39,7 +39,7 @@ else
 
 $IsisScript=$xWxis."ifp.xis";
 
-$query ="&base=$tesaurus&cipar=$db_path"."par/$tesaurus".".par&Opcion=autoridades&prefijo=$prefijo&pref=$pref&formato_e=".urlencode($Formato);
+$query ="&base=$tesaurus&cipar=" . abcd_par_path($tesaurus) . "&Opcion=autoridades&prefijo=$prefijo&pref=$pref&formato_e=".urlencode($Formato);
 include("../common/wxis_llamar.php");
 $contenido = array_unique ($contenido);
 //foreach ($contenido as $var=>$value) echo "$var=$value<br>";

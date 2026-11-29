@@ -52,7 +52,7 @@ $Formato=$db_path.$arrHttp["database"]."/pfts/".$_SESSION["lang"]."/".$arrHttp["
 if (!file_exists($Formato)) $Formato=$db_path.$arrHttp["database"]."/pfts/".$lang_db."/".$arrHttp["database"].".pft" ;
 $Formato="@$Formato,/";
 $Expresion="CN_".$CN;
-$query = "&base=".$arrHttp["database"]."&cipar=$db_path"."par/".$arrHttp["database"].".par"."&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
+$query = "&base=".$arrHttp["database"]."&cipar=" . abcd_par_path($arrHttp["database"]) . "&Expresion=$Expresion&Formato=$Formato&Opcion=buscar";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 $cont_database=implode('',$contenido);
@@ -78,7 +78,7 @@ $ValorCapturado.="<".$tag_ctl." 0>".$CN."</".$tag_ctl.">";
 // ADD THE RECORD TO THE BIBLIOGRAPHIC DATABASE
 $ValorCapturado=urlencode($ValorCapturado);
 $IsisScript=$xWxis."actualizar.xis";
-$query = "&base=".$arrHttp["database"] ."&cipar=$db_path"."par/".$arrHttp["database"].".par&login=".$_SESSION["login"]."&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
+$query = "&base=".$arrHttp["database"] ."&cipar=" . abcd_par_path($arrHttp["database"]) . "&login=".$_SESSION["login"]."&Mfn=New&Opcion=crear&ValorCapturado=".$ValorCapturado;
 include("../common/wxis_llamar.php");
 foreach ($contenido as $linea){
 	if (substr($linea,0,4)=="MFN:") {
@@ -101,7 +101,7 @@ foreach ($purchase_order as $order_c){
 }
 $ValorCapturado=urlencode($ValorCapturado);
 $IsisScript=$xWxis."actualizar.xis";
-$query = "&base=purchaseorder&cipar=$db_path"."par/purchaseorder.par&login=".$_SESSION["login"]."&Mfn=".$arrHttp["Mfn_order"]."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
+$query = "&base=purchaseorder&cipar=" . abcd_par_path("purchaseorder") . "&login=".$_SESSION["login"]."&Mfn=".$arrHttp["Mfn_order"]."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
 include("../common/wxis_llamar.php");
 
 
@@ -116,7 +116,7 @@ echo "</body></html>";
 function ReadPurchaseOrder(){
 	global $arrHttp,$msgstr,$db_path,$Wxis,$wxisUrl,$xWxis;
 	$IsisScript=$xWxis."leer_mfnrange.xis";
-	$query = "&base=purchaseorder&cipar=$db_path"."par/purchaseorder.par&from=".$arrHttp["Mfn_order"]."&to=".$arrHttp["Mfn_order"]."&Opcion=leer&Pft=(v50/)";
+	$query = "&base=purchaseorder&cipar=" . abcd_par_path("purchaseorder") . "&from=".$arrHttp["Mfn_order"]."&to=".$arrHttp["Mfn_order"]."&Opcion=leer&Pft=(v50/)";
 	include("../common/wxis_llamar.php");
 	$ix=0;
 	foreach($contenido as $value) {
