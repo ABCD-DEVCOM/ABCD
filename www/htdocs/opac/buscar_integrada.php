@@ -25,6 +25,7 @@
  *  2026-04-12 rogercgui Prevents errors if pagination ('from') exceeds the total due to bots
  *  2026-04-10 rogercgui Adds support for multiple values in URL parameters (e.g., facets) when changing format
  *  2026-11-29 rogercgui Performance: restriction read with the card, early session release.
+ *  2026-11-29 rogercgui Performance: cards of each database fetched in one call (unique_list.xis).
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -351,20 +352,41 @@ if ($total_registros > 0) {
 			$registros_exibidos_na_pagina = 0;
 			$registros_ocultados_na_pagina = 0;
 
+			// PERFORMANCE: the cards of each database are fetched in a single WXIS call
+			// (unique_list.xis), together with the restriction value of each record.
+			// It used to be two calls per record (restriction check + card).
+			$cards_config = [];      // base => [format, restriction tag]
+			$cards_mfns = [];        // base => [mfn, ...] in page order
+			foreach ($resultados_pagina_atual as $registro) {
+				$base_atual = $registro['base'];
+				if (!isset($cards_config[$base_atual])) {
+					$GLOBALS['base'] = $base_atual;
+					opac_load_restriction_settings();
+					$restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
+					$cards_config[$base_atual] = [
+						'formato' => ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang),
+						'restriction_tag' => (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "",
+					];
+				}
+				$cards_mfns[$base_atual][] = $registro['mfn'];
+			}
+			$cards_prebuscados = [];  // base => [mfn => lines]
+			foreach ($cards_mfns as $base_atual => $mfns_base) {
+				$cards_prebuscados[$base_atual] = opac_prefetch_cards($base_atual, $mfns_base, $cards_config[$base_atual]['formato'], $Expresion, $cards_config[$base_atual]['restriction_tag']);
+			}
+
 			foreach ($resultados_pagina_atual as $ix => $registro) {
 
 				$GLOBALS['base'] = $registro['base'];
 
 				opac_load_restriction_settings();
 
-				// PERFORMANCE: the restriction value is read in the same WXIS call as the card
-				// (it used to be a separate opac_precheck_record() call for every record).
-				$restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
-				$restriction_tag = (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "";
-
 				$base_atual = $registro['base'];
-				$formato_final = ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang);
-				$permission = ApresentarRegistroIndividual($registro['base'], $registro['mfn'], $desde + $ix, $formato_final, $Expresion, $registro['pontuacao'], $restriction_tag);
+				$formato_final = $cards_config[$base_atual]['formato'];
+				$restriction_tag = $cards_config[$base_atual]['restriction_tag'];
+				// null (record missing from the batch) falls back to one call for this record
+				$linhas_card = $cards_prebuscados[$base_atual][(int) $registro['mfn']] ?? null;
+				$permission = ApresentarRegistroIndividual($registro['base'], $registro['mfn'], $desde + $ix, $formato_final, $Expresion, $registro['pontuacao'], $restriction_tag, $linhas_card);
 
 				if ($permission == 'show') {
 					$registros_exibidos_na_pagina++;

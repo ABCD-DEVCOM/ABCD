@@ -232,7 +232,13 @@ function searchAndOrganizeResults($bd_list, $db_path, $Expresion, $termo_livre, 
     array_multisort($sort_array, $sort_direction, $todos_os_registros);
 
     if ($cache_enabled === 'Y') {
-        opac_cache_set($cache_key, serialize($todos_os_registros), $cache_ttl);
+        // Same shape that the cache reading above expects (it used to store only the
+        // records, so the cache was never used and every page redid the whole search).
+        opac_cache_set($cache_key, serialize([
+            'registros'   => $todos_os_registros,
+            'total_geral' => $GLOBALS['REAL_TOTAL_GERAL'] ?? count($todos_os_registros),
+            'total_base'  => $GLOBALS['REAL_TOTAL_BASE'] ?? [],
+        ]), $cache_ttl);
     }
 
     return $todos_os_registros;

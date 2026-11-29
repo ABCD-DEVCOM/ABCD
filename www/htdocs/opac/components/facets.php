@@ -16,6 +16,7 @@
  *  2026-09-28 rogercgui Fixes the submission of characters such as apostrophes without breaking the JavaScript.
  *  2026-09-29 rogercgui Added a hook for additional facets in the sidebar if the function exists.
  *  2026-11-29 rogercgui Performance: one WXIS call per database for all facets (was one per facet).
+ *  2026-11-29 rogercgui Performance: facets cached per search (RELEVANCE_CACHE_ENABLED/TTL).
  * -------------------------------------------------------------------------
  */
 
@@ -95,10 +96,31 @@ function facetas()
                 $query_param .= "&from=1";
                 $query_param .= "&Formato=" . urlencode(implode("#,", $formatos_combinados));
 
-                $IsisScript = $xWxis . "opac/facetas.xis";
-                $query = $query_param;
+                // PERFORMANCE: the facets of a search do not change when the user moves
+                // between result pages, so they are cached like the search results
+                // (RELEVANCE_CACHE_ENABLED / RELEVANCE_CACHE_TTL in opac.def).
+                $opac_gdef_f = $GLOBALS['opac_gdef'] ?? [];
+                $cache_facetas_on = strtoupper(trim($opac_gdef_f['RELEVANCE_CACHE_ENABLED'] ?? 'Y')) === 'Y' && function_exists('opac_cache_get');
+                $cache_facetas_ttl = (int) ($opac_gdef_f['RELEVANCE_CACHE_TTL'] ?? 300);
+                $cache_facetas_key = 'facetas_' . md5($db_path . '|' . $base_atual . '|' . $lang . '|' . $query_param);
 
-                include($ABCD_scripts_path . "central/common/wxis_llamar.php");
+                $contenido = false;
+                if ($cache_facetas_on) {
+                    $cache_facetas = opac_cache_get($cache_facetas_key);
+                    if ($cache_facetas !== false) {
+                        $contenido = unserialize($cache_facetas);
+                    }
+                }
+                if (!is_array($contenido)) {
+                    $IsisScript = $xWxis . "opac/facetas.xis";
+                    $query = $query_param;
+
+                    include($ABCD_scripts_path . "central/common/wxis_llamar.php");
+
+                    if ($cache_facetas_on && is_array($contenido) && empty($err_wxis)) {
+                        opac_cache_set($cache_facetas_key, serialize($contenido), $cache_facetas_ttl);
+                    }
+                }
 
                 $faceta_corrente = 0;
                 foreach ($contenido as $value) {

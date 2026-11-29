@@ -100,6 +100,8 @@ if (isset($opac_gdef['CAPTCHA']) && $opac_gdef['CAPTCHA'] === 'Y' && isset($opac
     <script>
         var OpacHttpPath = "<?php echo $link_logo; ?>/";
         const OpacLang = '<?php echo isset($lang) ? $lang : "pt"; ?>';
+        // OPAC base URL from OpacHttp (opac.def): "/opac/", or "/" when the OPAC is the domain root
+        const OpacBaseUrl = <?php echo json_encode((string) ($OpacHttp ?? ''), JSON_UNESCAPED_SLASHES); ?>;
         const Msgstr = '<?php echo json_encode($msgstr); ?>';
         const OpacContext = '<?php echo isset($actual_context) ? $actual_context : ""; ?>';
     </script>
