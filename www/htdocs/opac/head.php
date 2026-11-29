@@ -28,6 +28,14 @@ include_once(dirname(__FILE__) . "/../central/config_opac.php");
 include $Web_Dir . 'functions.php';
 validate_inputs($_REQUEST);
 
+// PERFORMANCE: pages that set $opac_release_session = true before including
+// head.php only read the session from here on. Releasing the lock now lets
+// other requests of the same visitor (autocomplete, modal, next search) run
+// in parallel instead of waiting for this page to finish.
+if (!empty($opac_release_session) && session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 // Definition of safety headers
 $nonce = base64_encode(random_bytes(16));
 header("X-XSS-Protection: 1; mode=block");

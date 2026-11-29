@@ -12,10 +12,20 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2025-10-22 rogercgui Created
+ *  2026-11-29 rogercgui Performance: restriction value read in the same WXIS call as the card
  * -------------------------------------------------------------------------
  */
 
-function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Expresion, $pontuacao)
+/**
+ * Prints one record card.
+ *
+ * @param string $restriction_tag Restriction field as a PFT field ("v44") or "".
+ *        When given, the restriction value is read in the same WXIS call as the
+ *        card (it used to be a separate call per record) and the card is only
+ *        printed if the record may be shown.
+ * @return string 'show', 'hidden' or 'auth_message' (see opac_check_restriction())
+ */
+function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Expresion, $pontuacao, $restriction_tag = '')
 {
     global $db_path, $lang, $xWxis, $actparfolder, $bd_list, $msgstr;
 
@@ -34,7 +44,9 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
     }
 
     // 3. Monta a "Super String" PFT que une o layout, os botões e o conteúdo
-    $pft_dinamico = "
+    // PERFORMANCE: the restriction value comes first, on a marker line, in the same call.
+    $pft_restricao = ($restriction_tag !== '') ? "'@@RESTRICTION@@'," . $restriction_tag . ",'@@'/," : "";
+    $pft_dinamico = $pft_restricao . "
         '
         <div class=\"card-header bg-light p-2\">
             <div class=\"d-flex justify-content-between align-items-center\">
@@ -95,6 +107,29 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
 
 
 
+    // 5b. Restriction check (marker line @@RESTRICTION@@value@@), removed from the output
+    if ($restriction_tag !== '') {
+        $valor_restricao = "";
+        if (is_array($resultado)) {
+            foreach ($resultado as $ix_linha => $linha) {
+                if (preg_match('/@@RESTRICTION@@(.*?)@@/s', $linha, $m_restricao)) {
+                    $valor_restricao = trim($m_restricao[1]);
+                    $resto_linha = str_replace($m_restricao[0], '', $linha);
+                    if (trim($resto_linha) === '') {
+                        unset($resultado[$ix_linha]);
+                    } else {
+                        $resultado[$ix_linha] = $resto_linha;
+                    }
+                    break;
+                }
+            }
+        }
+        $permissao = opac_check_restriction($valor_restricao);
+        if ($permissao !== 'show') {
+            return $permissao;
+        }
+    }
+
     // 6. Imprime o card completo, FILTRANDO a linha [TOTAL:]
     echo "<div class='registro-item card mb-4'>";
     if (is_array($resultado)) {
@@ -130,6 +165,7 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
         }
     }
     echo "</div>";
+    return 'show';
 }
 
 

@@ -15,6 +15,7 @@
  *  2026-04-10 rogercgui Added dynamic badge counts to facet terms and total counts for each facet category.
  *  2026-09-28 rogercgui Fixes the submission of characters such as apostrophes without breaking the JavaScript.
  *  2026-09-29 rogercgui Added a hook for additional facets in the sidebar if the function exists.
+ *  2026-11-29 rogercgui Performance: one WXIS call per database for all facets (was one per facet).
  * -------------------------------------------------------------------------
  */
 
@@ -63,41 +64,61 @@ function facetas()
             $html_facetas_base = "";
             $total_ocorrencias_base = 0;
 
-            foreach ($conteudo as $linha) {
-                $facet_counter++;
-                list($cabecalho, $formato, $pref, $ordem) = array_pad(explode("|", $linha), 4, 'Q');
+            // PERFORMANCE: one WXIS call per database for all its facets
+            // (it used to be one call per facet, the slowest part of the search page).
+            // Each facet format is preceded by a marker line @@FACET:n@@; the lines
+            // after a marker belong to facet n, exactly as the separate calls returned them.
+            // facetas.xis appends "#" (new line) after the format, closing the last facet.
+            $formatos_combinados = [];
+            foreach ($conteudo as $ix_faceta => $linha_formato) {
+                list(, $formato_faceta) = array_pad(explode("|", $linha_formato), 4, 'Q');
+                $formato_faceta = trim($formato_faceta);
+                if ($formato_faceta === '') continue;
+                $formatos_combinados[] = "'@@FACET:" . ($ix_faceta + 1) . "@@'#," . $formato_faceta;
+            }
 
+            $ocorrencias_por_faceta = [];
+            if (!empty($formatos_combinados)) {
                 $arrHttp["base"] = $base_atual;
                 $arrHttp["cipar"] = $base_atual . ".par";
                 $arrHttp["Opcion"] = "buscar";
-                $Formato = trim($formato);
-
-                $query_param = "&cipar=" . abcd_par_path($arrHttp["cipar"]);
 
                 $expr_final = $expresionSemAcento;
                 if ($tem_truncagem && substr($expr_final, -1) != '$') {
                     $expr_final .= '$';
                 }
+
+                $query_param = "&cipar=" . abcd_par_path($arrHttp["cipar"]);
                 $query_param .= "&Expresion=" . $expr_final;
                 $query_param .= "&Opcion=" . $arrHttp["Opcion"];
                 $query_param .= "&base=" . $base_atual;
                 $query_param .= "&from=1";
-                $query_param .= "&Formato=" . $Formato;
+                $query_param .= "&Formato=" . urlencode(implode("#,", $formatos_combinados));
 
                 $IsisScript = $xWxis . "opac/facetas.xis";
                 $query = $query_param;
 
                 include($ABCD_scripts_path . "central/common/wxis_llamar.php");
 
-                $ocorrencias = [];
-
+                $faceta_corrente = 0;
                 foreach ($contenido as $value) {
                     $value_tratado = trim($value);
-                    if (!empty($value_tratado)) {
-                        $ocorrencias[$value_tratado] = ($ocorrencias[$value_tratado] ?? 0) + 1;
-                        $total_ocorrencias_base++; // Incrementa o total geral da base
+                    if (preg_match('/^@@FACET:(\d+)@@$/', $value_tratado, $m_faceta)) {
+                        $faceta_corrente = (int) $m_faceta[1];
+                        continue;
+                    }
+                    if ($faceta_corrente > 0 && !empty($value_tratado)) {
+                        $ocorrencias_por_faceta[$faceta_corrente][$value_tratado] = ($ocorrencias_por_faceta[$faceta_corrente][$value_tratado] ?? 0) + 1;
                     }
                 }
+            }
+
+            foreach ($conteudo as $linha) {
+                $facet_counter++;
+                list($cabecalho, $formato, $pref, $ordem) = array_pad(explode("|", $linha), 4, 'Q');
+
+                $ocorrencias = $ocorrencias_por_faceta[$facet_counter] ?? [];
+                $total_ocorrencias_base += array_sum($ocorrencias); // Incrementa o total geral da base
 
                 if (!empty($ocorrencias)) {
                     if (strtoupper(trim($ordem)) === 'A') {

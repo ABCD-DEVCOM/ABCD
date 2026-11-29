@@ -24,6 +24,7 @@
  *  2025-03-10 rogercgui changed dropdown db to use data-value and data-text instead of javascript function
  *  2026-04-12 rogercgui Prevents errors if pagination ('from') exceeds the total due to bots
  *  2026-04-10 rogercgui Adds support for multiple values in URL parameters (e.g., facets) when changing format
+ *  2026-11-29 rogercgui Performance: restriction read with the card, early session release.
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -73,6 +74,8 @@ if (isset($_REQUEST['Accion']) && !empty($_REQUEST['Accion'])) {
 
 
 include("../central/config_opac.php");
+// PERFORMANCE: the search page only reads the session after head.php (see head.php)
+$opac_release_session = true;
 include($Web_Dir . 'head.php');
 include get_template_file("views/record_card.php");
 include get_template_file("views/nav_pages.php");
@@ -354,13 +357,16 @@ if ($total_registros > 0) {
 
 				opac_load_restriction_settings();
 
-				$permission = opac_precheck_record($registro['base'], $registro['mfn']);
+				// PERFORMANCE: the restriction value is read in the same WXIS call as the card
+				// (it used to be a separate opac_precheck_record() call for every record).
+				$restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
+				$restriction_tag = (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "";
+
+				$base_atual = $registro['base'];
+				$formato_final = ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang);
+				$permission = ApresentarRegistroIndividual($registro['base'], $registro['mfn'], $desde + $ix, $formato_final, $Expresion, $registro['pontuacao'], $restriction_tag);
 
 				if ($permission == 'show') {
-					$base_atual = $registro['base'];
-					$formato_final = ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang);
-					ApresentarRegistroIndividual($registro['base'], $registro['mfn'], $desde + $ix, $formato_final, $Expresion, $registro['pontuacao']);
-
 					$registros_exibidos_na_pagina++;
 				} elseif ($permission == 'auth_message') {
 					// Show the 'restricted' card
