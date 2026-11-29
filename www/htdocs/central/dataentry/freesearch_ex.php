@@ -348,7 +348,7 @@ while ($actualnumshown<$count && $stop_iteration=="N"){
 	/*
 	** Creation of the query for wxis_llamar
 	*/
-	$query="&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["cipar"];
+	$query="&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"]);
 	$query.="&Formato=".urlencode($PftTotal.'/');
 	if ($execmode=="Search") {
 		$endofset=$count+$startofset-1;

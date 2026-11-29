@@ -47,7 +47,7 @@ foreach ($t as $value) {	if (trim($value)!=""){
 }
 
 $formato=urlencode(trim($formato));
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
 $IsisScript=$xWxis."leer_mfnrange.xis";
 include("../common/wxis_llamar.php");
 
@@ -78,7 +78,7 @@ foreach ($t as $salida){	if (trim($salida)!=""){
 </table><br>
 <?php
 
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=ALL&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=ALL&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
 include("../common/wxis_llamar.php");
 foreach ($contenido as $linea){	if (trim($linea)!="") {
 //		if (substr($linea,strlen($linea)-4,4)=="<BR>") $linea=substr($linea,0,strlen($linea)-4);

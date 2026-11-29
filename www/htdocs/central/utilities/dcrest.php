@@ -524,7 +524,7 @@ class Repository_api
 		$db = $this->bd_abcd;
 		$arrHttp["base"] = $db;
 		
-		$query = "&base=".$db."&cipar=$db_path".$actparfolder.$db.".par"."&Opcion="."inicializar";
+		$query = "&base=".$db."&cipar=" . abcd_par_path($db) . "&Opcion="."inicializar";
 		$arrHttp["IsisScript"]="administrar.xis";
 		$IsisScript=$xWxis.$arrHttp["IsisScript"];
 		
@@ -654,7 +654,7 @@ class Repository_api
 					
 		 
 			
-			 $query = "&base=".$base."&cipar=$db_path".$actparfolder.$cipar."&login=abcd&Mfn=" .$mfn."&Opcion=".$opcion."$stw&ValorCapturado=".$ValorCapturado;
+			 $query = "&base=".$base."&cipar=" . abcd_par_path($cipar)."&login=abcd&Mfn=" .$mfn."&Opcion=".$opcion."$stw&ValorCapturado=".$ValorCapturado;
 			 include("../common/wxis_llamar.php");
 			
 		   	}

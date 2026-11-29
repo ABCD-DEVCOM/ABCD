@@ -6,7 +6,7 @@ function VerificarEliminacion($archivo){
 global $arrHttp,$db_path,$Wxis,$xWxis,$wxisUrl,$msgstr,$lang_db,$actparfolder;
     $Formato=$archivo;
 	$IsisScript=$xWxis."leer_mfnrange.xis";
-	$query="&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par"."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=$Formato";
+	$query="&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&Formato=$Formato";
 	include("../common/wxis_llamar.php");
     if ($err_wxis!="") return $_SERVER['PHP_SELF']." :<br><br>".$err_wxis;
 	$res=implode("",$contenido);

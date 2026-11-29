@@ -54,7 +54,7 @@ if (file_exists($archivo)){
 						  $val_vc=trim(substr($valx,$ixpos+1));
 						  $ValorCapturado="<$tag_vc 0>$val_vc</$tag_vc>";					}
 					$ValorCapturado=$ValorCapturado."<3333 0>0</3333>";
-					$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&ValorCapturado=".$ValorCapturado."&";
+					$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&ValorCapturado=".$ValorCapturado."&";
 
 					$IsisScript=$xWxis."z3950_cnv.xis";
 					break;
@@ -63,7 +63,7 @@ if (file_exists($archivo)){
 						    $ValorCapturado.="<3333 0>".$arrHttp["Mfn"]."</3333>";
 						else
 							 $ValorCapturado.="<3333 0>".$arrHttp["Mfn"]."</3333>";					}
-					$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&ValorCapturado=".$ValorCapturado;
+					$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&ValorCapturado=".$ValorCapturado;
 					$IsisScript=$xWxis."z3950_cnv.xis";			}
 			break;
 		case ".end":
@@ -75,7 +75,7 @@ if (file_exists($archivo)){
 			else
 				if ($arrHttp["Mfn"]!="") $ValorCapturado.="<3333 0>".$arrHttp["Mfn"]."</3333>";
 			$ValorCapturado=urlencode($ValorCapturado);
-			$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["base"].".par&Pft=".$formato."&ValorCapturado=".$ValorCapturado;
+			$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&ValorCapturado=".$ValorCapturado;
 			$IsisScript=$xWxis."z3950_cnv.xis";
 			break;
 	}

@@ -46,7 +46,7 @@ global $arrHttp,$db_path,$Wxis,$xWxis,$wxisUrl,$fdt,$msgstr,$def,$actparfolder;
 	if ($subc!="") $sc='^'.$subc;
 	$Pft="(mfn'|'v$tag"."$sc/)/";
 	$IsisScript=$xWxis."buscar_ingreso.xis";
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Expresion=".$Expresion."&Pft=$Pft";
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".$Expresion."&Pft=$Pft";
 	include("../common/wxis_llamar.php");
 
 	foreach ($contenido as $value) {
@@ -542,7 +542,7 @@ function ActualizarRegistro($debugparameter=null){
         }
     } // end if ($arrHttp["Opcion"]!="eliminar" and $arrHttp["Opcion"]....
 
-    $query = "&base=".$base ."&cipar=$db_path".$actparfolder.$cipar."&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."$stw&ValorCapturado=".$ValorCapturado;
+    $query = "&base=".$base ."&cipar=" . abcd_par_path($cipar)."&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."$stw&ValorCapturado=".$ValorCapturado;
     if (isset($arrHttp["wks"])) $query.="&wks=".$arrHttp["wks"];
     if (isset($arrHttp["Validar"])){
         $query.="&Validar=NO";

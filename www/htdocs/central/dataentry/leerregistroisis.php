@@ -8,14 +8,9 @@ function LeerRegistro($base,$cipar,$from,&$maxmfn,$Opcion,$login,$Formato,$allow
 global $OS,$valortag,$lang_db,$tl,$nr,$xWxis,$arrHttp,$session_id,$msgstr,$db_path,$Wxis,$wxisUrl,$deleted_record,$protect_record,$clave_proteccion,$def;
 global $record_protection,$password_protection,$actparfolder;
 	$query="";
-    $loc_actparfolder=$actparfolder;
-    if ($actparfolder!="par/") {
-        // recompute $actparfolder for the current base
-        $loc_actparfolder=$base."/";
-    }
 	if (isset($arrHttp["lock"])){
     	$IsisScript=$xWxis."lock.xis";
-    	$query = "&base=" . $base . "&cipar=$db_path".$actparfolder.$cipar. "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
+    	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
     	include("../common/wxis_llamar.php");
     	$res=implode("|",$contenido);
     	$res=explode("|",$res);
@@ -28,7 +23,7 @@ global $record_protection,$password_protection,$actparfolder;
     $query="";
     if (isset($arrHttp["unlock"])){
     	$IsisScript=$xWxis."unlock.xis";
-    	$query = "&base=" . $base . "&cipar=$db_path".$actparfolder.$cipar. "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
+    	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar). "&Mfn=" . $arrHttp["Mfn"]."&login=".$login;
     	include("../common/wxis_llamar.php");
     	$res=implode("",$contenido);
     	$res=trim($res);
@@ -91,7 +86,7 @@ global $record_protection,$password_protection,$actparfolder;
   	if ($record_protection!="")
   	    $Pft.='"$$_$$"V'.$record_protection;
 	$IsisScript=$xWxis."leer.xis";
-	$query = "&base=" . $base . "&cipar=$db_path".$loc_actparfolder.$cipar. "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$Opcion."&login=".$login."&password=dummy";
+	$query = "&base=" . $base . "&cipar=" . abcd_par_path($cipar) . "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$Opcion."&login=".$login."&password=dummy";
 
 	if ($Formato!="")
 		$query.="&Formato=".$arrHttp["Formato"];
@@ -183,7 +178,7 @@ global $valortag,$xWxis,$arrHttp,$tagisis,$msgstr,$db_path,$Wxis,$wxisUrl,$lang_
  	}
 
  	$IsisScript=$xWxis."buscar.xis";
- 	$query = "&cipar=$db_path".$actparfolder.$arrHttp["cipar"]. "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato";
+ 	$query = "&cipar=" . abcd_par_path($arrHttp["cipar"]). "&Mfn=" . $arrHttp["Mfn"]."&Opcion=".$arrHttp["Opcion"]."&base=" .$arrHttp["base"]."&Formato=$Formato";
 	include("../common/wxis_llamar.php");
 	$salida="";
 	$record_deleted="N";
@@ -237,7 +232,7 @@ global $valortag,$xWxis,$arrHttp,$tagisis,$msgstr,$db_path,$Wxis,$wxisUrl,$lang_
  				}else{
  					$pft_ref=$db_path.$bd_ref."/pfts/".$lang_db."/" .$pft_ref;
         		}
- 				$query = "&cipar=$db_path".$actparfolder.$bd_ref. ".par&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
+ 				$query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
 				if ($reverse!=""){
 					$query.="&reverse=On";
 				}

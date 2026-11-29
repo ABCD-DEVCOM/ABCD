@@ -42,7 +42,7 @@ foreach ($Pft as $value){
 	$Html[$ixt]="<tr><td bgcolor=white valign=top>".$value["TAG"]."</td><td bgcolor=white valign=top><font face=\"courier new\">".$value["PFT"]."</td>";
 }
 $formato=urlencode(trim($formato));
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"];
 $IsisScript=$xWxis."leer_mfnrange.xis";
 include("../common/wxis_llamar.php");
 ?>

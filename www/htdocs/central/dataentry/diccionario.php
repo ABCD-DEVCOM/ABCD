@@ -283,7 +283,7 @@ function PresentarDiccionario()
     else
         $LastKey = "";
     $IsisScript = $xWxis . "ifp_slashm.xis";
-    $query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Opcion=" . $arrHttp["Opcion"] . "&prefijo=" . $prefijo . "&LastKey=" . $LastKey;
+    $query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Opcion=" . $arrHttp["Opcion"] . "&prefijo=" . $prefijo . "&LastKey=" . $LastKey;
     $contenido = array();
     include("../common/wxis_llamar.php");
     $mayorclave = "";

@@ -250,7 +250,7 @@ include "../../common/inc_div-helper.php";
 
 									//Se lee el archivo .par
 									$par_array = array();
-									$archivo = $db_path . $actparfolder . "/" . $base . ".par";
+									$archivo = abcd_par_path($base);
 									if (!file_exists($archivo)) {
 										echo "<h5 class='color-red'>" . $msgstr['error'] . ": " . $msgstr["missing"] . " $archivo</h5>";
 									} else {
@@ -417,7 +417,7 @@ include "../../common/inc_div-helper.php";
 									</ul>
 								<?php
 
-											echo "<br><p><b>".$msgstr['cfg_chck_pft']." ". $actparfolder . $base . ".par</b></p>";
+											echo "<br><p><b>".$msgstr['cfg_chck_pft']." ". str_replace($db_path, '', abcd_par_path($base)) . "</b></p>";
 											$pfts = file($archivo);
 											$pfts[] = "autoridades_opac|";
 											echo '<table class="table table-sm table-striped table-bordered" style="width: auto;">';

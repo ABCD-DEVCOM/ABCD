@@ -38,7 +38,7 @@ $err_del="";
 $res="";
 if ($verify=="Y") $res=VerificarEliminacion($archivo);
 if ($res==""){
-	$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=eliminar";
+	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["base"]) . "&login=".$_SESSION["login"]."&Mfn=" . $arrHttp["Mfn"]."&Opcion=eliminar";
 	$IsisScript=$xWxis."eliminarregistro.xis";
 	include("../common/wxis_llamar.php");
     if ($err_wxis!="") $err_del="&error=".urlencode($_SERVER['PHP_SELF']." :<br><br>".$err_wxis);

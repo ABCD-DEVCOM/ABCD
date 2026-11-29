@@ -155,7 +155,7 @@ if ($rec_validation==""){
 	die;
 }
 $formato=urlencode($rec_validation);
-$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&proc=<3333>R</3333>";
+$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&from=".$arrHttp["Mfn"]."&to=".$arrHttp["Mfn"]."&proc=<3333>R</3333>";
 $IsisScript=$xWxis."leer_mfnrange.xis";
 include("../common/wxis_llamar.php");
 ?>

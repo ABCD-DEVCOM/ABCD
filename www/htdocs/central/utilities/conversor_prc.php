@@ -86,7 +86,7 @@ if ($acao == 'preview') {
     // ---- READ ORIGINAL (Before) ----
     $preview_before = "";
     for ($mfn = $mfn_start; $mfn <= $mfn_end; $mfn++) {
-        $query = "&base=" . $base . "&cipar=" . $db_path . $actparfolder . $base . ".par&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
+        $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
         $contenido = array();
         include("../common/wxis_llamar.php");
 
@@ -110,7 +110,7 @@ if ($acao == 'preview') {
     $preview_after = "";
     if (file_exists($db_temp . ".mst")) {
         for ($mfn = $mfn_start; $mfn <= $mfn_end; $mfn++) {
-            $query = "&base=" . $base . "_conv&cipar=" . $db_path . $actparfolder . $base . "_conv.par&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
+            $query = "&base=" . $base . "_conv&cipar=" . abcd_par_path($base) . "_conv.par&Mfn=" . $mfn . "&Opcion=ver&Formato=ALL";
             $contenido = array();
             include("../common/wxis_llamar.php");
 

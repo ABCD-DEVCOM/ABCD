@@ -23,7 +23,7 @@ global $arrHttp,$xWxis,$Wxis,$db_path,$wxisUrl,$actparfolder;
 	$IsisScript=$xWxis.$arrHttp["IsisScript"];
 	if (!isset($arrHttp["from"])) $arrHttp["from"]="";
 	if (!isset($arrHttp["count"])) $arrHttp["count"]="";
- 	$query = "&base=".$arrHttp["base"]."&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Opcion=".$arrHttp["Opcion"]."&from=".$arrHttp["from"]."&count=".$arrHttp["count"];
+ 	$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Opcion=".$arrHttp["Opcion"]."&from=".$arrHttp["from"]."&count=".$arrHttp["count"];
   	include("../common/wxis_llamar.php");
     return $contenido;
 
@@ -32,7 +32,7 @@ global $arrHttp,$xWxis,$Wxis,$db_path,$wxisUrl,$actparfolder;
 function VerStatus(){
 	global $arrHttp,$xWxis,$OS,$Wxis,$db_path,$wxisUrl,$actparfolder;
 	$IsisScript=$xWxis."administrar.xis";
-	$query = "&base=".$arrHttp["base"] . "&cipar=$db_path".$actparfolder.$arrHttp["cipar"]."&Opcion=status";
+	$query = "&base=".$arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"])."&Opcion=status";
  	include("../common/wxis_llamar.php");
 	return $contenido;
 }
@@ -134,12 +134,12 @@ switch ($arrHttp["Opcion"]) {
 		  			echo "$linea\n";
 		  		}
 		 	}
-			$fp=fopen($db_path.$actparfolder.$arrHttp["base"].".par","r");
+			$fp=fopen(abcd_par_path($arrHttp["base"]),"r");
 			if (!$fp){
 				echo $arrHttp["base"].".par"." ".$msgstr["falta"];
 				die;
 			}
-			$fp=file($db_path.$actparfolder.$arrHttp["base"].".par");
+			$fp=file(abcd_par_path($arrHttp["base"]));
 			foreach($fp as $value){
 				$ixpos=strpos($value,'=');
 				if ($ixpos===false){

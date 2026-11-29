@@ -257,7 +257,7 @@ switch ($arrHttp["output"]) {
 			$cipar = $base . ".par";
 			$Opcion = "leer";
 			$IsisScript = $xWxis . "leer_mfnrange.xis";
-			$query = "&base=$base&cipar=$db_path" . $actparfolder . $cipar . "&from=" . $from . "&to=$to&Pft=$Pft";
+			$query = "&base=$base&cipar=" . abcd_par_path($cipar) . "&from=" . $from . "&to=$to&Pft=$Pft";
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
 			if ($arrHttp["output"] == "display") echo "<div>" . $msgstr["barcode_script"] . ": " . $IsisScript . "</div>";
 			//echo $Pft;
@@ -290,7 +290,7 @@ switch ($arrHttp["output"]) {
 				}
 			}
 			$IsisScript = $xWxis . "imprime.xis";
-			$query = "&base=" . $base . "&cipar=$db_path" . $actparfolder . $base . ".par&Expresion=" . urlencode($Expresion) . "&Opcion=buscar&count=100&Pft=" . urlencode($Pft);
+			$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Expresion=" . urlencode($Expresion) . "&Opcion=buscar&count=100&Pft=" . urlencode($Pft);
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
 			include("../common/wxis_llamar.php");
 			$inventario = array();
@@ -319,7 +319,7 @@ switch ($arrHttp["output"]) {
 			global $arrHttp, $xWxis, $msgstr, $db_path, $Wxis, $wxisUrl, $lang_db, $actparfolder;
 			$Prefijo = trim($bar_c["classification_number_pref"]) . trim($arrHttp["classification_from"]);
 			$to = trim($bar_c["classification_number_pref"]) . trim($arrHttp["classification_to"]);
-			$query = "&base=" . $base . "&cipar=$db_path" . $actparfolder . $base . ".par&Opcion=diccionario&prefijo=" . $Prefijo . "&hasta=" . $to . "&Pft=" . $Pft;
+			$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Opcion=diccionario&prefijo=" . $Prefijo . "&hasta=" . $to . "&Pft=" . $Pft;
 			$IsisScript = $xWxis . "indice.xis";
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
 			include("../common/wxis_llamar.php");
@@ -333,7 +333,7 @@ switch ($arrHttp["output"]) {
 			global $arrHttp, $xWxis, $msgstr, $db_path, $Wxis, $wxisUrl, $lang_db, $actparfolder;
 			$Prefijo = trim($bar_c["inventory_number_pref"]) . trim($arrHttp["inventory_from"]);
 			$to = trim($bar_c["inventory_number_pref"]) . trim($arrHttp["inventory_to"]) . "ZZZ";
-			$query = "&base=" . $base . "&cipar=$db_path" . $actparfolder . $base . ".par&Opcion=diccionario&prefijo=" . urlencode($Prefijo) . "&hasta=" . urlencode($to) . "&Pft=" . urlencode($Pft);
+			$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Opcion=diccionario&prefijo=" . urlencode($Prefijo) . "&hasta=" . urlencode($to) . "&Pft=" . urlencode($Pft);
 			$IsisScript = $xWxis . "indice.xis";
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
 			$array_c = array();

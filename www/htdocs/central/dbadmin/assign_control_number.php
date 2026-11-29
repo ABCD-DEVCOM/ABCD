@@ -46,7 +46,7 @@ else {
 
 //GET THE MAX MFN
 $IsisScript=$xWxis."administrar.xis";
-$query = "&base=".$arrHttp["base"] . "&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Opcion=status";
+$query = "&base=".$arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["base"]) . "&Opcion=status";
 
 include("../common/wxis_llamar.php");
 $ix=-1;

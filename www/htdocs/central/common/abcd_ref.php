@@ -31,7 +31,7 @@ echo "$linea<br>";	$ref=substr($linea,6);
 	if (isset($f[3]))
 		$reverse="ON";
 	$IsisScript=$xWxis."buscar.xis";
-	$query = "&cipar=$db_path"."par/".$bd_ref. ".par&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
+	$query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=".$expr_ref."&Opcion=buscar&base=".$bd_ref."&Formato=$pft_ref&prologo=NNN&count=90000";
  	if ($reverse!=""){
 		$query.="&reverse=On";
 	}

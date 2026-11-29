@@ -119,22 +119,17 @@ if (!extension_loaded('yaz') || !function_exists('yaz_connect')) {
 }
 
 // query for the hosts here so any error will be displayed
-$loc_actparfolder=$actparfolder;
-if ($actparfolder!="par/") {
-    // recompute $actparfolder for the database servers
-    $loc_actparfolder="servers/";
-}
 
 // Variables $charset, $unicode, $cisis_ver are modified by the call to wxis_llamar.php
 $targetdb_charset=$charset;
 $Pft="v1'|'v2'|'v3'|'v4'|'v5/";
-$query = "&base=servers&cipar=".$db_path.$loc_actparfolder."servers.par&from=1&Formato=$Pft&Opcion=rango";
+$query = "&base=servers&cipar=".abcd_par_path("servers")."&from=1&Formato=$Pft&Opcion=rango";
 $IsisScript=$xWxis."imprime.xis";
 include("../common/wxis_llamar.php");
 if ($err_wxis!=""){
     echo "<font color=red size=+1>";
     echo "Check existence and configuration of database 'servers'<br>";
-    echo "&rarr; dr_path.def &nbsp;&nbsp;&rarr;  ".$loc_actparfolder."servers.par<br>";
+    echo "&rarr; dr_path.def &nbsp;&nbsp;&rarr;  ".str_replace($db_path, '', abcd_par_path("servers"))."<br>";
     echo "</font>";
 }
 ?>

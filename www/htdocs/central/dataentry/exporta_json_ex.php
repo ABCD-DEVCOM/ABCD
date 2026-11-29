@@ -284,7 +284,7 @@ function ExportarBatchJSON($fullpath)
     // shell escape issues that break path parsing or wildcard characters.
     $query = "database=" . urlencode($arrHttp["base"]);
 
-    $parSrc = $db_path . "par/" . $arrHttp["base"] . ".par";
+    $parSrc = abcd_par_path($arrHttp["base"]);
     $parTmp = dirname($fullpath) . '/temp_export_' . time() . '.par';
     file_put_contents($parTmp, str_replace("%path_database%", $db_path, file_get_contents($parSrc)));
     $query .= "&cipar=" . urlencode($parTmp);

@@ -40,7 +40,7 @@ if (isset($arrHttp["encabezado"])){
     <div class="formContent">
 <?php
 $par="";
-$fp=file($db_path.$actparfolder.$arrHttp["base"].".par");
+$fp=file(abcd_par_path($arrHttp["base"]));
 foreach ($fp as $value) $par.=trim($value)."\n";
 ?>
 <form name="db" action="editpar_update.php" method="post">

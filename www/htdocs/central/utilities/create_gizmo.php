@@ -114,7 +114,7 @@ include "../common/inc_div-helper.php"
 ** The sources for the gizmo are .iso files in folder <database>/data
 */
 $gizmofullfolder=$db_path.$arrHttp["base"]."/data";
-$parfile=$db_path.$actparfolder.$base.".par";
+$parfile=abcd_par_path($base);
 
 // The test button gives the mx_path to the test window
 $testbutton=
@@ -248,7 +248,7 @@ if ($confirmcount<=0) {  /* - First screen: Select the iso file -*/
     */
 	if ($updatepar=="Yes" && $isok) {
 		$gizmokey=$gizmoname.".*";
-		$parfile=$db_path.$actparfolder.$base.".par";
+		$parfile=abcd_par_path($base);
 		$fp=file($parfile);
 		$contenido="";
 		$tokens=array();

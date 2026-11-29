@@ -42,11 +42,11 @@ include "../common/inc_div-helper.php";
 <?php
 echo $arrHttp["par"];
 echo "</pre>";
-$fp=fopen($db_path.$actparfolder.$arrHttp["base"].".par","w");
+$fp=fopen(abcd_par_path($arrHttp["base"]),"w");
 fwrite($fp,$arrHttp["par"]);
 fclose($fp);
 
-echo "<h4>".$actparfolder.$arrHttp["base"].".par ".$msgstr["updated"]."</h4>";
+echo "<h4>".str_replace($db_path, '', abcd_par_path($arrHttp["base"]))." ".$msgstr["updated"]."</h4>";
 echo "
 </div>
 </div>

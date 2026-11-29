@@ -230,12 +230,8 @@ function DisplayProfiles()
 function DeleteProfile()
 {
 	global $actparfolder, $db_path, $msgstr, $lang_db, $arrHttp, $xWxis, $wxisUrl, $Wxis;
-	$loc_actparfolder = $actparfolder;
-	if ($actparfolder != "par/") {
-		$loc_actparfolder = "acces/";
-	}
 	$IsisScript = $xWxis . "leer_mfnrange.xis";
-	$query = "&base=acces&cipar=$db_path" . $loc_actparfolder . "acces.par" . "&Pft=v40^a/";
+	$query = "&base=acces&cipar=" . abcd_par_path("acces") . "&Pft=v40^a/";
 	include("../common/wxis_llamar.php");
 	foreach ($contenido as $linea) {
 		if (trim($linea) == $arrHttp["profile"]) {

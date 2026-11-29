@@ -55,7 +55,7 @@ global $arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl;
 				$Formato=$db_path.$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/".$Formato;
 			}
 			$IsisScript=$xWxis."buscar.xis";
-			$query = "&base=".$arrHttp["base"] ."&cipar=$db_path"."par/".$arrHttp["cipar"]."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Formato=$Formato";
+			$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["cipar"])."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&count=".$arrHttp["count"]."&Mfn=".$arrHttp["Mfn"]."&Formato=$Formato";
  			echo $query;
  			include("../common/wxis_llamar.php");
 			foreach ($contenido as $linea){
@@ -100,7 +100,7 @@ global $arrHttp,$OS,$xWxis,$wxisUrl,$Wxis,$db_path;
 
 		$Expresion=urlencode(trim($Expresion));
 		$IsisScript="buscar.xis";
-		$query = "&base=".$arrHttp["base"]."&cipar=$db_path"."par/".$arrHttp["cipar"]."&login=".$arrHttp["login"]."&password=".$arrHttp["password"]."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&Formato=$db_path".$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/".$arrHttp["Formato"]."&Path=".$arrHttp["Path"];
+		$query = "&base=".$arrHttp["base"]."&cipar=" . abcd_par_path($arrHttp["cipar"])."&login=".$arrHttp["login"]."&password=".$arrHttp["password"]."&Expresion=".$Expresion."&Opcion=".$arrHttp["Opcion"]."&Formato=$db_path".$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/".$arrHttp["Formato"]."&Path=".$arrHttp["Path"];
 		include("../common/wxis_llamar.php");
 		foreach ($contenido as $linea){
 			echo "$linea\n";

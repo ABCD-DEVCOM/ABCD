@@ -78,8 +78,7 @@ if (file_exists($db_path."bases.dat")){
             $ix=strpos($linea,"|");
             $llave=trim(substr($linea,0,$ix));
             $lista_bases[$llave]=trim(substr($linea,$ix+1));
-            if ( $actparfolder!="par/") $actparfolder=$llave."/";
-            $ABCD_cipar = $db_path.$actparfolder.$llave.".par";
+            $ABCD_cipar = abcd_par_path($llave);
             $query = "&base=".$llave."&cipar=".$ABCD_cipar."&Opcion=status";
             $dr_path = $db_path.$llave."/dr_path.def";
             include("../common/wxis_llamar.php");

@@ -283,7 +283,7 @@ if (isset($arrHttp["encabezado"])) {
                     $contenido = [];
                     $err_wxis = "";
                     $IsisScript = $xWxis . "actualizar.xis";
-                    $query = "&base=loanobjects&cipar=" . $db_path . $actparfolder . "loanobjects.par&login=" . urlencode($_SESSION["login"]) . "&Mfn=" . $target_mfn . "&Opcion=" . $opcion_update . "&ValorCapturado=" . urlencode($valortag);
+                    $query = "&base=loanobjects&cipar=" . abcd_par_path("loanobjects") . "&login=" . urlencode($_SESSION["login"]) . "&Mfn=" . $target_mfn . "&Opcion=" . $opcion_update . "&ValorCapturado=" . urlencode($valortag);
 
                     include("../common/wxis_llamar.php");
 

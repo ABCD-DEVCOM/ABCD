@@ -170,7 +170,7 @@ function LeerTablaCnv()
 function Exportar($Pft, $fullpath)
 {
     global $Wxis, $xWxis, $db_path, $arrHttp, $msgstr, $separador, $wxisUrl, $actparfolder;
-    $query = "&base=" . $arrHttp["base"] . "&cipar=$db_path" . $actparfolder . $arrHttp["cipar"] . "&Formato=" . urlencode($Pft);
+    $query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["cipar"]) . "&Formato=" . urlencode($Pft);
     if (isset($arrHttp["Mfn"]) and trim($arrHttp["Mfn"]) != "") {
         $query .= "&Opcion=rango&Mfn=" . $arrHttp["Mfn"] . "&to=" . $arrHttp["to"];
     } else {

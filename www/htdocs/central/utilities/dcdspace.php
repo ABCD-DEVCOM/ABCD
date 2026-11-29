@@ -277,7 +277,7 @@ function TotalItems(){
     global $arrHttp,$OS,$xWxis,$wxisUrl,$db_path,$Wxis,$msgstr,$base_ant,$actparfolder;
      
     $IsisScript=$xWxis."administrar.xis";
-    $query = "&base=".$base_ant."&cipar=$db_path".$actparfolder.$base_ant.".par&Opcion=status";
+    $query = "&base=".$base_ant."&cipar=" . abcd_par_path($base_ant) . "&Opcion=status";
     include("../common/wxis_llamar.php");
 	$ix=-1;
 	foreach($contenido as $linea) {

@@ -79,7 +79,7 @@ echo "<H3><font color=red>".$msgstr["ols_required"]."</font></h3><p>";
 
 if (!is_dir($db_path."reserve"))
 	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["reservations_db"]." (reserve)</font>";
-if (!file_exists($db_path."par/reserve.par")){
+if (!file_exists(abcd_par_path("reserve"))){
 	echo "<br><font color=red>".$msgstr["missing"]." "."reserve.par</font>";
 }
 /*echo "<p><h3>".$msgstr["pft_res"]." (reserve database)</h3>";

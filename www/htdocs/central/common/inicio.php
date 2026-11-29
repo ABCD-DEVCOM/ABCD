@@ -44,7 +44,7 @@ global $xWxis,$Wxis,$db_path,$wxisUrl,$MD5,$actparfolder;
 	$ValorCapturado="d30<30 0>".$new_password."</30>";
 	$ValorCapturado=urlencode($ValorCapturado);
 	$IsisScript=$xWxis."actualizar.xis";
-  	$query = "&base=acces&cipar=$db_path".$actparfolder."acces.par&login=".$_SESSION["login"]."&Mfn=".$Mfn."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
+  	$query = "&base=acces&cipar=" . abcd_par_path("acces") . "&login=".$_SESSION["login"]."&Mfn=".$Mfn."&Opcion=actualizar&ValorCapturado=".$ValorCapturado;
     include("wxis_llamar.php");
 }
 function VerificarCaptcha(){
@@ -82,8 +82,7 @@ global $llamada, $valortag,$maxmfn,$arrHttp,$OS,$Bases,$xWxis,$Wxis,$Mfn,$db_pat
 	$IsisScript=$xWxis."loginLDAP.xis";
 
 
-    if ($actparfolder=="/")$actparfolder="acces/"; // initial value can be empty
-	$query = "&base=acces&cipar=$db_path".$actparfolder."acces.par&login=".$arrHttp["login"];
+	$query = "&base=acces&cipar=" . abcd_par_path("acces") . "&login=".$arrHttp["login"];
 	include("wxis_llamar.php");
 
 

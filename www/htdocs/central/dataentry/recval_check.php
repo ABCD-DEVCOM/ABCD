@@ -76,7 +76,7 @@ if (file_exists($file_val)){
 		$Mfn_val=$arrHttp["Mfn"];
 
 	$VC_val=urlencode("<3333 0>".$Mfn_val."</3333>".$ValorCapturado);
-	$query = "&base=".$arrHttp["base"] ."&cipar=$db_path".$actparfolder.$arrHttp["base"].".par&Pft=".$formato."&ValorCapturado=".$VC_val;
+	$query = "&base=".$arrHttp["base"] ."&cipar=" . abcd_par_path($arrHttp["base"]) . "&Pft=".$formato."&ValorCapturado=".$VC_val;
 	$IsisScript=$xWxis."z3950_cnv.xis";
 	include("../common/wxis_llamar.php");
 	$recval_pft="";

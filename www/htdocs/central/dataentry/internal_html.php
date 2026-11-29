@@ -35,7 +35,7 @@ $lang=$_SESSION["lang"];
 
 //foreach($arrHttp as $var=>$value) echo "$var=$value<br>";
 $IsisScript=$xWxis."leer_mfnrange.xis";
-$query = "&base=" . $arrHttp["base"] . "&cipar=$db_path"."par/".$arrHttp["base"].".par&from=" . $arrHttp["Mfn"]."&to=". $arrHttp["Mfn"]."&Pft=v".$arrHttp["tag"];
+$query = "&base=" . $arrHttp["base"] . "&cipar=" . abcd_par_path($arrHttp["base"]) . "&from=" . $arrHttp["Mfn"]."&to=". $arrHttp["Mfn"]."&Pft=v".$arrHttp["tag"];
 include("../common/wxis_llamar.php");
 foreach ($contenido as $value) echo $value;
 ?>
