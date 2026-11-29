@@ -46,13 +46,19 @@ function opac_cache_get($key)
 /**
  * Escreve um item no cache.
  *
- * @param string $key A mesma chave usada no 'get'
- * @param string $data Os dados (JSON/HTML) para salvar.
+ * @param string   $key  A mesma chave usada no 'get'
+ * @param string   $data Os dados (JSON/HTML) para salvar.
+ * @param int|null $ttl  Lifetime in seconds (default CACHE_TTL). The file time is
+ *                       set so that opac_cache_get() expires it after $ttl seconds.
  */
-function opac_cache_set($key, $data)
+function opac_cache_set($key, $data, $ttl = null)
 {
     $cache_file = CACHE_DIR . md5($key) . '.cache';
     
     // file_put_contents é atômico, o que é bom para evitar corrupção.
-    @file_put_contents($cache_file, $data);
+    if (@file_put_contents($cache_file, $data) !== false && $ttl !== null && (int) $ttl > 0 && (int) $ttl < CACHE_TTL) {
+        // opac_cache_get() expires a file CACHE_TTL seconds after its mtime;
+        // moving the mtime back makes it expire after $ttl seconds instead.
+        @touch($cache_file, time() - (CACHE_TTL - (int) $ttl));
+    }
 }

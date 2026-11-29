@@ -12,12 +12,17 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2025-10-22 rogercgui Created
+ *  2026-11-29 rogercgui Performance: restriction value read in the same WXIS call as the card
+ *  2026-11-29 rogercgui Performance: opac_prefetch_cards() fetches all cards of a database in one call
  * -------------------------------------------------------------------------
  */
 
-function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Expresion, $pontuacao)
+/**
+ * Builds the PFT of a record card (layout + toolbar + record format).
+ */
+function opac_card_pft($base, $Formato, $num_registro, $pontuacao, $restriction_tag = '')
 {
-    global $db_path, $lang, $xWxis, $actparfolder, $bd_list, $msgstr;
+    global $db_path, $lang, $bd_list, $msgstr;
 
     // 1. Gera a string de botões a partir da classe (ela contém as expressões PFT)
     $AllButtons = "";
@@ -34,7 +39,9 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
     }
 
     // 3. Monta a "Super String" PFT que une o layout, os botões e o conteúdo
-    $pft_dinamico = "
+    // PERFORMANCE: the restriction value comes first, on a marker line, in the same call.
+    $pft_restricao = ($restriction_tag !== '') ? "'@@RESTRICTION@@'," . $restriction_tag . ",'@@'/," : "";
+    $pft_dinamico = $pft_restricao . "
         '
         <div class=\"card-header bg-light p-2\">
             <div class=\"d-flex justify-content-between align-items-center\">
@@ -76,9 +83,73 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
         '
     ";
 
-    // 4. Executa a chamada ao WXIS usando o seu `unique.xis`
-    $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $mfn . "&Opcion=directa&Expresion=" . urlencode($Expresion) . "&Formato=" . urlencode($pft_dinamico) . "&lang=" . $lang;
-    $resultado = wxisLlamar($base, $query, $xWxis . "opac/unique.xis");
+    return $pft_dinamico;
+}
+
+
+/**
+ * PERFORMANCE: fetches the cards of several records of one database in a
+ * single WXIS call (unique_list.xis), instead of one call per record.
+ * The record number and the score are placeholders, replaced when printing.
+ *
+ * @return array [mfn => output lines], the same lines unique.xis returns for
+ *               that record. Records not returned are simply absent.
+ */
+function opac_prefetch_cards($base, array $mfns, $Formato, $Expresion, $restriction_tag = '')
+{
+    global $lang, $xWxis;
+
+    $mfns = array_values(array_unique(array_filter(array_map('intval', $mfns))));
+    if (empty($mfns)) {
+        return [];
+    }
+
+    $pft = opac_card_pft($base, $Formato, '{{NUM}}', '{{SCORE}}', $restriction_tag);
+    $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfns=" . implode(",", $mfns) . "&Expresion=" . urlencode($Expresion) . "&Formato=" . urlencode($pft) . "&lang=" . $lang;
+    $resultado = wxisLlamar($base, $query, $xWxis . "opac/unique_list.xis");
+
+    $cards = [];
+    $mfn_atual = null;
+    if (is_array($resultado)) {
+        foreach ($resultado as $linha) {
+            if (preg_match('/^@@REC:(\d+)@@$/', trim($linha), $m_rec)) {
+                $mfn_atual = (int) $m_rec[1];
+                $cards[$mfn_atual] = [];
+                continue;
+            }
+            if ($mfn_atual !== null) {
+                $cards[$mfn_atual][] = $linha;
+            }
+        }
+    }
+    return $cards;
+}
+
+
+/**
+ * Prints one record card.
+ *
+ * @param string $restriction_tag Restriction field as a PFT field ("v44") or "".
+ *        When given, the restriction value is read in the same WXIS call as the
+ *        card (it used to be a separate call per record) and the card is only
+ *        printed if the record may be shown.
+ * @param array|null $linhas_prebuscadas Output of opac_prefetch_cards() for this
+ *        record; null makes a call to unique.xis for this record only.
+ * @return string 'show', 'hidden' or 'auth_message' (see opac_check_restriction())
+ */
+function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Expresion, $pontuacao, $restriction_tag = '', $linhas_prebuscadas = null)
+{
+    global $db_path, $lang, $xWxis, $actparfolder, $bd_list, $msgstr;
+
+    if (is_array($linhas_prebuscadas)) {
+        $resultado = str_replace(['{{NUM}}', '{{SCORE}}'], [$num_registro, $pontuacao], $linhas_prebuscadas);
+    } else {
+        $pft_dinamico = opac_card_pft($base, $Formato, $num_registro, $pontuacao, $restriction_tag);
+
+        // 4. Executa a chamada ao WXIS usando o seu `unique.xis`
+        $query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $mfn . "&Opcion=directa&Expresion=" . urlencode($Expresion) . "&Formato=" . urlencode($pft_dinamico) . "&lang=" . $lang;
+        $resultado = wxisLlamar($base, $query, $xWxis . "opac/unique.xis");
+    }
 
     // 5. Gera o HTML do botão "Ver Detalhes"
     $detailButtonHtml = '
@@ -94,6 +165,29 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
         </button>';
 
 
+
+    // 5b. Restriction check (marker line @@RESTRICTION@@value@@), removed from the output
+    if ($restriction_tag !== '') {
+        $valor_restricao = "";
+        if (is_array($resultado)) {
+            foreach ($resultado as $ix_linha => $linha) {
+                if (preg_match('/@@RESTRICTION@@(.*?)@@/s', $linha, $m_restricao)) {
+                    $valor_restricao = trim($m_restricao[1]);
+                    $resto_linha = str_replace($m_restricao[0], '', $linha);
+                    if (trim($resto_linha) === '') {
+                        unset($resultado[$ix_linha]);
+                    } else {
+                        $resultado[$ix_linha] = $resto_linha;
+                    }
+                    break;
+                }
+            }
+        }
+        $permissao = opac_check_restriction($valor_restricao);
+        if ($permissao !== 'show') {
+            return $permissao;
+        }
+    }
 
     // 6. Imprime o card completo, FILTRANDO a linha [TOTAL:]
     echo "<div class='registro-item card mb-4'>";
@@ -130,6 +224,7 @@ function ApresentarRegistroIndividual($base, $mfn, $num_registro, $Formato, $Exp
         }
     }
     echo "</div>";
+    return 'show';
 }
 
 

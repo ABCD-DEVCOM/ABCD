@@ -27,6 +27,14 @@ include_once(dirname(__FILE__) . "/../central/config_opac.php");
 include $Web_Dir . 'functions.php';
 validate_inputs($_REQUEST);
 
+// PERFORMANCE: pages that set $opac_release_session = true before including
+// head.php only read the session from here on. Releasing the lock now lets
+// other requests of the same visitor (autocomplete, modal, next search) run
+// in parallel instead of waiting for this page to finish.
+if (!empty($opac_release_session) && session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 // Definition of safety headers
 $nonce = base64_encode(random_bytes(16));
 header("X-XSS-Protection: 1; mode=block");
@@ -87,6 +95,8 @@ $ActualDir = getcwd();
     <script>
         var OpacHttpPath = "<?php echo $link_logo; ?>/";
         const OpacLang = '<?php echo isset($lang) ? $lang : "pt"; ?>';
+        // OPAC base URL from OpacHttp (opac.def): "/opac/", or "/" when the OPAC is the domain root
+        const OpacBaseUrl = <?php echo json_encode((string) ($OpacHttp ?? ''), JSON_UNESCAPED_SLASHES); ?>;
         const Msgstr = '<?php echo json_encode($msgstr); ?>';
         const OpacContext = '<?php echo isset($actual_context) ? $actual_context : ""; ?>';
     </script>

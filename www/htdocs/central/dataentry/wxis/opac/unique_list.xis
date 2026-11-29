@@ -1,0 +1,57 @@
+<IsisScript name=unique_list.xis>
+<!--
+    Displays several records of one database in a single call (OPAC results page).
+    Same output as unique.xis (Opcion=directa), repeated for each MFN of the list,
+    each record preceded by a marker line @@REC:<mfn>@@.
+    Mfns: comma separated list, e.g. Mfns=21,41,273
+    2026-11-29 rogercgui Created (OPAC performance: one call per database instead of one per record)
+-->
+    <section>
+        <field action=cgi tag=5001>base</field>
+        <field action=cgi tag=5015>cipar</field>
+        <field action=cgi tag=5016>syspar</field>
+        <field action=cgi tag=5017>lang</field>
+        <field action=cgi tag=2002>Mfns</field>
+        <field action=cgi tag=3000>Expresion</field>
+        <field action=cgi tag=3030>Formato</field>
+        <field action=cgi tag=3031>Pft</field>
+        <field action=cgi tag=9088>cttype</field>
+        <field action=cgi tag=1>path_db</field>
+        <display><pft>if p(v9088) then 'Content-type: text/html'/# fi</pft></display>
+
+        <trace>xOn</trace>
+        <parm name=cipar>
+            <pft>if p(v5016) then replace(s(cat(v5016)),'%path_database%',v1),fi,/if p(v5015) then replace(s(cat(v5015)),'%path_database%',v1)/ fi</pft>
+        </parm>
+        <parm name=actab><pft>cat('isisac.tab')</pft></parm>
+        <parm name=uctab><pft>cat('isisuc.tab')</pft></parm>
+
+        <do task=list>
+            <field action=define tag=1>Isis_Item</field>
+            <list action=load type=list><pft>replace(v2002,',',s(#))</pft></list>
+            <loop>
+                <field action=import tag=5001>5001</field>
+                <field action=import tag=3030>3030</field>
+                <field action=import tag=3031>3031</field>
+                <do task=mfnrange>
+                    <parm name=db><pft>v5001</pft></parm>
+                    <field action="statusdb" tag="1091"><pft>v5001</pft></field>
+                    <parm name="buffersize">200000</parm>
+                    <field action=define tag=1002>Isis_Total</field>
+                    <field action=define tag=1102>Isis_Status</field>
+                    <field action=define tag=1199>Isis_RecordStatus</field>
+                    <parm name=from><pft>v1</pft></parm>
+                    <parm name=to><pft>v1</pft></parm>
+                    <loop>
+                        <field action=import tag=5001>5001</field>
+                        <field action=import tag=3030>3030</field>
+                        <field action=import tag=3031>3031</field>
+                        <display><pft>#'@@REC:'f(mfn,1,0)'@@'/</pft></display>
+                        <display><pft type=reload><pft>v3030</pft></pft></display>
+                    </loop>
+                </do>
+            </loop>
+        </do>
+        <flow action=exit>1</flow>
+    </section>
+</IsisScript>
