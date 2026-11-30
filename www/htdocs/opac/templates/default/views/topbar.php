@@ -13,27 +13,13 @@
  *  -----------------------------------------------------------------------
  *  2025-10-22 rogercgui Created
  *  2026-09-29 rogercgui Added a hook for additional topbar menu items if the function exists.
+ *  2026-11-29 rogercgui Menu, Home link and login data come from the engine (functions/layout.php).
  * -------------------------------------------------------------------------
  */
 
 
 
-if ($restricted_opac == "Y") {
-  // Get the name of the current script (e.g. 'login.php')
-  $current_page = basename($_SERVER['PHP_SELF']);
-
-  // It ONLY carries out the check if the current page is NOT login.php
-  if ($current_page != "login.php" && (!isset($_SESSION['user_id']) || empty($_SESSION['user_id']))) {
-
-    $RedirectUrl = $_SERVER['REQUEST_URI'];
-
-    // Use $Web_Dir (from config_opac.php), not $link_logo, for file paths
-    $login_page_url = $link_logo . "/login.php?RedirectUrl=" . urlencode($RedirectUrl);
-
-    header("Location: " . $login_page_url);
-    exit;
-  }
-}
+// The restricted OPAC redirect is done by head.php (opac_require_login_if_restricted()).
 ?>
 
 <header id="header" class="navbar navbar-primary custom-top-link <?php if ($topbar == "sticky-top") echo "sticky-top"; ?> p-1 mb-3 d-flex shadow bg-white">
@@ -50,24 +36,8 @@ if ($restricted_opac == "Y") {
     ?>
       <ul id="menu-wrapper" class="nav nav-pills">
         <?php
-        // Set the native OPAC URL for the Home button, whilst maintaining strict mode
-        $url_inicio = "";
-        $params_inicio = [];
-
-
-        if (isset($actual_context) && $actual_context != "") {
-          $params_inicio['ctx'] = $actual_context;
-        } elseif (isset($_REQUEST['ctx']) && trim($_REQUEST['ctx']) !== '') {
-          $params_inicio['ctx'] = trim($_REQUEST['ctx']);
-        }
-
-        if (isset($_REQUEST['base']) && trim($_REQUEST['base']) !== '') {
-          $params_inicio['base'] = trim($_REQUEST['base']);
-        }
-
-        if (!empty($params_inicio)) {
-          $url_inicio .= "?" . http_build_query($params_inicio);
-        }
+        // Home link keeps the current context and database
+        $url_inicio = opac_home_query();
         ?>
 
         <li class="nav-item">
@@ -77,21 +47,15 @@ if ($restricted_opac == "Y") {
         </li>
 
         <?php
-        if (file_exists($db_path . "opac_conf/" . $lang . "/menu.info")) {
-          $fp = file($db_path . "opac_conf/" . $lang . "/menu.info");
-          foreach ($fp as $value) {
-            $value = trim($value);
-            if ($value != "") {
-              $x = explode('|', $value);
-              echo '<li class="nav-item">';
-              echo '<a class="nav-link text-dark custom-top-link" href="' . htmlspecialchars($x[1]) . '"';
-              if (isset($x[2]) and $x[2] == "Y") {
-                echo ' target="_blank"';
-              }
-              echo '>' . htmlspecialchars($x[0]) . '</a>';
-              echo '</li>';
-            }
+        // Menu items from opac_conf/<lang>/menu.info
+        foreach (opac_menu_items($db_path, $lang) as $item) {
+          echo '<li class="nav-item">';
+          echo '<a class="nav-link text-dark custom-top-link" href="' . htmlspecialchars($item['url']) . '"';
+          if ($item['new_window']) {
+            echo ' target="_blank"';
           }
+          echo '>' . htmlspecialchars($item['label']) . '</a>';
+          echo '</li>';
         }
         ?>
 
@@ -110,20 +74,12 @@ if ($restricted_opac == "Y") {
 
       <?php
 
-      $servicos_online_ativos = false;
-      if (
-        (isset($OnlineStatment) && $OnlineStatment == 'Y') ||
-        (isset($WebRenovation) && $WebRenovation == 'Y') ||
-        (isset($WebReservation) && $WebReservation == 'Y')
-      ) {
-        $servicos_online_ativos = true;
-      }
+      $servicos_online_ativos = opac_online_services_enabled();
 
       if ($servicos_online_ativos) {
         if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
           // --- LOGGED-IN USER ---
-          $nome_completo = explode(",", $_SESSION['user_name']);
-          $primeiro_nome = isset($nome_completo[1]) ? trim($nome_completo[1]) : $_SESSION['user_name'];
+          $primeiro_nome = opac_user_first_name();
       ?>
           <a class="nav-link text-dark custom-top-link mx-2" href="<?php echo $link_logo; ?>/myabcd/index.php?lang=<?php echo $lang; ?><?php echo isset($ctx_path) ? $ctx_path : ''; ?>" title="<?php echo $msgstr['my_account']; ?>">
             <i class="fas fa-user"></i> <?php echo $msgstr['front_hello']; ?>, <?php echo htmlspecialchars($primeiro_nome); ?>
