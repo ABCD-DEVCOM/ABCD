@@ -11,9 +11,30 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2022-03-23 rogercgui change the folder /par to the variable $actparfolder
+ *  2026-11-30 rogercgui Search URLs ("./?page=startsearch...") are routed here, without .htaccess.
  * -------------------------------------------------------------------------
  */
 
+
+// --- 0. SEARCH ROUTING ---
+// The search forms and the result pages link to "./?page=startsearch&...".
+// That URL used to be sent to buscar_integrada.php by a rewrite rule in
+// .htaccess with "RewriteBase /opac/", which failed (404) when the OPAC is
+// the root of the domain. The same parameters are now handled here, so it
+// works in any folder and without mod_rewrite.
+// Only the folder URL ("/opac/?...", "/?...") is routed, as the old rule did.
+$opac_request_path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+$opac_query = $_SERVER['QUERY_STRING'] ?? '';
+if (substr($opac_request_path, -1) === '/' && $opac_query !== '') {
+	foreach (['Opcion=', 'Expresion=', 'page=startsearch', 'pagina=', 'desde=', 'integrada='] as $opac_search_key) {
+		if (strpos($opac_query, $opac_search_key) !== false) {
+			// buscar_integrada.php and head.php identify the search page by PHP_SELF
+			$_SERVER['PHP_SELF'] = rtrim(dirname($_SERVER['PHP_SELF']), '/\\') . '/buscar_integrada.php';
+			include __DIR__ . '/buscar_integrada.php';
+			exit;
+		}
+	}
+}
 
 // --- 1. CONFIGURAÇÃO E INCLUDES ESSENCIAIS ---
 // Define o $contexto_page para o sidebar saber que estamos na busca
