@@ -8,6 +8,7 @@
  * Maintainer: Roger Craveiro Guilherme
  * 
  * History:
+ * - 2026 -11-30 fho4abcd Add Check referrer+Update translations
  * - 2026-09-20 rogercgui IIntegration of the language workflow with LanguageManager,
  *   refactoring of directory reading and copying (replacing 'scandir' with 'glob'),
  *   removal of hard-coded values for internationalisation and modernisation of the modal interface.
@@ -26,9 +27,10 @@ include("../config.php");
 $lang = $_SESSION["lang"];
 include("../common/header.php");
 include("../lang/admin.php");
-include("../lang/soporte.php");
 include("../lang/dbadmin.php");
+include("../lang/soporte.php");
 include("../lang/reports.php");
+include("../common/inc_check_referrer.php");
 
 
 
@@ -139,7 +141,7 @@ $Permiso = $_SESSION["permiso"];
 			}
 
 			if ($has_options) {
-				echo '<label>' . (isset($msgstr["copyfrom"]) ? $msgstr["copyfrom"] : "copyfrom") . '</label><br>';
+				echo '<label>' . (isset($msgstr["copyfromlang"]) ? $msgstr["copyfromlang"] : "copyfromlang") . '</label><br>';
 				echo "<select name='source' required>";
 				echo '<option value=""></option>';
 				echo $options_html;
@@ -170,7 +172,7 @@ $Permiso = $_SESSION["permiso"];
 			}
 
 			if ($has_options) {
-				echo '<label>' . (isset($msgstr["copyfrom"]) ? $msgstr["copyfrom"] : "copyfrom") . '</label><br>';
+				echo '<label>' . (isset($msgstr["copyfromlang"]) ? $msgstr["copyfromlang"] : "copyfromlang") . '</label><br>';
 				echo '<select name="source" required>';
 				echo '<option value=""></option>';
 				echo $options_html;
@@ -201,7 +203,7 @@ $Permiso = $_SESSION["permiso"];
 			}
 
 			if ($has_options) {
-				echo '<label>' . (isset($msgstr["copyfrom"]) ? $msgstr["copyfrom"] : "copyfrom") . '</label><br>';
+				echo '<label>' . (isset($msgstr["copyfromlang"]) ? $msgstr["copyfromlang"] : "copyfromlang") . '</label><br>';
 				echo '<select name="source" required>';
 				echo '<option value=""></option>';
 				echo $options_html;
