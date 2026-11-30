@@ -1,3 +1,35 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ *  ABCD - Automação de Bibliotecas e Centros de Documentação
+ *  https://github.com/ABCD-DEVCOM/ABCD
+ * -------------------------------------------------------------------------
+ *  Script:   templates/default/partials/results/pagination.php
+ *  Purpose:  Pagination bar of the results, with the format selector.
+ *
+ *  Variables (opac_pagination_data()): $total_records, $per_page,
+ *  $current_page, $total_pages, $base_url, $query_string, $ctx_path,
+ *  $desde (first record of the next page), $desde_atual, $select_formato.
+ *
+ *  Changelog:
+ *  -----------------------------------------------------------------------
+ *  2026-11-30 rogercgui Moved from nav_page.php and views/nav_pages.php (OPAC themes, part 3)
+ * -------------------------------------------------------------------------
+ */
+
+if ($total_records == 0) {
+    echo '<div class="row my-4">
+    <div class="col-12 text-center text-muted">' . $msgstr["front_page"] . ' 0 de 0</div>
+</div>';
+    return;
+}
+
+// Names used below
+$pagina_actual = $current_page;
+$total_paginas = $total_pages;
+$por_pagina = $per_page;
+?>
     <div class="row d-flex align-items-center justify-content-between my-4">
 
         <div class="col-auto">
