@@ -26,6 +26,7 @@
  *  2026-04-10 rogercgui Adds support for multiple values in URL parameters (e.g., facets) when changing format
  *  2026-11-29 rogercgui Performance: restriction read with the card, early session release.
  *  2026-11-29 rogercgui Performance: cards of each database fetched in one call (unique_list.xis).
+ *  2026-11-30 rogercgui Results HTML moved to the theme (views/results.php, partials/results/).
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -78,8 +79,6 @@ include("../central/config_opac.php");
 // PERFORMANCE: the search page only reads the session after head.php (see head.php)
 $opac_release_session = true;
 include($Web_Dir . 'head.php');
-include get_template_file("views/record_card.php");
-include get_template_file("views/nav_pages.php");
 
 // --- INCLUSÃO DOS MÓDULOS DE BUSCA (FASE 2) ---
 require_once $Web_Dir . 'includes/search/expression_builder.php';
@@ -171,11 +170,11 @@ if (isset($_REQUEST['Expresion'])) {
 $Expresion = construir_expresion();
 $_REQUEST["Expresion"] = $Expresion;
 
+$expr_coleccion = null;
 if (isset($_REQUEST["coleccion"]) and $_REQUEST["coleccion"] != "") {
 	$coleccion = explode('|', urldecode($_REQUEST["coleccion"]));
 	// CORRECTION: Array key protection
 	$expr_coleccion = isset($coleccion[1]) ? htmlspecialchars($coleccion[1]) : 'Coleção';
-	echo "<div style='margin-top:30px;display: block;width:100%;font-size:12px;'><h3>$expr_coleccion</h3></div>";
 }
 
 // --- EXECUTION OF THE SEARCH ---
@@ -252,12 +251,6 @@ $resultados_pagina_atual = array_slice($resultados_ordenados, $desde - 1, $count
 // Isso atualiza a variável global $bd_list com as 'descripcions'
 include_once($Web_Dir . 'includes/leer_bases.php'); //
 
-// 6. Inclui o arquivo da função de renderização
-include_once get_template_file("views/search_header.php");
-
-// 1. Inclui o novo arquivo da função de ordenação
-include_once get_template_file("views/sort_dropdown.php");
-
 // --- PREPARAR TERMO PARA CABEÇALHO ---
 // Chama PresentarExpresion AQUI, depois das facetas terem usado a expressão bruta
 // Usa a $base principal ou a primeira base encontrada
@@ -265,242 +258,131 @@ $base_para_apresentar = isset($base) ? $base : (isset($resultados_pagina_atual[0
 $termo_pesquisado_limpo = PresentarExpresion($base_para_apresentar); // Guarda a string limpa
 // --- FIM DA PREPARAÇÃO ---
 
+// --- DATA FOR THE RESULTS VIEW (templates/<theme>/views/results.php) ---
+$header_resultados = ($total_registros > 0) ? opac_results_header_data($total_registros, $total_por_base, $bd_list, $termo_pesquisado_limpo) : null;
+$formato_solicitado = isset($_REQUEST["Formato"]) ? $_REQUEST["Formato"] : null;
+$aviso_teto = null;
+$saida_wxis = '';
+$cards = [];
+$registros_exibidos_na_pagina = 0;
+$registros_ocultados_na_pagina = 0;
+
 if ($total_registros > 0) {
 
-	// 2. Chamamos a função para renderizar o cabeçalho
-	// Passamos as variáveis que agora temos disponíveis
-	echo renderSearchResultsHeader(
-		$total_registros,
-		$total_por_base,
-		$bd_list,
-		$msgstr,
-		$termo_pesquisado_limpo // <<< Passa a string limpa
-	);
-} else {
-	$base_para_formato = !empty($bd_list) ? key($bd_list) : "";
-}
+	// Prevents errors if pagination (‘from’) exceeds the total due to bots
+	if (isset($resultados_pagina_atual[0]['base'])) {
+		$base_para_formato = $resultados_pagina_atual[0]['base'];
+	} else {
+		// Fallback seguro caso a página atual esteja vazia
+		$base_para_formato = isset($base) && $base != "" ? $base : key($bd_list);
+	}
 
-?>
+	list($select_formato, $Formato) = SelectFormato($base_para_formato, $db_path, $msgstr);
 
-<!-- INÍCIO DO COLLAPSE DOS RESULTADOS -->
-<div class="collapse show" id="collapseSearchResults">
+	if (isset($GLOBALS['RELEVANCE_GATE_TRIGGERED']) && $GLOBALS['RELEVANCE_GATE_TRIGGERED'] > 0) {
+		$numero_formatado = number_format($GLOBALS['RELEVANCE_GATE_TRIGGERED'], 0, ',', '.');
+		$aviso_teto = isset($msgstr["front_relevance_gate_warning"])
+			? sprintf($msgstr["front_relevance_gate_warning"], $numero_formatado)
+			: sprintf("Results sorted by MFN/Date due to high volume (%s records). Refine your search with keywords to enable relevance ranking.", $numero_formatado);
+	}
 
-	<div class="d-flex flex-wrap justify-content-between align-items-center">
-
-		<div class="col-8 col-md-auto mb-2 mb-md-0">
-			<?php echo renderSortDropdown($msgstr); ?>
-		</div>
-
-		<div class="col-12 col-md-auto">
-			<?php NavegarPaginas($contador, $count, $desde); ?>
-		</div>
-	</div> <!--align-items-center-->
-
-
-	<form name="continuar" action="./" method="get">
-
-		<input type="hidden" name="page" value="startsearch">
-		<input type="hidden" name="integrada" value="">
-		<input type="hidden" name="existencias">
-		<input type="hidden" name="Campos" value="<?php if (isset($_REQUEST["Campos"])) echo htmlspecialchars(urldecode($_REQUEST["Campos"])); ?>">
-		<input type="hidden" name="Operadores" value="<?php if (isset($_REQUEST["Operadores"])) echo htmlspecialchars(urldecode($_REQUEST["Operadores"])); ?>">
-		<?php
-
-		if (isset($actual_context) && $actual_context != "") { ?>
-			<input type="hidden" name="ctx" value="<?php echo htmlspecialchars($actual_context); ?>">
-		<?php }
-
-		if (isset($_REQUEST["Sub_Expresion"])) echo '<input type="hidden" name="Sub_Expresion" value="' . htmlspecialchars(urldecode($_REQUEST["Sub_Expresion"])) . '">';
-		if (isset($_REQUEST["facetas"])) echo '<input type="hidden" name="facetas" value="' . htmlspecialchars(urldecode($_REQUEST["facetas"])) . '">';
-		echo '<input type="hidden" name="Expresion" value="' . htmlspecialchars($Expresion) . '">';
-
-
-		// --- PRESENTATION OF RESULTS ---
-		$formato_solicitado = isset($_REQUEST["Formato"]) ? $_REQUEST["Formato"] : null;
-
-
-
-		if ($total_registros > 0) {
-
-			// Prevents errors if pagination (‘from’) exceeds the total due to bots
-			if (isset($resultados_pagina_atual[0]['base'])) {
-				$base_para_formato = $resultados_pagina_atual[0]['base'];
-			} else {
-				// Fallback seguro caso a página atual esteja vazia
-				$base_para_formato = isset($base) && $base != "" ? $base : key($bd_list);
-			}
-
-			list($select_formato, $Formato) = SelectFormato($base_para_formato, $db_path, $msgstr);
-
-			if (isset($GLOBALS['RELEVANCE_GATE_TRIGGERED']) && $GLOBALS['RELEVANCE_GATE_TRIGGERED'] > 0) {
-				// 1. Formata o número primeiro
-				$numero_formatado = number_format($GLOBALS['RELEVANCE_GATE_TRIGGERED'], 0, ',', '.');
-
-				// 2. Usa sprintf para injetar o número formatado no lugar do "%s"
-				$msg_aviso_teto = isset($msgstr["front_relevance_gate_warning"])
-					? sprintf($msgstr["front_relevance_gate_warning"], $numero_formatado)
-					: sprintf("Results sorted by MFN/Date due to high volume (%s records). Refine your search with keywords to enable relevance ranking.", $numero_formatado);
-
-				echo '<div class="alert alert-info mt-2" role="alert"><small><i class="fas fa-info-circle"></i> ' . $msg_aviso_teto . '</small></div>';
-			}
-
-			echo '<div class="results-container" id="results">';
-
-			// ---- START OF RESTRICTION LOGIC ----
-
-			// Counters for the footer message
-			$registros_exibidos_na_pagina = 0;
-			$registros_ocultados_na_pagina = 0;
-
-			// PERFORMANCE: the cards of each database are fetched in a single WXIS call
-			// (unique_list.xis), together with the restriction value of each record.
-			// It used to be two calls per record (restriction check + card).
-			$cards_config = [];      // base => [format, restriction tag]
-			$cards_mfns = [];        // base => [mfn, ...] in page order
-			foreach ($resultados_pagina_atual as $registro) {
-				$base_atual = $registro['base'];
-				if (!isset($cards_config[$base_atual])) {
-					$GLOBALS['base'] = $base_atual;
-					opac_load_restriction_settings();
-					$restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
-					$cards_config[$base_atual] = [
-						'formato' => ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang),
-						'restriction_tag' => (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "",
-					];
-				}
-				$cards_mfns[$base_atual][] = $registro['mfn'];
-			}
-			$cards_prebuscados = [];  // base => [mfn => lines]
-			foreach ($cards_mfns as $base_atual => $mfns_base) {
-				$cards_prebuscados[$base_atual] = opac_prefetch_cards($base_atual, $mfns_base, $cards_config[$base_atual]['formato'], $Expresion, $cards_config[$base_atual]['restriction_tag']);
-			}
-
-			foreach ($resultados_pagina_atual as $ix => $registro) {
-
-				$GLOBALS['base'] = $registro['base'];
-
-				opac_load_restriction_settings();
-
-				$base_atual = $registro['base'];
-				$formato_final = $cards_config[$base_atual]['formato'];
-				$restriction_tag = $cards_config[$base_atual]['restriction_tag'];
-				// null (record missing from the batch) falls back to one call for this record
-				$linhas_card = $cards_prebuscados[$base_atual][(int) $registro['mfn']] ?? null;
-				$permission = ApresentarRegistroIndividual($registro['base'], $registro['mfn'], $desde + $ix, $formato_final, $Expresion, $registro['pontuacao'], $restriction_tag, $linhas_card);
-
-				if ($permission == 'show') {
-					$registros_exibidos_na_pagina++;
-				} elseif ($permission == 'auth_message') {
-					// Show the 'restricted' card
-					ApresentarRegistroRestrito();
-					$registros_exibidos_na_pagina++;
-				} elseif ($permission == 'hidden') {
-					// It doesn't matter. It doesn't show, it doesn't count.
-					$registros_ocultados_na_pagina++;
-				}
-			}
-			// ---- END OF RESTRICTION LOGIC ----
-
-			echo '</div>'; // End of #results
-
-			if ($registros_ocultados_na_pagina > 0) {
-				$mensagem_rodape = $msgstr["front_restricted_hidden_info"] ?? "Some records may not be visible on this page due to restriction settings.";
-				echo '<div class="alert alert-info" role="alert"><small>' . $mensagem_rodape . '</small></div>';
-			}
-
-			// If the entire page was filtered (all were 'hidden')
-			if ($registros_exibidos_na_pagina == 0 && $registros_ocultados_na_pagina > 0) {
-				echo '<p class="text-center">' . ($msgstr["front_no_visible_records_page"] ?? "There are no records to display on this page.") . '</p>';
-			}
-		} else {
-			$base_para_formato = !empty($bd_list) ? key($bd_list) : "";
-			list($select_formato, $Formato) = SelectFormato($base_para_formato, $db_path, $msgstr);
-
-			// Abre a sanfona automaticamente se a busca retornar 0 resultados
-			echo "<script>
-						document.addEventListener('DOMContentLoaded', function() { 
-							var sf = document.getElementById('collapseSearchForm'); 
-							if(sf) sf.classList.add('show'); 
-						});
-					</script>";
+	// PERFORMANCE: the cards of each database are fetched in a single WXIS call
+	// (unique_list.xis), together with the restriction value of each record.
+	// It used to be two calls per record (restriction check + card).
+	$cards_config = [];      // base => [format, restriction tag]
+	$cards_mfns = [];        // base => [mfn, ...] in page order
+	foreach ($resultados_pagina_atual as $registro) {
+		$base_atual = $registro['base'];
+		if (!isset($cards_config[$base_atual])) {
+			$GLOBALS['base'] = $base_atual;
+			opac_load_restriction_settings();
+			$restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
+			$cards_config[$base_atual] = [
+				'formato' => ($formato_solicitado !== null) ? $formato_solicitado : getDefaultFormatForBase($base_atual, $db_path, $lang),
+				'restriction_tag' => (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "",
+			];
 		}
+		$cards_mfns[$base_atual][] = $registro['mfn'];
+	}
+	// Messages printed by WXIS (e.g. format errors) are kept and shown where they used to appear
+	ob_start();
+	$cards_prebuscados = [];  // base => [mfn => lines]
+	foreach ($cards_mfns as $base_atual => $mfns_base) {
+		$cards_prebuscados[$base_atual] = opac_prefetch_cards($base_atual, $mfns_base, $cards_config[$base_atual]['formato'], $Expresion, $cards_config[$base_atual]['restriction_tag']);
+	}
+	$saida_wxis = ob_get_clean();
 
-		NavegarPaginas($contador, $count, $desde + 1, $select_formato);
-		?>
-	</form>
+	// ---- RESTRICTION LOGIC: each record is shown, replaced by a "restricted" card or hidden ----
+	foreach ($resultados_pagina_atual as $ix => $registro) {
 
-</div> <!-- FIM DO COLLAPSE DOS RESULTADOS -->
+		$GLOBALS['base'] = $registro['base'];
 
-<script>
-	document.addEventListener('DOMContentLoaded', function() {
-		var totalRegistros = <?php echo $total_registros; ?>;
-		var formEl = document.getElementById('collapseSearchForm');
-		var resultsEl = document.getElementById('collapseSearchResults');
+		opac_load_restriction_settings();
 
-		// Detecta se o usuário clicou no botão "Búsqueda avanzada" (que dispara um POST na troca de forms)
-		var isSwitchingMode = <?php echo ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_form'])) ? 'true' : 'false'; ?>;
+		$base_atual = $registro['base'];
+		// null (record missing from the batch) falls back to one call for this record
+		$linhas_card = $cards_prebuscados[$base_atual][(int) $registro['mfn']] ?? null;
+		ob_start();
+		$card = opac_build_card($registro['base'], $registro['mfn'], $desde + $ix, $cards_config[$base_atual]['formato'], $Expresion, $registro['pontuacao'], $cards_config[$base_atual]['restriction_tag'], $linhas_card);
+		$card['output'] = ob_get_clean();
 
-		// Se a busca deu 0 ou o usuário acabou de trocar para a busca avançada, exibe o form e oculta os resultados
-		if (totalRegistros === 0 || isSwitchingMode) {
-			if (formEl) formEl.classList.add('show');
-			if (resultsEl) resultsEl.classList.remove('show');
-		}
-	});
-
-	// Função que alterna perfeitamente entre exibir o Formulário ou exibir os Resultados
-	function toggleSearchPanels() {
-		var formEl = document.getElementById('collapseSearchForm');
-		var resultsEl = document.getElementById('collapseSearchResults');
-
-		if (!formEl || !resultsEl) return;
-
-		var isFormOpen = formEl.classList.contains('show');
-
-		if (isFormOpen) {
-			// Se o Form está aberto, esconde o Form e mostra os Resultados
-			new bootstrap.Collapse(formEl, {
-				toggle: false
-			}).hide();
-			new bootstrap.Collapse(resultsEl, {
-				toggle: false
-			}).show();
-		} else {
-			// Se o Form está fechado, mostra o Form e esconde os Resultados
-			new bootstrap.Collapse(formEl, {
-				toggle: false
-			}).show();
-			new bootstrap.Collapse(resultsEl, {
-				toggle: false
-			}).hide();
+		if ($card['permission'] == 'show') {
+			$cards[] = ['type' => 'card', 'base' => $registro['base'], 'mfn' => $registro['mfn'], 'lines' => $card['lines'], 'output' => $card['output']];
+			$registros_exibidos_na_pagina++;
+		} elseif ($card['permission'] == 'auth_message') {
+			$cards[] = ['type' => 'restricted', 'base' => $registro['base'], 'mfn' => $registro['mfn'], 'lines' => [], 'output' => $card['output']];
+			$registros_exibidos_na_pagina++;
+		} elseif ($card['permission'] == 'hidden') {
+			// Not shown and not counted
+			$registros_ocultados_na_pagina++;
 		}
 	}
-</script>
+} else {
+	$base_para_formato = !empty($bd_list) ? key($bd_list) : "";
+	list($select_formato, $Formato) = SelectFormato($base_para_formato, $db_path, $msgstr);
+}
 
-<?php
+$pagination_top = opac_pagination_data($contador, $count, $desde);
+$pagination_top['select_formato'] = "";
+$pagination_bottom = opac_pagination_data($contador, $count, $desde + 1);
+$pagination_bottom['select_formato'] = $select_formato;
+
+render_template('views/results.php', [
+	'collection_title'  => $expr_coleccion,
+	'total'             => $total_registros,
+	'header'            => $header_resultados,
+	'sort'              => opac_sort_data($msgstr),
+	'pagination_top'    => $pagination_top,
+	'pagination_bottom' => $pagination_bottom,
+	'gate_warning'      => $aviso_teto,
+	'cards'             => $cards,
+	'wxis_output'       => $saida_wxis,
+	'shown_records'     => $registros_exibidos_na_pagina,
+	'hidden_records'    => $registros_ocultados_na_pagina,
+	'count'             => $count,
+	'desde'             => $desde,
+	'select_formato'    => $select_formato,
+	'form'              => [
+		'Campos'        => isset($_REQUEST["Campos"]) ? urldecode($_REQUEST["Campos"]) : '',
+		'Operadores'    => isset($_REQUEST["Operadores"]) ? urldecode($_REQUEST["Operadores"]) : '',
+		'ctx'           => (isset($actual_context) && $actual_context != "") ? $actual_context : '',
+		'Sub_Expresion' => isset($_REQUEST["Sub_Expresion"]) ? urldecode($_REQUEST["Sub_Expresion"]) : null,
+		'facetas'       => isset($_REQUEST["facetas"]) ? urldecode($_REQUEST["facetas"]) : null,
+		'Expresion'     => $Expresion,
+	],
+	'switching_mode'    => ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_form'])),
+]);
+
 include_once 'components/total_bases_footer.php';
 
 // Chama o módulo procedural de Sugestões de Busca ("Você quis dizer")
 include $Web_Dir . 'includes/search/suggestions.php';
 
-
-// --- HIGHLIGHT.JS --- (O restante do arquivo continua)
+// --- HIGHLIGHT.JS ---
 if ((!isset($_REQUEST["resaltar"]) or $_REQUEST["resaltar"] == "S") && isset($Expresion) && $Expresion != '$') {
-
-	// 1. Usamos a função PresentarExpresion para obter os termos limpos
-	//    Isso transforma "(TW_maria) and (PA_...)" em "maria and Rio de Janeiro"
-	$termos_para_destacar = PresentarExpresion($base); //
-
-	// 2. Removemos aspas que podem quebrar a string JS
-	$termos_para_destacar = str_replace('"', '', $termos_para_destacar);
-
-?>
-	<script language="JavaScript">
-		// 3. Passamos os termos limpos para a função JS
-		highlightSearchTerms("<?php echo addslashes($termos_para_destacar); ?>");
-	</script>
-<?php
+	// PresentarExpresion turns "(TW_maria) and (PA_...)" into "maria and Rio de Janeiro"; quotes would break the JS string
+	render_template('partials/results/highlight.php', ['terms' => str_replace('"', '', PresentarExpresion($base))]);
 }
 
 include("views/float_bar.php");
 include get_template_file("views/footer.php");
-?>

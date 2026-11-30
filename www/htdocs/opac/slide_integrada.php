@@ -8,7 +8,6 @@
 
 //include("leer_bases.php");
 include("head.php");
-include("views/nav_pages.php");
 
 include ("slide_show.php");
 //foreach ($_REQUEST as $key=>$value)    echo "$key=>$value<br>";
