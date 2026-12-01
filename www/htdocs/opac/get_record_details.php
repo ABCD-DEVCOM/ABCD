@@ -14,6 +14,8 @@
  * 2025-11-09 rogercgui Added detailed logging for debugging
  * 2025-11-11 rogercgui Fixed cache key to include requested format
  * 2026-09-29 rogercgui Added a hook for additional action buttons if the function exists.
+ * 2026-12-01 rogercgui Formats, content and toolbar moved to functions/record_details.php;
+ *                      HTML moved to templates/default/partials/record/* (OPAC themes, part 5)
  * -------------------------------------------------------------------------
  */
 
@@ -115,7 +117,7 @@ if ($permission === 'hidden') {
 
 if ($permission === 'auth_message') {
     $response['error'] = $msgstr["front_restricted_record_auth_title"] ?? "Registro Restrito";
-    $response['recordHtml'] = '<div class="alert alert-danger m-3"><i class="fas fa-eye-slash"></i> ' . ($msgstr["front_restricted_record_auth"] ?? "Este registro é restrito. Por favor, autentique-se com o nível de permissão adequado para visualizar.") . '</div>';
+    $response['recordHtml'] = render_template('partials/record/restricted.php', [], true);
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode($response);
     exit;
@@ -125,209 +127,21 @@ if ($permission === 'auth_message') {
 // END: RESTRICTION CHECK
 // ==================================================================
 
-// --- Lógica Principal ---
-
 try {
-    // 1. Ler os formatos disponíveis e encontrar o padrão
-    $formatos_file = $db_path . $base . "/opac/" . $lang . "/" . $base . "_formatos.dat";
-    if (!file_exists($formatos_file)) {
-        $formatos_file = $db_path . $base . "/opac/" . $base . "_formatos.dat";
-    }
+    // 1. Display formats of the database and the one to show
+    $formats = opac_record_formats($db_path, $base, $lang);
+    $response['availableFormats'] = $formats['formats'];
+    $active_format = opac_record_active_format($formats, $requested_format, $base);
 
-    $default_format_Y = null;
-    $first_format_list = null;
+    // 2. Content of the record in that format
+    $record = opac_record_content($base, $mfn, $active_format, $lang);
+    $response['error'] = $record['error'];
+    $response['recordHtml'] = render_template('partials/record/content.php', ['content' => $record['content'], 'xml' => $record['xml']], true);
 
-    if (file_exists($formatos_file)) {
-        $lines = file($formatos_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        foreach ($lines as $line) {
-            $parts = explode('|', $line);
-            $format_name = trim($parts[0]);
-            if (substr($format_name, -4) == ".pft") $format_name = substr($format_name, 0, -4);
-
-            $label = isset($parts[1]) && trim($parts[1]) != "" ? trim($parts[1]) : $format_name;
-            $is_default = isset($parts[3]) && strtoupper(trim($parts[3])) === 'Y';
-            $response['availableFormats'][] = ['name' => $format_name, 'label' => $label, 'is_default' => $is_default];
-
-            if ($is_default) {
-                $default_format_Y = $format_name;
-            }
-
-            if ($first_format_list === null) {
-                $first_format_list = $format_name;
-            }
-        }
-    } else {
-        $response['availableFormats'][] = ['name' => $base, 'label' => $base]; // Fallback
-        $first_format_list = $base;
-    }
-
-    $pft_path_dc = $db_path . $base . "/pfts/dcxml.pft";
-    if (!file_exists($pft_path_dc)) $pft_path_dc = $db_path . $base . "/pfts/dcxml.pft";
-    if (file_exists($pft_path_dc)) {
-        $response['availableFormats'][] = ['name' => 'xml_dc', 'label' => 'XML (DC)', 'is_default' => false];
-    } else {
-        error_log("get_record_details: PFT dcxml.pft não encontrado para base '$base'");
-    }
-
-
-
-    $pft_path_marcxml = $db_path . $base . "/pfts/" . $lang . "/marcxml.pft";
-    if (!file_exists($pft_path_marcxml)) $pft_path_marcxml = $db_path . $base . "/pfts/marcxml.pft";
-    if (file_exists($pft_path_marcxml)) {
-        $response['availableFormats'][] = ['name' => 'xml_marc', 'label' => 'XML (MARC)', 'is_default' => false];
-    } else {
-        error_log("get_record_details: PFT marcxml.pft não encontrado para base '$base'");
-    }
-
-    // 2. Determinar o formato a ser usado
-    $active_format = null;
-    $format_found = false;
-    if ($requested_format !== null) {
-        foreach ($response['availableFormats'] as $fmt) {
-            if ($fmt['name'] == $requested_format) {
-                $active_format = $requested_format;
-                $format_found = true;
-                break;
-            }
-        }
-    }
-
-
-
-    // Se não foi solicitado ou o solicitado não existe, usar o padrão
-    if (!$format_found) {
-        if ($default_format_Y !== null) {
-            $active_format = $default_format_Y;
-        } else {
-            $active_format = $first_format_list;
-        }
-    }
-
-    // Garante que temos um formato, mesmo que seja apenas o nome da base
-    if ($active_format === null) $active_format = $base;
-
-    // 3. Buscar o HTML do registro usando wxisLlamar e imprimir.xis
-    $cipar = abcd_par_path($base);
-    $resultado = null;
-    $IsisScript = $xWxis;
-    $formato_pft_final = null; // Guarda o nome do PFT a ser usado
-
-
-
-    if ($active_format == 'xml_dc') {
-        $pft_path = $db_path . $base . "/pfts/" . $lang . "/dublincore.pft";
-        if (!file_exists($pft_path)) $pft_path = $db_path . $base . "/pfts/dublincore.pft";
-        if (file_exists($pft_path)) {
-            $formato_pft_final = "@" . $pft_path;
-            $IsisScript .= "opac/unique.xis"; // ou unique.xis
-        } else {
-            $response['error'] = "Formato XML (DC) indisponível.";
-        }
-    } elseif ($active_format == 'xml_marc') {
-        $pft_path = $db_path . $base . "/pfts/" . $lang . "/marcxml.pft";
-        if (!file_exists($pft_path)) $pft_path = $db_path . $base . "/pfts/marcxml.pft";
-        if (file_exists($pft_path)) {
-            $formato_pft_final = "@" . $pft_path;
-            $IsisScript .= "opac/unique.xis"; // ou unique.xis
-        } else {
-            $response['error'] = "Formato XML (MARC) indisponível.";
-        }
-    } else {
-
-        // Lógica para formatos PFT normais
-
-        $pft_path = $db_path . $base . "/pfts/" . $lang . "/" . $active_format . ".pft";
-        if (!file_exists($pft_path)) $pft_path = $db_path . $base . "/pfts/" . $active_format . ".pft";
-        if (file_exists($pft_path)) {
-            $formato_pft_final = "@" . $pft_path;
-            $IsisScript .= "opac/unique.xis";
-        } else {
-            $response['error'] = "Formato '$active_format' indisponível.";
-        }
-    }
-
-
-
-    // Executa a chamada WXIS SE um formato válido foi encontrado E não há erro prévio
-    $record_html_raw = "";
-    if ($formato_pft_final !== null && $response['error'] === null) {
-        $query = "&base=$base&cipar=$cipar&Mfn=$mfn&Formato=" . urlencode($formato_pft_final) . "&lang=" . $lang;
-        $resultado = wxisLlamar($base, $query, $IsisScript);
-
-        if (is_array($resultado)) {
-            foreach ($resultado as $line) {
-                if (substr(trim($line), 0, 8) != '[TOTAL:]') {
-                    if (substr($line, 0, 6) == '$$REF:') {
-                        $ref = substr($line, 6);
-                        $f = explode(",", $ref);
-                        $bd_ref = $f[0];
-                        $pft_ref = $f[1];
-                        $a = $pft_ref;
-                        $pft_ref = "@" . $a . ".pft";
-                        $expr_ref = $f[2];
-                        $reverse = "";
-                        if (isset($f[3]))
-                            $reverse = "ON";
-                        $IsisScript = $xWxis . "opac/buscar.xis";
-                        $query = "&cipar=" . abcd_par_path($bd_ref) . "&Expresion=" . $expr_ref . "&Opcion=buscar&base=" . $bd_ref . "&Formato=$pft_ref&count=90000&lang=" . $_REQUEST["lang"];
-                        if ($reverse != "") {
-                            $query .= "&reverse=On";
-                        }
-                        $relacion = wxisLlamar($bd_ref, $query, $IsisScript);
-                        foreach ($relacion as $linea_alt) {
-                            if (substr(trim($linea_alt), 0, 8) != "[TOTAL:]") $record_html_raw .= $linea_alt . "\n";
-                        }
-                    } else {
-                        $record_html_raw .= $line . "\n"; // Adiciona nova linha para XML
-                    }
-                }
-            }
-        } else {
-            $response['error'] = "Erro ao buscar registro ($base/$mfn) com formato $active_format.";
-        }
-    } elseif ($response['error'] === null) {
-        // Define erro se $formato_pft_final for null mas não havia erro antes
-        $response['error'] = "Erro interno ao determinar o formato PFT.";
-    }
-
-
-
-    // 4. Tratar Encoding (ISO->UTF-8) primeiro, salvando em $record_html_processed
-    $dr_path = $db_path . $base . "/dr_path.def";
-    $def_db = file_exists($dr_path) ? parse_ini_file($dr_path) : [];
-    $cset_db = (!isset($def_db['UNICODE']) || $def_db['UNICODE'] != "1") ? "ANSI" : "UTF-8";
-
-    $record_html_processed = ""; // Inicializa
-
-    if ($cset_db == "ANSI" && mb_detect_encoding($record_html_raw, 'UTF-8', true) === false) {
-        $record_html_processed = mb_convert_encoding($record_html_raw, "UTF-8", "ISO-8859-1");
-    } else {
-        $record_html_processed = $record_html_raw;
-    }
-
-    // Formats the final output in $response['recordHtml']
-
-    if ($active_format == 'xml_dc' || $active_format == 'xml_marc') {
-        if (strpos(trim($record_html_processed), '<?xml') !== 0) {
-            // Use \strpos se a função normal der erro
-            $record_html_processed = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $record_html_processed;
-        }
-
-        $response['recordHtml'] = '<pre><code class="language-xml">' . htmlspecialchars($record_html_processed, ENT_QUOTES, 'UTF-8') . '</code></pre>';
-        //error_log("get_record_details: Formatando saída como XML para exibição.");
-    } else {
-        $response['recordHtml'] = $record_html_processed; // Atribui HTML/PFT normal
-        //error_log("get_record_details: Mantendo saída como HTML normal para formato '$active_format'.");
-    }
-
-
-    // Generate Action Buttons
-
-    $toolButtons = new ToolButtons([]); // Instancia sem contexto específico, se não precisar
-    $botoes_nativos = $toolButtons->generateButtonsHtmlForRecord($db_path, $base, $lang, $mfn);
+    // 3. Action buttons (plugins can change them with the opac_record_toolbar hook)
+    $botoes_nativos = render_template('partials/record/toolbar.php', ['buttons' => opac_record_toolbar_data($db_path, $base, $lang, $mfn)], true);
 
     if (function_exists('abcd_run_hook')) {
-        // Passes the native buttons as a filter, allowing the plugin to add to or modify the HTML
         $response['actionButtonsHtml'] = abcd_run_hook('opac_record_toolbar', $botoes_nativos);
     } else {
         $response['actionButtonsHtml'] = $botoes_nativos;
@@ -335,9 +149,6 @@ try {
 
 } catch (Exception $e) {
     $response['error'] = "Erro interno no servidor: " . $e->getMessage();
-    // LOG DENTRO DO CATCH
-    //error_log("get_record_details: EXCEPTION CAPTURADA: " . $e->getMessage());
-    //error_log("get_record_details: Response ANTES de enviar (dentro do catch): " . print_r($response, true));
 }
 
 // --- LOG FINAL ANTES DA SAÍDA JSON ---

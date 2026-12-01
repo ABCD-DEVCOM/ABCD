@@ -383,6 +383,7 @@ front_or=o
 front_p_refine=Puede modificar su búsqueda o hacer clic en Inicio para buscar en todas las bases de datos
 front_page=página
 front_pagina=página
+front_pending_reservations=Reservas pendientes para este título: %s
 front_primera_pag=Primera página
 front_proximo=siguiente
 front_records_selected=Registros seleccionados
