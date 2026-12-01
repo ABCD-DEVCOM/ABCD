@@ -15,6 +15,7 @@
 20220716 fho4abcd Add IsisScript value to errormessage
 20221028 fho4abcd Log stamp in 24 hour format
 20250310 fho4abcd Write log controlled by $log (set in abcd.def parameter REG_LOG)
+20261130 rogercgui OPAC: query values converted to ISO-8859-1 for ANSI databases (as the output is converted to UTF-8)
 */
 global $def_db,$server_url, $wxis_exec, $wxisUrl, $unicode,$charset,$cgibin_path,$postMethod,$meta_encoding,$def,$arrHttp;
 global $ABCD_scripts_path,$app_path, $log;
@@ -47,6 +48,13 @@ if ( !isset($def_db["UNICODE"]) or $def_db["UNICODE"] == "ansi" || $def_db["UNIC
 
 if ($cisis_ver!="") {
     $cisis_ver.="/";
+}
+
+// OPAC pages are UTF-8: the values sent to an ANSI database must be ISO-8859-1,
+// the same conversion that is done below for the output, in the other direction.
+if (!empty($GLOBALS['wxis_query_from_utf8']) and $unicode=="ansi" and strtoupper($meta_encoding)=="UTF-8"){
+    include_once __DIR__."/inc_wxis_charset.php";
+    $query=abcd_wxis_query_to_ansi($query);
 }
 
 if ($postMethod == '1'){
