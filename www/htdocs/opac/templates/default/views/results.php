@@ -30,6 +30,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from buscar_integrada.php (OPAC themes, part 3: results list)
+ *  2026-12-01 rogercgui Each card with the theme of its database (OPAC themes, part 7b)
  * -------------------------------------------------------------------------
  */
 
@@ -88,7 +89,8 @@ if ($header !== null) {
 				if ($card['type'] === 'restricted') {
 					render_template('partials/results/card_restricted.php');
 				} else {
-					render_template('partials/results/card.php', ['base' => $card['base'], 'mfn' => $card['mfn'], 'lines' => $card['lines']]);
+					// Each record with the theme of its database, when it has one
+					render_record_template($card['base'], 'partials/results/card.php', ['base' => $card['base'], 'mfn' => $card['mfn'], 'lines' => $card['lines']]);
 				}
 			}
 

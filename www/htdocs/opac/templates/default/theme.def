@@ -1,7 +1,10 @@
 # OPAC theme definition (KEY=VALUE)
 # NAME and DESCRIPTION are shown in the theme selector (OPAC settings > Parameters).
 # PARENT: theme used for any file this theme does not have. "default" is always the last fallback.
-# RECORD_FORMAT: reserved for a later part (preferred display format for this theme).
+# RECORD_FORMAT: display formats preferred by this theme in the results list, in order (names of
+#   <base>_formatos.dat, separated by commas). Used when the database has one of them; else the
+#   list format of the database (Y in the 3rd column). Empty: always the format of the database.
+# RECORD_DETAIL_FORMAT: the same for the record details (else Y in the 4th column).
 NAME=Default
 DESCRIPTION=Traditional library OPAC (current ABCD layout)
 VERSION=1.0

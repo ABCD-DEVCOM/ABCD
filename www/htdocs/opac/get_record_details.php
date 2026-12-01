@@ -13,6 +13,7 @@
  * 2025-10-22 rogercgui Initial version
  * 2025-11-09 rogercgui Added detailed logging for debugging
  * 2025-11-11 rogercgui Fixed cache key to include requested format
+ * 2026-12-01 rogercgui Cache key includes the theme (RECORD_DETAIL_FORMAT, OPAC themes part 7)
  * 2026-09-29 rogercgui Added a hook for additional action buttons if the function exists.
  * 2026-12-01 rogercgui Formats, content and toolbar moved to functions/record_details.php;
  *                      HTML moved to templates/default/partials/record/* (OPAC themes, part 5)
@@ -32,7 +33,8 @@ $lang = isset($_REQUEST['lang']) ? trim(strip_tags($_REQUEST['lang'])) : $lang;
 $requested_format = isset($_REQUEST['Formato']) ? trim(strip_tags($_REQUEST['Formato'])) : null;
 
 // --- START: CACHE CHECK ---
-$cache_key = "record_details_" . $base . "_" . $mfn . "_" . ($requested_format ?? 'full') . "_" . $lang;
+// The theme is part of the key: without Formato, the format depends on the theme (RECORD_DETAIL_FORMAT)
+$cache_key = "record_details_" . $base . "_" . $mfn . "_" . ($requested_format ?? 'full') . "_" . $lang . "_" . opac_active_theme();
 $cached_json = opac_cache_get($cache_key);
 
 if ($cached_json !== false) {

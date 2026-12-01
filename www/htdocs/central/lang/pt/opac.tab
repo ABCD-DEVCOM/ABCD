@@ -641,3 +641,6 @@ you_expression=Você quis dizer a expressão?
 you_search=Você procura por
 cfg_opac_theme=Tema do OPAC
 cfg_opac_theme_help=Pasta em opac/templates/. Os arquivos que o tema não tiver são buscados no tema padrão.
+cfg_base_theme=Tema da base de dados
+cfg_base_theme_opac=O mesmo tema do OPAC
+cfg_base_theme_help=As páginas desta base usam este tema. Na busca em todas as bases, os registros desta base são exibidos com os modelos e formatos deste tema.

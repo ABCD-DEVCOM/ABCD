@@ -15,10 +15,16 @@
  *
  *  The active theme is set by OPAC_THEME in opac_conf/opac.def. Since each
  *  context (ctx) has its own db_path, each context can use its own theme.
+ *  A database can have its own theme (OPAC_THEME in <base>/opac/theme.def):
+ *  the pages of that database use it, and in the integrated search each
+ *  record is shown with the templates and formats of its database theme.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Created (OPAC themes, part 1: foundation)
+ *  2026-12-01 rogercgui RECORD_FORMAT and RECORD_DETAIL_FORMAT: display formats preferred by the theme (OPAC themes, part 7a)
+ *  2026-12-01 rogercgui Theme of a database (<base>/opac/theme.def): pages of one database and
+ *                       records of the integrated search follow it (OPAC themes, part 7b)
  * -------------------------------------------------------------------------
  */
 
@@ -73,12 +79,17 @@ function opac_theme_info(string $theme): array
 
 /**
  * Returns the active theme name.
- * Order: $active_theme already set by code > OPAC_THEME in opac.def > "default".
+ * Order: theme of a record being rendered (render_record_template()) >
+ * $active_theme already set by code > theme of the database of the page
+ * (<base>/opac/theme.def) > OPAC_THEME in opac.def > "default".
  */
 function opac_active_theme(): string
 {
+    $override = $GLOBALS['opac_theme_override'] ?? [];
     $candidates = [
+        empty($override) ? null : end($override),
         $GLOBALS['active_theme'] ?? null,
+        opac_page_base_theme(),
         $GLOBALS['opac_gdef']['OPAC_THEME'] ?? null,
     ];
     foreach ($candidates as $theme) {
@@ -90,6 +101,128 @@ function opac_active_theme(): string
         }
     }
     return OPAC_DEFAULT_THEME;
+}
+
+/**
+ * Theme of a database: OPAC_THEME in <db_path><base>/opac/theme.def,
+ * or null when the database has no theme of its own (it uses the theme
+ * of the OPAC).
+ */
+function opac_base_theme(?string $base): ?string
+{
+    static $cache = [];
+
+    $base = ($base === null) ? '' : trim($base);
+    if ($base === '' || !preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $base) || $base === '.' || $base === '..') {
+        return null;
+    }
+    $db_path = $GLOBALS['db_path'] ?? '';
+    $key = $db_path . $base;
+    if (array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
+    $theme = null;
+    $file = $db_path . $base . '/opac/theme.def';
+    if ($db_path !== '' && is_file($file)) {
+        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#' || $line[0] === ';' || strpos($line, '=') === false) {
+                continue;
+            }
+            [$name, $value] = explode('=', $line, 2);
+            if (trim($name) === 'OPAC_THEME') {
+                $value = strtolower(trim($value));
+                if ($value !== '' && opac_theme_is_valid($value)) {
+                    $theme = $value;
+                }
+            }
+        }
+    }
+    return $cache[$key] = $theme;
+}
+
+/**
+ * Database of the page: $_REQUEST["base"] when the page shows only one
+ * database (not the integrated search, modo=integrado), or null.
+ */
+function opac_page_base(): ?string
+{
+    if (isset($_REQUEST['modo']) && $_REQUEST['modo'] === 'integrado') {
+        return null;
+    }
+    $base = $_REQUEST['base'] ?? '';
+    return (is_string($base) && trim($base) !== '') ? trim($base) : null;
+}
+
+/**
+ * Theme of the database of the page, or null.
+ */
+function opac_page_base_theme(): ?string
+{
+    return opac_base_theme(opac_page_base());
+}
+
+/**
+ * Runs $callback with the theme of a database as the active theme (when
+ * the database has one), and returns its result. Used for the records of
+ * the integrated search, where each record follows the theme of its database.
+ */
+function opac_with_base_theme(?string $base, callable $callback)
+{
+    $theme = opac_base_theme($base);
+    if ($theme === null) {
+        return $callback();
+    }
+    $GLOBALS['opac_theme_override'][] = $theme;
+    try {
+        return $callback();
+    } finally {
+        array_pop($GLOBALS['opac_theme_override']);
+    }
+}
+
+/**
+ * render_template() with the theme of the database of a record: the
+ * template is looked up in that theme (then its parents and default).
+ * Without a theme of the database it is the same as render_template().
+ */
+function render_record_template(?string $base, string $view, array $vars = [], bool $return = false)
+{
+    return opac_with_base_theme($base, function () use ($view, $vars, $return) {
+        return render_template($view, $vars, $return);
+    });
+}
+
+/**
+ * Stylesheets of the records of databases with a theme of their own
+ * (assets/css/records.css of those themes), for pages that show records of
+ * several databases (not on pages of one database). The theme of the page
+ * is left out (theme.css has it).
+ *
+ * @return array list of URLs
+ */
+function opac_record_theme_stylesheets(): array
+{
+    // A page of one database only shows records of that database
+    if (opac_page_base() !== null) {
+        return [];
+    }
+    $page_theme = opac_active_theme();
+    $urls = [];
+    foreach (array_keys($GLOBALS['bd_list'] ?? []) as $base) {
+        $theme = opac_base_theme((string) $base);
+        if ($theme === null || $theme === $page_theme) {
+            continue;
+        }
+        $url = opac_with_base_theme((string) $base, function () {
+            return theme_asset_url('assets/css/records.css');
+        });
+        if ($url !== '') {
+            $urls[$url] = $url;
+        }
+    }
+    return array_values($urls);
 }
 
 /**
@@ -300,4 +433,61 @@ function opac_theme_bootstrap(): void
             include_once $file;
         }
     }
+}
+
+/**
+ * Display formats preferred by the active theme (names of formats of
+ * <base>_formatos.dat, separated by commas, in order of preference):
+ *   RECORD_FORMAT          results list (3rd column of _formatos.dat)
+ *   RECORD_DETAIL_FORMAT   record details (4th column of _formatos.dat)
+ * The first theme of the chain that sets the key wins.
+ *
+ * Example: RECORD_FORMAT=album_list,mrclte
+ *          RECORD_DETAIL_FORMAT=album
+ *
+ * @param string $key RECORD_FORMAT or RECORD_DETAIL_FORMAT
+ * @return array list of format names (without ".pft"), [] when the theme has none
+ */
+function opac_theme_record_formats(string $key = 'RECORD_FORMAT'): array
+{
+    foreach (opac_theme_chain() as $theme) {
+        $info = opac_theme_info($theme);
+        if (!isset($info[$key]) || trim($info[$key]) === '') {
+            continue;
+        }
+        $formats = [];
+        foreach (explode(',', $info[$key]) as $name) {
+            $name = trim($name);
+            if (substr($name, -4) == ".pft") $name = substr($name, 0, -4);
+            if ($name !== '') {
+                $formats[] = $name;
+            }
+        }
+        return $formats;
+    }
+    return [];
+}
+
+/**
+ * The first format preferred by the theme that the database has, or null.
+ * Used where the display format is chosen, before the default format of the
+ * database (Y in <base>_formatos.dat). A format asked in the request
+ * (Formato) is still used first.
+ *
+ * @param array       $available names of the formats of the database
+ * @param string      $key       RECORD_FORMAT (results list) or RECORD_DETAIL_FORMAT (record details)
+ * @param string|null $base      database of the record: its theme (<base>/opac/theme.def) is used when it has one
+ */
+function opac_theme_pick_format(array $available, string $key = 'RECORD_FORMAT', ?string $base = null): ?string
+{
+    // The theme of the database of the record, when it has one
+    $formats = opac_with_base_theme($base, function () use ($key) {
+        return opac_theme_record_formats($key);
+    });
+    foreach ($formats as $name) {
+        if (in_array($name, $available, true)) {
+            return $name;
+        }
+    }
+    return null;
 }

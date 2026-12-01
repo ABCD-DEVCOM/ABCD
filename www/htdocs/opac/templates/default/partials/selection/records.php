@@ -21,6 +21,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from ShowSelection() in includes/inc_selection.php (OPAC themes, part 5)
+ *  2026-12-01 rogercgui Each record with the theme of its database (OPAC themes, part 7b)
  * -------------------------------------------------------------------------
  */
 
@@ -41,7 +42,7 @@ foreach ($bases as $group) {
 			echo '<div class="alert alert-warning" role="alert">' . sprintf($pending_text, $record['pending_reservations']) . '</div>';
 		}
 
-		render_template('partials/selection/record.php', ['content' => $record['content'], 'cannot_reserve' => $record['cannot_reserve']]);
+		render_record_template($group['base'], 'partials/selection/record.php', ['content' => $record['content'], 'cannot_reserve' => $record['cannot_reserve']]);
 
 		echo "</div></div>";
 	}

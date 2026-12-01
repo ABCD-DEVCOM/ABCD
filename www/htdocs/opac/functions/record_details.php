@@ -73,8 +73,9 @@ function opac_record_formats(string $db_path, string $base, string $lang): array
 }
 
 /**
- * Format to show: the requested one when it exists, else the default
- * (Y in _formatos.dat), else the first one, else the database name.
+ * Format to show: the requested one when it exists, else the one preferred
+ * by the theme (RECORD_DETAIL_FORMAT), else the default (Y in the 4th
+ * column of _formatos.dat), else the first one, else the database name.
  */
 function opac_record_active_format(array $formats, ?string $requested, string $base): string
 {
@@ -84,6 +85,11 @@ function opac_record_active_format(array $formats, ?string $requested, string $b
                 return $requested;
             }
         }
+    }
+    // A format preferred by the theme (RECORD_DETAIL_FORMAT in theme.def) comes before the default
+    $theme_format = opac_theme_pick_format(array_column($formats['formats'], 'name'), 'RECORD_DETAIL_FORMAT', $base);
+    if ($theme_format !== null) {
+        return $theme_format;
     }
     return $formats['default'] ?? $formats['first'] ?? $base;
 }
