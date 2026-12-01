@@ -97,6 +97,9 @@ function validate_inputs($inputs, $source = 'INPUT')
         'search_form',
         'Campos',
         'Operadores',
+        'alfabeto',
+        'alfa',
+        'criterios',
 
         // Actions and User
         'cookie',

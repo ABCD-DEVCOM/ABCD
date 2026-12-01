@@ -1,21 +1,25 @@
 <?php
-function PresentarDiccionario(){
-include("presentar_diccionario_inc.php");
-	if (count($terms)>0) {
-		foreach ($terms as $linea) 	{
-			//echo "$linea<br>";
-			echo "<option value=$delimitador".$linea."$delimitador>".$linea."\n";
-			$LastKey=$linea;
-		}
 
-
-	}else{
-		//echo "<font size=2>No hay más términos en este diccionario<p>
-
-		//	</html>";
-	}
-
-}
+/**
+ * -------------------------------------------------------------------------
+ *  ABCD - AutomaÃ§Ã£o de Bibliotecas e Centros de DocumentaÃ§Ã£o
+ *  https://github.com/ABCD-DEVCOM/ABCD
+ * -------------------------------------------------------------------------
+ *  Script:   templates/default/partials/browse/dictionary_desktop.php
+ *  Purpose:  Dictionary of terms on desktops: list of terms (double click to
+ *            select), letters, "go to" box and the selected terms.
+ *
+ *  Variables:
+ *    $terms      terms of the dictionary (see opac_dictionary_terms())
+ *    $last_key   key where the next page starts
+ *    $delimiter  '"' around the terms in the advanced search, '' in the free search
+ *    $request    campo, Seleccionados, Opcion, llamado_desde, criterios (null when absent)
+ *
+ *  Changelog:
+ *  -----------------------------------------------------------------------
+ *  2026-12-01 rogercgui Moved from presentar_diccionario_*.php (OPAC themes, part 6a)
+ * -------------------------------------------------------------------------
+ */
 ?>
 		<div class="row g-3 py-3">
 			<div class="col-md-10">
@@ -23,7 +27,7 @@ include("presentar_diccionario_inc.php");
 			</div>
 			<div class="col-md-2">
 				<input class="btn btn-success" type=button value="<?php echo $msgstr["front_ira"]?>" onclick="javascript:NavegarDiccionario(this,3)" id=search-submit>
-				<input type="hidden" name="campo" value="<?php if (isset($_REQUEST["campo"])) echo urldecode($_REQUEST["campo"])?>">
+				<input type="hidden" name="campo" value="<?php if ($request["campo"] !== null) echo htmlspecialchars(urldecode($request["campo"]))?>">
 			</div>
 		</div>
 			
@@ -33,9 +37,9 @@ include("presentar_diccionario_inc.php");
 		<div class="row g-3">
 
 		<div class="col-md-6">
-			<?php if (isset($_REQUEST["campo"])) echo "<h6 class=\"text-dark\">".$_REQUEST["campo"]."</h6>";?>
+			<?php if ($request["campo"] !== null) echo "<h6 class=\"text-dark\">".htmlspecialchars($request["campo"])."</h6>";?>
    			<select class="form-select"  name="terminos"  multiple="multiple"  size="10"  onDblClick="moveSelectedOptions(document.diccionario.terminos,document.diccionario.TerminosSeleccionados,false)">
-				<?php PresentarDiccionario(); ?>
+				<?php foreach ($terms as $linea) echo "<option value=$delimiter" . $linea . "$delimiter>" . $linea . "\n"; ?>
 			</select>
 
 
@@ -72,7 +76,7 @@ include("presentar_diccionario_inc.php");
 				<a  class="btn btn-light m-1" href=javascript:AbrirIndice('Z')>Z</a>
 	  		</div>
 
-   			<input type=hidden value="<?php echo $LastKey?>" NAME="LastKey">
+   			<input type=hidden value="<?php echo htmlspecialchars($last_key)?>" NAME="LastKey">
 		</div>
 
 
@@ -87,8 +91,8 @@ include("presentar_diccionario_inc.php");
  		 <h6><?php echo $msgstr["terminos_b"]?></h6>
  		  <select class="form-select"  name="TerminosSeleccionados" multiple="multiple" size="10" onDblClick="moveSelectedOptions(document.diccionario.TerminosSeleccionados,document.diccionario.terminos,false)">
 			<?php
-			if (isset($_REQUEST["Seleccionados"])){
-				$s=Explode('"',$_REQUEST["Seleccionados"]);
+			if ($request["Seleccionados"] !== null){
+				$s=explode('"',$request["Seleccionados"]);
 				foreach ($s as $value){
 					if (trim($value)!=""){
 						echo "<option value=\"".$value."\">$value</option>\n";
@@ -101,11 +105,8 @@ include("presentar_diccionario_inc.php");
 
 </div>
 
-<?php if ($_REQUEST["Opcion"]!="libre"){
-    // Correção: Define vazio se não existir
-    $llamado_desde = isset($_REQUEST["llamado_desde"]) ? $_REQUEST["llamado_desde"] : "";
-    
-    switch ($llamado_desde){
+<?php if ($request["Opcion"]!="libre"){
+    switch ((string) $request["llamado_desde"]){
         case "buscar_integrada.php":
             $accion=1;
             break;
@@ -118,7 +119,7 @@ include("presentar_diccionario_inc.php");
 
 	<input class="btn btn-success" type="button" id="search-submit" value="<?php echo $msgstr["front_enviar_fb"]?>" onclick="javascript:EjecutarBusquedaDiccionario(<?php echo $accion?>)"></a>
    <?php }
-     if (!isset($_REQUEST["criterios"]) or $_REQUEST["criterios"]!="S"){
+     if ($request["criterios"] === null or $request["criterios"]!="S"){
    ?>
 	<input  class="btn btn-success" type=button id=search-submit value=" <?php echo $msgstr["front_search"]?> " onclick="javascript:EjecutarBusquedaDiccionario(0,'')">
    <?php } ?>
