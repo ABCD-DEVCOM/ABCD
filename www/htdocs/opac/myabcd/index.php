@@ -33,52 +33,7 @@ include("my-functions.php");
 $user_iso = LeerRegistro();
 $dataarr = getUserStatus();
 
-include 'inc/user.php';
-?>
+// Data of the user area, shown by the theme (views/my_account.php)
+render_template('views/my_account.php', opac_account_data(is_array($dataarr) ? $dataarr : []));
 
-<div class="container-fluid">
-    <div class="row">
-
-        <?php MenuFinalUser(); ?>
-
-        <main class="col-md-12 ms-sm-auto col-lg-12 px-md-4">
-
-            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                <h1 class="h2"><?php echo $msgstr["my_account"]; ?></h1>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h3><i class="fas fa-book-reader"></i> <?php echo $msgstr["my_loans"]; ?></h3>
-                </div>
-                <div class="card-body">
-                    <?php include("inc/loans.php"); // Inclui o miolo da lógica antiga 
-                    ?>
-                </div>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h3><i class="fas fa-calendar-check"></i> <?php echo $msgstr["my_reservations"]; ?></h3>
-                </div>
-                <div class="card-body">
-                    <?php include("inc/reserve.php"); // Inclui o miolo da lógica antiga 
-                    ?>
-                </div>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h3><i class="fas fa-dollar-sign"></i> <?php echo $msgstr["my_fines"]; ?></h3>
-                </div>
-                <div class="card-body">
-                    <?php include("inc/fines.php"); // Inclui o miolo da lógica antiga 
-                    ?>
-                </div>
-            </div>
-
-        </main>
-    </div>
-</div>
-
-<?php include get_template_file("views/footer.php"); ?>
+include get_template_file("views/footer.php");
