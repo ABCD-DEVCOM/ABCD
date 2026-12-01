@@ -44,6 +44,11 @@ if (!$is_central_context) {
 	include realpath(__DIR__ . '/../central/config.php');
 }
 
+if (!$is_central_context) {
+	// OPAC pages are UTF-8: search values sent to ANSI databases are converted (see central/common/wxis_llamar.php)
+	$wxis_query_from_utf8 = true;
+}
+
 // Resolution of the location of the <base>.par files (see abcd_par_path())
 include_once realpath(__DIR__ . '/common/inc_par_path.php');
 // =========================================================================

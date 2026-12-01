@@ -46,17 +46,10 @@ function searchAndOrganizeResults($bd_list, $db_path, $Expresion, $termo_livre, 
     $busqueda_decode_arr = [];
     foreach ($bd_list as $base => $value) {
         $cipar = $base;
-        $dr_path = $db_path . $base . "/dr_path.def";
-        $def_db = file_exists($dr_path) ? parse_ini_file($dr_path) : [];
-        $cset_db = (!isset($def_db['UNICODE']) || $def_db['UNICODE'] != "1") ? "ANSI" : "UTF-8";
-        $cset = strtoupper($meta_encoding);
 
+        // ANSI databases: the UTF-8 values are converted to ISO-8859-1 by wxisLlamar()
+        // (central/common/wxis_llamar.php). Numeric entities (&#186;) never matched the index.
         $busqueda_decode = $busqueda;
-        if ($cset == "UTF-8" && $cset_db == "ANSI") {
-            if (mb_check_encoding($busqueda_decode, 'UTF-8')) {
-                $busqueda_decode = mb_encode_numericentity($busqueda_decode, [0x80, 0xffff, 0, 0xffff], 'UTF-8');
-            }
-        }
 
         $busqueda_decode_arr[$base] = $busqueda_decode;
 
