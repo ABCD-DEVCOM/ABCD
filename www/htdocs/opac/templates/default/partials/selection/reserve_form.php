@@ -1,6 +1,24 @@
 <?php
 
-
+/**
+ * -------------------------------------------------------------------------
+ *  ABCD - Automação de Bibliotecas e Centros de Documentação
+ *  https://github.com/ABCD-DEVCOM/ABCD
+ * -------------------------------------------------------------------------
+ *  Script:   templates/default/partials/selection/reserve_form.php
+ *  Purpose:  Reservation form of the selected records page (user id of the
+ *            reader), followed by the disclaimer of opac_conf/<lang>/disclaimer.txt.
+ *
+ *  Variables:
+ *    $fields       [name => value] of the request, kept as hidden fields
+ *    $accion       action of the page (reserve_one shows a "back" button)
+ *    $disclaimer   lines of disclaimer.txt
+ *
+ *  Changelog:
+ *  -----------------------------------------------------------------------
+ *  2026-12-01 rogercgui Moved from reserve_iframe.php (OPAC themes, part 6c)
+ * -------------------------------------------------------------------------
+ */
 ?>
 
   <script>
@@ -29,13 +47,9 @@
 	<input type="hidden" name="mostrar_reserva" value="Y">
 	<input type="hidden" name="items_por_reservar">
 
-<?php
-
-foreach ($_REQUEST as $key=>$value){
-	if ($key!="items_por_reservar")
-		echo "<input type=hidden name=$key value=\"$value\">\n";
-}
-?>
+<?php foreach ($fields as $key => $value) { ?>
+<input type=hidden name="<?php echo htmlspecialchars($key) ?>" value="<?php echo htmlspecialchars($value) ?>">
+<?php } ?>
 
 <div class="row g-3 py-2">
 
@@ -60,14 +74,4 @@ if ($accion=="reserve_one"){
 
 </form>
 
-<?php
-	if (file_exists($db_path."opac_conf/".$_REQUEST["lang"]."/disclaimer.txt")){
-	    $fp=file($db_path."opac_conf/".$_REQUEST["lang"]."/disclaimer.txt");
-	    foreach ($fp as $value) echo "$value<br>";
-	}
-
-	foreach ($_REQUEST as $var=>$value){
-		$_SESSION["$var"]=$value;
-	}
-
-?>
+<?php foreach ($disclaimer as $value) echo "$value<br>"; ?>

@@ -11,8 +11,9 @@
  *
  *  Variables:
  *    $accion            action of the page (mail_one, reserve_one, print, print_one...)
- *    $mail_form_html    HTML of the e-mail form (components/mail_form.php)
- *    $reserve_html      HTML of the reservation form (reserve_iframe.php)
+ *    $hidden_fields     [name => value] of the request, kept in the e-mail form
+ *    $reserve_fields    [name => value] of the request, kept in the reservation form
+ *    $disclaimer        lines of opac_conf/<lang>/disclaimer.txt (reservation form)
  *    $show_toolbar      true when the toolbar is shown (not in the "one record" actions)
  *    $toolbar           data of partials/selection/toolbar.php
  *    $selection         data of partials/selection/records.php, or null without selection
@@ -22,6 +23,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from views/view_selection.php (OPAC themes, part 5)
+ *  2026-12-01 rogercgui E-mail and reservation forms in partials/selection (OPAC themes, part 6c)
  * -------------------------------------------------------------------------
  */
 ?>
@@ -36,10 +38,10 @@
 		</div>
 
 		<div id="myMail" class="card bg-white p-2 my-4" style="display:<?php if ($accion == "mail_one") echo "block"; else echo "none"; ?>;">
-			<?php echo $mail_form_html; ?>
+			<?php render_template('partials/selection/mail_form.php', ['fields' => $hidden_fields]); ?>
 		</div>
 		<div id="myReserve" class="card bg-white p-2 my-4" style="display:<?php if ($accion == "reserve_one") echo "block"; else echo "none"; ?>;">
-			<?php echo $reserve_html ?>
+			<?php render_template('partials/selection/reserve_form.php', ['fields' => $reserve_fields, 'accion' => $accion, 'disclaimer' => $disclaimer]); ?>
 		</div>
 
 		<?php if ($show_toolbar) { ?>

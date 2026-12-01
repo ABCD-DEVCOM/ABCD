@@ -9,29 +9,15 @@ include("head.php");
 
 
 
-//foreach ($_REQUEST as $key =>$value) echo "$key =>".urldecode($value)."<br>";
+// Title of the advanced search, shown by the theme (views/advanced.php)
 if (isset($_REQUEST["modo"]) and $_REQUEST["modo"]=="integrado")
 	if (isset($_REQUEST["base"])) unset($_REQUEST["base"]);
 
-if (!isset($_REQUEST["base"]) or $_REQUEST["base"]==""){
-	$base="";
-	 echo "<span class=tituloBase>".$msgstr["front_todos_c"]."</span>";
-}else{
-	 echo "<span class=tituloBase>".$bd_list[$_REQUEST["base"]]["titulo"]."</span>";
-
-	$base=$_REQUEST["base"];
+$base = (isset($_REQUEST["base"]) and $_REQUEST["base"] != "") ? $_REQUEST["base"] : "";
+if (isset($_REQUEST["coleccion"]) and $_REQUEST["coleccion"] != "") {
+	$_REQUEST["coleccion"] = urldecode($_REQUEST["coleccion"]);
 }
 
-if (isset($_REQUEST["coleccion"]) and $_REQUEST["coleccion"]!="")  {
+render_template('views/advanced.php', opac_advanced_title($base, $_REQUEST["coleccion"] ?? null));
 
-		$_REQUEST["coleccion"]=urldecode($_REQUEST["coleccion"]);
-		$col=explode('|',$_REQUEST["coleccion"]);
-        echo " (<strong><i>".$col[1]."<i></strong>)";
-
-}
-?>
-
-</p>
-
-
-<?php include get_template_file("views/footer.php"); ?>
+include get_template_file("views/footer.php");

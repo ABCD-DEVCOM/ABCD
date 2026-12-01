@@ -58,23 +58,7 @@ function opac_selection_record(string $base, string $db_path, string $mfn_list):
     $Fmt_reserva = opac_selection_read_pft($db_path . $base . "/loans/" . $_REQUEST["lang"] . "/opac_reserve.pft");
     $Fmt_control = opac_selection_read_pft($db_path . "$base/loans/" . $_REQUEST["lang"] . "/loans_cn.pft");
 
-    $fconsolidado = "";
-    $archivo = $db_path . $base . "/opac/" . $_REQUEST["lang"] . "/" . $base . "_formatos.dat";
-    $primeravez = "S";
-    foreach (file($archivo) as $ff) {
-        $ff = trim($ff);
-        if ($ff != "") {
-            $ff_arr = explode('|', $ff);
-            if (isset($ff_arr[2]) and $ff_arr[2] == "Y") {
-                $fconsolidado = $ff_arr[0];
-                break;
-            } elseif ($primeravez == "S") {
-                $primeravez = "N";
-                $fconsolidado = $ff_arr[0];
-            }
-        }
-    }
-    $fconsolidado = str_replace(".pft", "", $fconsolidado);
+    $fconsolidado = (string) opac_selection_format($db_path, $base, $_REQUEST["lang"]);
 
     $Pft = $Fmt_reserva . '`#$$$#`,';
     $Pft .= $Fmt_control . '`#$$$#`,';
@@ -112,6 +96,35 @@ function opac_selection_record(string $base, string $db_path, string $mfn_list):
     }
 
     return $record;
+}
+
+/**
+ * Consolidated format of a database: the format with Y in the 3rd column of
+ * <base>/opac/<lang>/<base>_formatos.dat, or the first one. Returns the name
+ * without ".pft", or null when the database has no _formatos.dat.
+ */
+function opac_selection_format(string $db_path, string $base, string $lang): ?string
+{
+    $archivo = $db_path . $base . "/opac/" . $lang . "/" . $base . "_formatos.dat";
+    if (!file_exists($archivo)) {
+        return null;
+    }
+    $fconsolidado = "";
+    $primeravez = "S";
+    foreach (file($archivo) as $ff) {
+        $ff = trim($ff);
+        if ($ff != "") {
+            $ff_arr = explode('|', $ff);
+            if (isset($ff_arr[2]) and $ff_arr[2] == "Y") {
+                $fconsolidado = $ff_arr[0];
+                break;
+            } elseif ($primeravez == "S") {
+                $primeravez = "N";
+                $fconsolidado = $ff_arr[0];
+            }
+        }
+    }
+    return str_replace(".pft", "", $fconsolidado);
 }
 
 /**
