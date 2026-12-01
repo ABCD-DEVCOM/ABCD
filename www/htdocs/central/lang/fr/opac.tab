@@ -641,3 +641,6 @@ you_expression=Vouliez-vous dire l'expression ?
 you_search=Vous recherchez
 cfg_opac_theme=Thème de l'OPAC
 cfg_opac_theme_help=Dossier dans opac/templates/. Les fichiers absents du thème sont pris dans le thème par défaut.
+cfg_base_theme=Thème de la base de données
+cfg_base_theme_opac=Le même thème que l'OPAC
+cfg_base_theme_help=Les pages de cette base utilisent ce thème. Dans la recherche sur toutes les bases, les notices de cette base sont affichées avec les modèles et formats de ce thème.

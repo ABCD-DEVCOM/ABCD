@@ -34,6 +34,7 @@ function getDefaultFormatForBase($base, $db_path, $lang)
 
 	$default_format = null;
 	$first_format = null; // Save the first format as a fallback
+	$all_formats = [];
 
 	if (file_exists($formatos_file)) {
 		$lines = file($formatos_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -43,20 +44,27 @@ function getDefaultFormatForBase($base, $db_path, $lang)
 				$format_name = trim($parts[0]);
 				if (substr($format_name, -4) == ".pft") $format_name = substr($format_name, 0, -4);
 
+				$all_formats[] = $format_name;
+
 				// Save the first format found
 				if ($first_format === null) {
 					$first_format = $format_name;
 				}
 
 				// Checks whether the third column exists and is "Y" (case-insensitive)
-				if (isset($parts[2]) && strtoupper(trim($parts[2])) === 'Y') {
+				if ($default_format === null && isset($parts[2]) && strtoupper(trim($parts[2])) === 'Y') {
 					$default_format = $format_name;
-					break; // Once you've found the pattern, you can stop searching.
 				}
 			}
 		}
 	}
 
+	// A format preferred by the theme (RECORD_FORMAT in theme.def) comes first;
+	// the theme of the database (<base>/opac/theme.def) when it has one.
+	$theme_format = opac_theme_pick_format($all_formats, 'RECORD_FORMAT', $base);
+	if ($theme_format !== null) {
+		return $theme_format;
+	}
 	// If you find one marked with Y, return it.
 	if ($default_format !== null) {
 		return $default_format;
@@ -125,9 +133,12 @@ function SelectFormato($base, $db_path, $msgstr)
 		}
 	}
 
-	// Fallback se não vier na URL
+	// Fallback se não vier na URL: formato preferido pelo tema (RECORD_FORMAT), Y ou o primeiro
 	if ($formato_ativo === null) {
-		if ($formato_padrao_Y !== null) {
+		$formato_tema = opac_theme_pick_format(array_column($formatos_disponiveis, 'name'), 'RECORD_FORMAT', $base);
+		if ($formato_tema !== null) {
+			$formato_ativo = $formato_tema;
+		} elseif ($formato_padrao_Y !== null) {
 			$formato_ativo = $formato_padrao_Y;
 		} else {
 			$formato_ativo = $primeiro_formato_lista;

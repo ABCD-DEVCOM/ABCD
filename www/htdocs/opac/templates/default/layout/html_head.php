@@ -13,6 +13,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Moved from head.php (OPAC themes, part 2: page layout)
+ *  2026-12-01 rogercgui records.css of the database themes (OPAC themes, part 7b)
  * -------------------------------------------------------------------------
  */
 ?>
@@ -53,6 +54,11 @@
     if ($theme_css !== '') : ?>
         <link rel="stylesheet" href="<?php echo htmlspecialchars($theme_css, ENT_QUOTES, 'UTF-8'); ?>">
     <?php endif; ?>
+    <?php
+    // Records of databases with a theme of their own (assets/css/records.css of those themes).
+    foreach (opac_record_theme_stylesheets() as $records_css) : ?>
+        <link rel="stylesheet" href="<?php echo htmlspecialchars($records_css, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php endforeach; ?>
 
 
     <?php foreach (["highlight.js", "lr_trim.js", "selectbox.js", "jquery-3.6.4.min.js", "get_cookies.js", "canvas.js", "autocompletar.js", "script_b.js"] as $script) : ?>
