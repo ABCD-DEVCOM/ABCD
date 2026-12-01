@@ -384,5 +384,5 @@ if ((!isset($_REQUEST["resaltar"]) or $_REQUEST["resaltar"] == "S") && isset($Ex
 	render_template('partials/results/highlight.php', ['terms' => str_replace('"', '', PresentarExpresion($base))]);
 }
 
-include("views/float_bar.php");
+render_template("partials/selection/float_bar.php");
 include get_template_file("views/footer.php");

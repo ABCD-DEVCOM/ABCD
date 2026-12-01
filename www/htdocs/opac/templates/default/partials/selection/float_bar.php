@@ -5,19 +5,17 @@
  *  ABCD - Automação de Bibliotecas e Centros de Documentação
  *  https://github.com/ABCD-DEVCOM/ABCD
  * -------------------------------------------------------------------------
- *  Script:   float_bar.php
- *  Purpose:  Exibe a barra flutuante de seleção de base/coleção no OPAC
- *  Author:   Roger C. Guilherme
+ *  Script:   templates/default/partials/selection/float_bar.php
+ *  Purpose:  Floating bar of the results page with the "show selected" and
+ *            "clear selection" buttons. Shown while the ABCD cookie has
+ *            selected records.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
- *  2023-03-12 rogercgui Created
+ *  2023-03-12 rogercgui Created (views/float_bar.php)
+ *  2026-12-01 rogercgui Moved to the theme (OPAC themes, part 5)
  * -------------------------------------------------------------------------
  */
-
-$exibir_barra_selecao = true; // Assumindo que queremos sempre exibir se houver seleção
-
-if ($exibir_barra_selecao) {
 ?>
     <div id="cookie_div" class="card text-bg-light container fixed-bottom" style="display: none; z-index: 1050;">
         <div class="card-body d-flex justify-content-center"> <a class="btn btn-success me-2" href="javascript:showCookie('ABCD')" title="<?php echo $msgstr["mostrar_rsel"] ?>"><?php echo $msgstr["mostrar_rsel"] ?></a>
@@ -44,5 +42,3 @@ if ($exibir_barra_selecao) {
             }
         }
     </script>
-<?php
-}

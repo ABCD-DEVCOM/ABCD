@@ -6,6 +6,8 @@
 * @date 2025-10-05
 * @description Class to generate tool buttons (Print, Email, Reserve, Download, Word) in the display of records.
 * Now with Record_Toolbar.tab file support for personalized configuration.
+* 2026-12-01: buttons of the record detail moved to functions/record_details.php and
+* templates/default/partials/record/toolbar.php (OPAC themes, part 5).
 */
 class ToolButtons
 {
@@ -114,8 +116,9 @@ class ToolButtons
     }
 
     /**
-     * Gera o HTML final dos botões de ação para um registro específico.
-     * Lê o arquivo _toolbar.tab e substitui os placeholders diretamente.
+     * HTML of the action buttons of a record (record detail).
+     * The buttons come from opac_record_toolbar_data() (functions/record_details.php)
+     * and are printed by the theme template partials/record/toolbar.php.
      *
      * @param string $db_path Caminho para as bases.
      * @param string $base Nome da base de dados atual.
@@ -123,153 +126,9 @@ class ToolButtons
      * @param string $mfn MFN do registro atual.
      * @return string HTML dos botões.
      */
-    /**
-     * Gera o HTML final dos botões de ação para um registro específico.
-     * Lê o arquivo record_toolbar.tab e busca o valor real do campo ID se configurado.
-     */
     public function generateButtonsHtmlForRecord($db_path, $base, $lang, $mfn)
     {
-        global $msgstr, $xWxis, $actparfolder; // Globais necessárias para chamar o WXIS
-
-        $tool_tab_file = $db_path . $base . "/opac/" . $lang . "/record_toolbar.tab";
-        $buttons_html = "";
-
-        if (!file_exists($tool_tab_file)) {
-            $tool_tab_file = $db_path . $base . "/opac/record_toolbar.tab"; // Fallback
-            if (!file_exists($tool_tab_file)) {
-                return "";
-            }
-        }
-
-        $fp = file($tool_tab_file);
-
-        if ($fp === false || count($fp) == 0) {
-            return "";
-        }
-
-        foreach ($fp as $index => $line) {
-            $line = trim($line);
-
-            if (empty($line) || substr($line, 0, 2) == '//') {
-                continue;
-            }
-
-            $parts = explode('|', $line);
-
-            // Esperamos pelo menos 4 colunas. A 5ª é o dado opcional (v1, v14, etc)
-            if (count($parts) < 4) {
-                continue;
-            }
-
-            $action_id = trim($parts[0]);
-            $enabled = strtoupper(trim($parts[1]));
-            $icon = trim($parts[2]);
-            $label_text = trim($parts[3]);
-            $action_data = isset($parts[4]) ? trim($parts[4]) : ''; // Ex: v1, v14
-
-            $mfn_sem_zeros = (string)(int)$mfn;
-
-            if ($enabled !== 'Y') {
-                continue;
-            }
-
-            $button_type = 'UNKNOWN';
-            $action_attribute = '';
-
-            switch ($action_id) {
-                case 'print':
-                case 'iso':
-                case 'word':
-                    $button_type = 'ACTION';
-                    $checkbox_id = "c_=" . $base . "_=" . $mfn_sem_zeros;
-                    $action_attribute = 'href="javascript:SendTo(\'' . $action_id . '\', \'' . $checkbox_id . '\')"';
-                    break;
-                case 'email':
-                    $button_type = 'ACTION';
-                    $checkbox_id = "c_=" . $base . "_=" . $mfn_sem_zeros;
-                    $action_attribute = 'href="javascript:SendTo(\'email\', \'' . $checkbox_id . '\')"';
-                    break;
-                case 'reserve':
-                case 'reserve_one':
-                    $button_type = 'BUTTON';
-                    $action_attribute = 'type="button" onclick="abrirModalReserva(\'' . $base . '\', \'' . $mfn_sem_zeros . '\')"';
-                    break;
-                case 'bookmark':
-                    $button_type = 'ACTION';
-                    $checkbox_id = "c_=" . $base . "_=" . $mfn_sem_zeros;
-                    $action_attribute = 'href="javascript:SendTo(\'bookmark\', \'' . $checkbox_id . '\')"';
-                    break;
-                case 'copy':
-                    $button_type = 'ACTION';
-                    $checkbox_id = "c_=" . $base . "_=" . $mfn_sem_zeros;
-                    $action_attribute = 'href="javascript:SendTo(\'copy\', \'' . $checkbox_id . '\')"';
-                    break;
-
-                // --- AQUI ESTÁ A CORREÇÃO DO PERMALINK ---
-                case 'permalink':
-                    $button_type = 'BUTTON';
-
-                    // Valor padrão é o MFN
-                    $permalink_id = $mfn_sem_zeros;
-
-                    // Se houver configuração (ex: v14), buscamos o valor real no banco
-                    if (!empty($action_data)) {
-
-                        // Garante que temos as funções WXIS disponíveis
-                        if (function_exists('wxisLlamar') && isset($xWxis)) {
-
-                            // Monta consulta para pegar APENAS o campo desejado para este MFN
-                            // Usamos Formato=$action_data (ex: v14)
-                            $query_fetch = "&base=" . $base .
-                                "&cipar=" . abcd_par_path($base) .
-                                "&Expresion=Mfn=" . $mfn_sem_zeros .
-                                "&from=1&count=1" .
-                                "&Formato=" . urlencode($action_data) .
-                                "&Opcion=buscar";
-
-                            // Executa
-                            $resultado_fetch = wxisLlamar($base, $query_fetch, $xWxis . "opac/unique.xis");
-
-                            if (!empty($resultado_fetch) && is_array($resultado_fetch)) {
-                                $conteudo_bruto = implode("", $resultado_fetch);
-                                // Limpa tags HTML que o buscar.xis possa ter trazido
-                                $conteudo_limpo = trim(strip_tags($conteudo_bruto));
-
-                                // Se retornou algo válido, usamos como ID
-                                if (!empty($conteudo_limpo)) {
-                                    $permalink_id = $conteudo_limpo;
-                                }
-                            }
-                        }
-                    }
-
-                    // Agora data-k terá o valor correto (ex: BR_CHCM...)
-                    $action_attribute = 'type="button" data-base="' . $base . '" data-k="' . $permalink_id . '" onclick="showPermalinkModal(this)"';
-                    break;
-
-                case 'download_xml':
-                    $button_type = 'ACTION';
-                    $checkbox_id = "c_=" . $base . "_=" . $mfn_sem_zeros;
-                    $action_attribute = 'href="javascript:SendTo(\'download_xml\', \'' . $checkbox_id . '\')"';
-                    break;
-                default:
-                    continue 2;
-            }
-
-            $button_added_html = "";
-
-            $title_attr = 'title="' . htmlspecialchars($label_text) . '"';
-            $icon_html = !empty($icon) ? '<i class="fas fa-' . htmlspecialchars($icon) . '"></i>' : htmlspecialchars($label_text);
-
-            if ($button_type == 'ACTION' || $button_type == 'LINK') {
-                $button_added_html .= ' <a ' . $action_attribute . ' class="btn btn-sm btn-light me-1 mb-1" ' . $title_attr . '>' . $icon_html . '</a> ';
-            } elseif ($button_type == 'BUTTON') {
-                $button_added_html .= ' <button class="btn btn-sm btn-light me-1 mb-1" ' . $title_attr . ' ' . $action_attribute . '>' . $icon_html . '</button> ';
-            }
-            $buttons_html .= $button_added_html;
-        }
-
-        return $buttons_html;
+        return render_template('partials/record/toolbar.php', ['buttons' => opac_record_toolbar_data($db_path, $base, $lang, $mfn)], true);
     }
 
 }
