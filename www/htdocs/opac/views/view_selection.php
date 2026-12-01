@@ -13,6 +13,7 @@
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui HTML moved to templates/default/views/selection.php,
  *                       selection to functions/selection.php (OPAC themes, part 5)
+ *  2026-12-01 rogercgui E-mail and reservation forms from functions/send.php (OPAC themes, part 6c)
  * -------------------------------------------------------------------------
  */
 
@@ -24,14 +25,14 @@ $accion = "";
 if (isset($_REQUEST["sendto"]) and $_REQUEST["sendto"] != "") $_REQUEST["cookie"] = $_REQUEST["sendto"];
 if (isset($_REQUEST["Accion"])) $accion = trim($_REQUEST["Accion"]);
 
-// E-mail and reservation forms (they read $_REQUEST before the selection changes it)
-ob_start();
-include($Web_Dir . "components/mail_form.php");
-$mail_form_html = ob_get_clean();
-
-ob_start();
-include($Web_Dir . "reserve_iframe.php");
-$reserve_html = ob_get_clean();
+// E-mail and reservation forms (they keep $_REQUEST before the selection changes it)
+$hidden_fields = opac_send_hidden_fields($_REQUEST);
+$reserve_fields = opac_send_hidden_fields($_REQUEST, ['items_por_reservar']);
+$disclaimer = opac_reserve_disclaimer($db_path, $_REQUEST["lang"]);
+// As before (reserve_iframe.php): the request is kept in the session
+foreach ($_REQUEST as $var => $value) {
+	$_SESSION["$var"] = $value;
+}
 
 $show_toolbar = ($accion != "mail_one" and $accion != "print_one" and $accion != "reserve_one");
 $toolbar = $show_toolbar ? opac_selection_toolbar_data($db_path, $lang, (isset($WebReservation) and $WebReservation == "Y")) : null;
@@ -54,8 +55,9 @@ if ($print) {
 
 render_template('views/selection.php', [
 	'accion'           => $accion,
-	'mail_form_html'   => $mail_form_html,
-	'reserve_html'     => $reserve_html,
+	'hidden_fields'    => $hidden_fields,
+	'reserve_fields'   => $reserve_fields,
+	'disclaimer'       => $disclaimer,
 	'show_toolbar'     => $show_toolbar,
 	'toolbar'          => $toolbar,
 	'selection'        => $selection,

@@ -3,6 +3,8 @@
 /**************** Modifications ****************
 
 2022-03-23 rogercgui change the folder /par to the variable $actparfolder
+2026-12-01 rogercgui HTML moved to the theme (views/mail_sent.php), records
+                     read by functions/send.php (OPAC themes, part 6c)
 
 
  ***********************************************/
@@ -24,58 +26,9 @@ foreach ($fp as $key => $value) {
 		$ini[$x[0]] = $x[1];
 	}
 }
-$Expresion = "";
-$icuenta = 0;
-$desde = 0;
-//$acc=explode("|",$_REQUEST["seleccion"]);
-//$accion=$acc[0];
-$enviados = 0;
-$list = explode('|', $_REQUEST["cookie"]);
-$contador = 0;
-$ix = 0;
-$Total_No = 0;
-$items_por_reservar = "";
-foreach ($list as $value) {
-	$value = trim($value);
-	if ($value != "") {
-		$x = explode('_=', $value);
-		$seleccion[$x[1]][] = $x[2];
-	}
-}
-$mensaje = "";
+// Selected records in the consolidated format of each database
+$mensaje = opac_mail_records($_REQUEST["cookie"]);
 
-foreach ($seleccion as $base => $value) {
-	$archivo = $db_path . $base . "/opac/" . $_REQUEST["lang"] . "/" . $base . "_formatos.dat";
-	$fp = file($archivo);
-	$primeravez = "S";
-	foreach ($fp as $ff) {
-		$ff = trim($ff);
-		if ($ff != "") {
-			$ff_arr = explode('|', $ff);
-			if (isset($ff_arr[2]) and $ff_arr[2] == "Y") {
-				$fconsolidado = $ff_arr[0];
-				break;
-			} else {
-				if ($primeravez == "S") {
-					$primeravez = "N";
-					$fconsolidado = $ff_arr[0];
-				}
-			}
-		}
-	}
-	$fconsolidado = str_replace(".pft", "", $fconsolidado);
-	$Pft = "@" . $fconsolidado . ".pft,'<hr>'";
-	foreach ($value as $mfn_X) {
-		$Mfn = "'$mfn_X'";
-		$contador = $contador + 1;
-		$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Mfn=" . $Mfn . "&Formato=" . $Pft . "&Opcion=buscar&lang=" . $_REQUEST["lang"];
-		//echo "$query<br>";
-		$resultado = wxisLlamar($base, $query, $xWxis . "opac/imprime_sel.xis");
-		foreach ($resultado as $contenido) $mensaje .= $contenido;
-	}
-}
-
-echo "<h3>" . $msgstr["front_mail_sent"] . " " . date("d-m-y h:m") . "</h3>";
 
 //foreach ($_REQUEST as $key=>$value)  echo "$key=$value<br>";//die;
 
@@ -96,31 +49,28 @@ if (!empty($ini["TEST"])) {
 
 $name = $msgstr["front_user_request"];
 $body = $msgstr["front_user_request_by"] . ": <br>";
-$body .= $_REQUEST["email"] . "<br>";
+$body .= htmlspecialchars($_REQUEST["email"]) . "<br>";
 
-if (isset($_REQUEST["comentario"])) $body .= nl2br(urldecode($_REQUEST["comentario"]));
+if (isset($_REQUEST["comentario"])) $body .= nl2br(htmlspecialchars(urldecode($_REQUEST["comentario"])));
 
 $body .= "<p>" . "Seleccionados:<br>" . $mensaje;
-echo $body;
 
 $mail = "";
 
+// Messages printed while sending (errors) are shown after the message
+ob_start();
 if (isset($ini["PHPMAILER"]) and $ini["PHPMAILER"] == "phpmailer") {
 	SendMail($mail, $to, $name, $body, $ini);
 } else {
 	SendPhpMail($to, $name, $body, $ini);
 }
-flush();
-?>
+$send_output = ob_get_clean();
 
-<form name="regresar" action="../buscar_integrada.php" method="post">
-	<?php
-	foreach ($_REQUEST as $key => $value) {
-		echo "<input type=hidden name=$key value=\"$value\">\n";
-	}
-	?>
-	<input type="submit" name="regresar_btn" class="btn btn-primary" value="<?php echo $msgstr["back"]; ?>">
-</form>
+render_template('views/mail_sent.php', [
+	'date'        => date("d-m-y h:m"),
+	'body'        => $body,
+	'send_output' => $send_output,
+	'fields'      => opac_send_hidden_fields($_REQUEST),
+]);
 
-
-<?php include get_template_file("views/footer.php"); ?>
+include get_template_file("views/footer.php");
