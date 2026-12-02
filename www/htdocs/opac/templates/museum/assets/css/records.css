@@ -1,0 +1,252 @@
+/*
+ * Museum theme: records (cards of the results and record details).
+ * Loaded by the museum theme (theme.css) and, when a database uses the
+ * museum theme, on the pages of all databases (integrated search).
+ */
+
+:root {
+    --museum-serif: Georgia, "Times New Roman", serif;
+    --museum-accent: #8a3b2e;
+    --museum-muted: #6b6259;
+    --museum-paper: #faf8f4;
+    --museum-line: #e4ded4;
+}
+
+/* Card: the object label, image on the left */
+.museum-card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--museum-line);
+    border-radius: 0.25rem;
+    background: #fff;
+    overflow: hidden;
+}
+
+.museum-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.museum-card .museum-body {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem;
+    flex: 1;
+}
+
+.museum-card .museum-thumb {
+    flex: 0 0 140px;
+    height: 140px;
+    background: var(--museum-paper);
+    border: 1px solid var(--museum-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.museum-card .museum-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Record without image, or image that did not load */
+.museum-card .museum-placeholder,
+.museum-card .museum-thumb.museum-noimg::before {
+    font-family: "Font Awesome 5 Free", "Font Awesome 6 Free";
+    font-weight: 400;
+    font-size: 2.25rem;
+    color: #c5bdb1;
+}
+
+.museum-card .museum-thumb.museum-noimg::before {
+    content: "\f03e";
+}
+
+.museum-label {
+    min-width: 0;
+}
+
+.museum-type {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--museum-accent);
+    font-weight: 600;
+}
+
+.museum-title {
+    font-family: var(--museum-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0.15rem 0 0.25rem;
+}
+
+.museum-maker {
+    font-style: italic;
+}
+
+.museum-meta {
+    font-size: 0.875rem;
+    color: var(--museum-muted);
+}
+
+.museum-acc {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--museum-muted);
+}
+
+.museum-card .museum-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: var(--museum-paper);
+    border-top: 1px solid var(--museum-line);
+}
+
+.museum-card .museum-bar .btn-group {
+    margin-left: auto;
+}
+
+.museum-card .museum-bar .btn-sm {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
+}
+
+.museum-card .museum-bar .open-detail-modal {
+    white-space: nowrap;
+    margin-right: 0 !important;
+}
+
+.museum-card .museum-num {
+    font-size: 0.8rem;
+    color: var(--museum-muted);
+    margin-right: 0.25rem;
+}
+
+/* Record details */
+.museum-detail .museum-detail-head {
+    border-bottom: 1px solid var(--museum-line);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.museum-detail .museum-title {
+    font-size: 1.6rem;
+}
+
+.museum-detail .museum-detail-main {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (max-width: 767.98px) {
+    .museum-detail .museum-detail-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+.museum-detail .museum-image-main img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    background: var(--museum-paper);
+    border: 1px solid var(--museum-line);
+}
+
+.museum-detail .museum-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.museum-detail .museum-thumbs img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border: 1px solid var(--museum-line);
+}
+
+.museum-detail .museum-tombstone {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0;
+    padding: 1rem;
+    background: var(--museum-paper);
+    border-left: 3px solid var(--museum-accent);
+    font-size: 0.92rem;
+}
+
+.museum-detail dt {
+    font-weight: 600;
+    color: var(--museum-muted);
+}
+
+.museum-detail dd {
+    margin: 0;
+}
+
+.museum-detail .museum-section {
+    margin-top: 1.5rem;
+}
+
+.museum-detail .museum-section h4 {
+    font-family: var(--museum-serif);
+    font-size: 1.1rem;
+    color: var(--museum-accent);
+    border-bottom: 1px solid var(--museum-line);
+    padding-bottom: 0.25rem;
+}
+
+.museum-detail .museum-section dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+.museum-detail .museum-inscription {
+    border-left: 3px solid var(--museum-line);
+    padding: 0.4rem 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.museum-detail .museum-inscription q {
+    display: block;
+    font-family: var(--museum-serif);
+    font-style: italic;
+}
+
+/* Dark mode of the OPAC */
+.dark-mode .museum-card {
+    background: #212529;
+    border-color: #3a3f44;
+}
+
+.dark-mode .museum-card .museum-thumb,
+.dark-mode .museum-card .museum-bar,
+.dark-mode .museum-detail .museum-tombstone,
+.dark-mode .museum-detail .museum-image-main img {
+    background: #2b3035;
+    border-color: #3a3f44;
+}
+
+.dark-mode .museum-type,
+.dark-mode .museum-detail .museum-section h4 {
+    color: #e0a090;
+}
+
+.dark-mode .museum-meta,
+.dark-mode .museum-acc,
+.dark-mode .museum-detail dt {
+    color: #adb5bd;
+}

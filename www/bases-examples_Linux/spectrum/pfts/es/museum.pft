@@ -1,0 +1,102 @@
+/* Museum format (record details): images, object label and the public data
+   of the object in sections. Images: v821 (public attachments, files in
+   collection/). Internal data (value, location, insurance, loans, staff)
+   is left out. Used by the "museum" OPAC theme
+   (RECORD_DETAIL_FORMAT in templates/museum/theme.def). */
+'<div class="museum-detail">',
+'<div class="museum-detail-head">',
+  if p(v060) then '<div class="museum-type">',(v060+|; |),'</div>' fi,
+  '<h3 class="museum-title">',if p(v010) then v010[1] else v050[1] fi,'</h3>',
+  if p(v010) and p(v050) then '<div class="museum-meta">',v050[1],'</div>' fi,
+  if p(v300) or p(v310) then '<div class="museum-maker">',if p(v300) then (v300+|; |) else (v310+|; |) fi,'</div>' fi,
+'</div>',
+'<div class="museum-detail-main" style="display:flex;flex-wrap:wrap;gap:1.5rem">',
+  '<div class="museum-images" style="flex:1 1 320px">',
+  if v821[1]:'.jpg' or v821[1]:'.jpeg' or v821[1]:'.png' or v821[1]:'.gif' or v821[1]:'.webp' then
+    '<div class="museum-image-main"><a href="viewer/show_image.php?image=',v821[1],'&base=',mstname,'" target="_blank">',
+    '<img src="viewer/show_image.php?image=',v821[1],'&base=',mstname,'" alt="',v010[1],'" style="max-width:100%;max-height:520px"></a></div>',
+    if p(v821[2]) then
+      '<div class="museum-thumbs" aria-label="Imágenes del objeto">',
+      (if iocc>1 and (v821:'.jpg' or v821:'.jpeg' or v821:'.png' or v821:'.gif' or v821:'.webp') then
+        '<a href="viewer/show_image.php?image=',v821,'&base=',mstname,'" target="_blank">',
+        '<img src="viewer/show_image.php?image=',v821,'&base=',mstname,'" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover"></a>'
+      fi),
+      '</div>'
+    fi,
+  else
+    '<div class="museum-noimage text-muted"><i class="far fa-image"></i> Sin imagen</div>'
+  fi,
+  '</div>',
+  '<dl class="museum-tombstone" style="flex:1 1 260px">',
+  if p(v002) then '<dt>Nº de inventario</dt><dd>',v002[1],'</dd>' fi,
+  if p(v020) then '<dt>Clasificación</dt><dd>',(v020+|; |),'</dd>' fi,
+  if p(v330) then '<dt>Fecha</dt><dd>',v330[1],'</dd>' fi,
+  if p(v340) then '<dt>Producción</dt><dd>',v340[1],'</dd>' fi,
+  if p(v200) then '<dt>Material</dt><dd>',(v200+|, |),'</dd>' fi,
+  if p(v210) then '<dt>Soporte</dt><dd>',(v210+|, |),'</dd>' fi,
+  if p(v220) then '<dt>Técnica</dt><dd>',(v220+|, |),'</dd>' fi,
+  if p(v230) then '<dt>Dimensiones</dt><dd>',
+    if p(v230^a) then
+      if p(v230^a) then 'Alto ',v230^a,' cm' fi,
+      if p(v230^b) then ' &times; Ancho ',v230^b,' cm' fi,
+      if p(v230^c) then ' &times; Prof. ',v230^c,' cm' fi,
+      if p(v230^d) then ' &times; Diám. ',v230^d,' cm' fi,
+    else v230[1] fi,
+  '</dd>' fi,
+  if p(v240) then '<dt>Dimensiones del soporte</dt><dd>',v240[1],'</dd>' fi,
+  if p(v250) then '<dt>Peso</dt><dd>',v250[1],' g</dd>' fi,
+  if p(v030) then '<dt>Nº de ítems</dt><dd>',v030[1],'</dd>' fi,
+  if p(v500) then '<dt>Estado de conservación</dt><dd>',v500[1],'</dd>' fi,
+  '</dl>',
+'</div>',
+if p(v100) or p(v110) or p(v120) then
+  '<div class="museum-section"><h4>Descripción</h4>',
+  if p(v100) then '<p>',(v100+|<br>|),'</p>' fi,
+  if p(v110) then '<p>',(v110+|<br>|),'</p>' fi,
+  if p(v120) then '<p>',(v120+|<br>|),'</p>' fi,
+  '</div>'
+fi,
+if p(v830) or p(v320) then
+  '<div class="museum-section"><h4>Historia</h4>',
+  if p(v830) then '<p>',(v830+|<br>|),'</p>' fi,
+  if p(v320) then '<p>',(v320+|<br>|),'</p>' fi,
+  '</div>'
+fi,
+if p(v400) or p(v410) or p(v430) or p(v440) then
+  '<div class="museum-section"><h4>Procedencia</h4><dl>',
+  if p(v400) and v400[1]<>'-' then '<dt>Origen</dt><dd>',v400[1],'</dd>' fi,
+  if p(v430) then '<dt>Forma de adquisición</dt><dd>',v430[1],'</dd>' fi,
+  if p(v410) then '<dt>Fecha de ingreso</dt><dd>',v410[1],'</dd>' fi,
+  if p(v440) then '<dt>Observaciones</dt><dd>',(v440+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v720) then
+  '<div class="museum-section"><h4>Inscripciones y marcas</h4>',
+  (if p(v720) then
+    '<div class="museum-inscription">',
+    if p(v720^a) then '<strong>',v720^a,'</strong>' fi,
+    if p(v720^b) then ' <span class="museum-meta">(',v720^b,')</span>' fi,
+    if p(v720^l) then ' <span class="museum-meta">',v720^l,'</span>' fi,
+    if p(v720^t) then '<q>',v720^t,'</q>' fi,
+    '</div>'
+  fi),
+  '</div>'
+fi,
+if p(v610) or p(v620) then
+  '<div class="museum-section"><h4>Conjunto</h4><dl>',
+  if p(v610) then '<dt>Nº de piezas</dt><dd>',v610[1],'</dd>' fi,
+  if p(v620) then '<dt>Nº de partes</dt><dd>',v620[1],'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v900) or p(v920) or p(v930) or p(v520) then
+  '<div class="museum-section"><h4>Derechos y acceso</h4><dl>',
+  if p(v900) then '<dt>Titular</dt><dd>',v900[1],'</dd>' fi,
+  if p(v920) then '<dt>Situación</dt><dd>',v920[1],'</dd>' fi,
+  if p(v930) then '<dt>Licencia</dt><dd>',v930[1],'</dd>' fi,
+  if p(v520) then '<dt>Condición de acceso</dt><dd>',v520[1],'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v840) then
+  '<div class="museum-section"><h4>Fuentes</h4><p>',(v840+|<br>|),'</p></div>'
+fi,
+'</div>'
