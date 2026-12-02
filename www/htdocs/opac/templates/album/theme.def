@@ -1,0 +1,12 @@
+# OPAC theme definition (KEY=VALUE). See templates/default/theme.def.
+# Photo album: results in a grid of images, record details with a gallery.
+# The formats album_list (results) and album (details) are used when the
+# database has them in <base>_formatos.dat (example: biblo); the other
+# databases keep their own formats.
+NAME=Album
+DESCRIPTION=Photo album: results in a grid of images
+VERSION=1.0
+AUTHOR=ABCD Community
+PARENT=default
+RECORD_FORMAT=album_list
+RECORD_DETAIL_FORMAT=album

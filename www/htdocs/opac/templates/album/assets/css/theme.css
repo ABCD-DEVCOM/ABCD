@@ -1,0 +1,45 @@
+/*
+ * Album theme: results in a grid of images.
+ * The styles of the records are in records.css.
+ */
+@import url("records.css");
+
+/* Grid of cards: each card is the image with the caption below */
+.results-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+/* Messages and other elements of the list take the whole row */
+.results-container > :not(.registro-item) {
+    grid-column: 1 / -1;
+}
+
+.results-container .registro-item {
+    margin-bottom: 0 !important;
+    height: 100%;
+}
+
+.results-container .album-card .album-body {
+    flex-direction: column;
+    padding: 0;
+    flex: 1;
+}
+
+.results-container .album-card .album-thumb {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 0;
+}
+
+.results-container .album-card .album-caption {
+    padding: 0.6rem 0.75rem 0;
+}
+
+.results-container .album-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
