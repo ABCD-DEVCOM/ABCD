@@ -37,3 +37,22 @@ function montarExpressaoBusca($Expresion, $Expr_facetas = '')
 
     return empty($busqueda) ? '$' : $busqueda;
 }
+
+
+/**
+ * True when the search would list every record ("$": empty search, "$" alone,
+ * or "Expresion=$" with no collection and no facets) and the OPAC does not
+ * allow it (SHOW_ALL_RECORDS in opac.def; default N).
+ * On large databases this search is heavy (all records, all facets).
+ */
+function opac_show_all_blocked()
+{
+    global $opac_gdef;
+
+    $allowed = isset($opac_gdef['SHOW_ALL_RECORDS']) && strtoupper(trim($opac_gdef['SHOW_ALL_RECORDS'])) === 'Y';
+    if ($allowed) {
+        return false;
+    }
+    $Expr_facetas = isset($_REQUEST["facetas"]) && $_REQUEST["facetas"] != "" ? urldecode($_REQUEST["facetas"]) : "";
+    return trim(montarExpressaoBusca(construir_expresion(), $Expr_facetas)) === '$';
+}

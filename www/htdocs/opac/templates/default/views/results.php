@@ -26,11 +26,13 @@
  *    $select_formato    HTML of the format selector
  *    $form              values of the "continuar" form (see buscar_integrada.php)
  *    $switching_mode    true when the visitor just switched to the advanced search
+ *    $no_term           true when the search had no term ("$") and SHOW_ALL_RECORDS is not Y
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from buscar_integrada.php (OPAC themes, part 3: results list)
  *  2026-12-01 rogercgui Each card with the theme of its database (OPAC themes, part 7b)
+ *  2026-12-02 rogercgui Notice for a search with no term
  * -------------------------------------------------------------------------
  */
 
@@ -40,6 +42,11 @@ if ($collection_title !== null) {
 
 if ($header !== null) {
 	echo render_template('partials/results/header.php', $header, true);
+}
+
+// Search with no term ("$") and SHOW_ALL_RECORDS not Y: nothing was searched
+if (!empty($no_term)) {
+	echo '<div class="alert alert-info mt-2" role="alert"><i class="fas fa-info-circle"></i> ' . ($msgstr["front_type_search_term"] ?? "Type one or more words to search.") . '</div>';
 }
 ?>
 

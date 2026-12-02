@@ -27,6 +27,7 @@
  *  2026-11-29 rogercgui Performance: restriction read with the card, early session release.
  *  2026-11-29 rogercgui Performance: cards of each database fetched in one call (unique_list.xis).
  *  2026-11-30 rogercgui Results HTML moved to the theme (views/results.php, partials/results/).
+ *  2026-12-02 rogercgui Search with no term ("$") only with SHOW_ALL_RECORDS=Y in opac.def.
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -212,7 +213,14 @@ $tem_truncagem = (strpos($termo_livre, '$') !== false);
 
 //error_log("<!-- Truncagem detectada: " . ($tem_truncagem ? "SIM" : "NÃO") . " -->\n");
 
-if ($tem_truncagem) {
+// Search with no term ("$", empty): lists every record. Off unless SHOW_ALL_RECORDS=Y in opac.def.
+$busca_sem_termo = opac_show_all_blocked();
+
+if ($busca_sem_termo) {
+	$resultados_ordenados = [];
+	$GLOBALS['REAL_TOTAL_GERAL'] = 0;
+	$GLOBALS['REAL_TOTAL_BASE'] = [];
+} elseif ($tem_truncagem) {
 	// SE TEM TRUNCAGEM ($): Executa Busca Direta (Tradicional)
 	// Ignora algoritmos de pontuação e traz tudo que o WXIS retornar.
 	$resultados_ordenados = searchDirect($lista_para_busca, $db_path, $Expresion, $termo_livre, $Expr_facetas);
@@ -371,6 +379,7 @@ render_template('views/results.php', [
 		'Expresion'     => $Expresion,
 	],
 	'switching_mode'    => ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search_form'])),
+	'no_term'           => $busca_sem_termo,
 ]);
 
 include_once 'components/total_bases_footer.php';
