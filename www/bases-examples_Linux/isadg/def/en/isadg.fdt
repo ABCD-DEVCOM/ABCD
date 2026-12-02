@@ -4,6 +4,7 @@ F|12|12 Título|0|0|||X|||||||||0||
 F|13|13 Fecha(s)|0|0|||X|||||||||0||
 F|14|14 Nivel de Descripción|0|0|||X|||||||||0||
 F|15|15 Unidad de Descripción|0|1|||X|||||||||0||
+F|16|16 Código del Nivel Superior|0|0|||X|||||||||0||
 H||Área de Contexto|0|0||||||||||||0||
 F|21|21 Nombre del Productor|0|0|||X|||||||||0||
 F|22|22 Historia Institucional|0|1|||X|||||||||0||

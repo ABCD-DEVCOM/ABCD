@@ -1,0 +1,33 @@
+/* Archive format (results list): an entry of a finding aid. Level of
+   description (v14: codes 0-5 of def/pt/nivel.tab, or text), reference code
+   (v11), title, dates, extent, creator, scope (first 220 characters), the
+   upper level (v16: its reference code) and the number of lower levels.
+   Used by the "archive" OPAC theme (RECORD_FORMAT in templates/archive/theme.def). */
+'<div class="archive-entry">',
+'<div class="archive-head">',
+  if p(v14) then '<span class="archive-level archive-level-',v14[1],'">',
+  select s(v14[1])
+  case '0': 'Holdings of the repository'
+  case '1': 'Fonds/Collection'
+  case '2': 'Sub-fonds/Section'
+  case '3': 'Series'
+  case '4': 'File'
+  case '5': 'Item'
+  elsecase v14[1]
+endsel,
+  '</span> ' fi,
+  if p(v11) then '<span class="archive-code">',v11[1],'</span>' fi,
+'</div>',
+'<div class="archive-title">',v12[1],'</div>',
+if p(v13) or p(v15) then '<div class="archive-meta">',v13[1],if p(v13) and p(v15) then ' &middot; ' fi,v15[1],'</div>' fi,
+if p(v21) then '<div class="archive-creator">',v21[1],'</div>' fi,
+if p(v31) then '<div class="archive-scope">',mid(v31[1],1,220),if size(v31[1])>220 then '&hellip;' fi,'</div>' fi,
+'<div class="archive-links">',
+if p(v16) then '<a href="javascript:CruzarABCD(&#39;',v16[1],'&#39;,&#39;RC_&#39;)">','<i class="fas fa-level-up-alt"></i> Part of ',v16[1],'</a>' fi,
+if p(v11) then
+  if npost(['isadg'],s(mpu,'RS_',v11[1],mpl))>0 then
+    '<a href="javascript:CruzarABCD(&#39;',v11[1],'&#39;,&#39;RS_&#39;)">','<i class="fas fa-sitemap"></i> Lower levels (',f(npost(['isadg'],s(mpu,'RS_',v11[1],mpl)),1,0),')</a>'
+  fi,
+fi,
+'</div>',
+'</div>'

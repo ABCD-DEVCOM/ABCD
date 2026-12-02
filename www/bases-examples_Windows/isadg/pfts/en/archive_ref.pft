@@ -1,0 +1,18 @@
+/* Archive format: one line of the hierarchy (upper and lower levels) in the
+   record details (archive.pft, $$REF lines). */
+'<li class="archive-ref">',
+if p(v14) then '<span class="archive-level archive-level-',v14[1],'">',
+select s(v14[1])
+  case '0': 'Holdings of the repository'
+  case '1': 'Fonds/Collection'
+  case '2': 'Sub-fonds/Section'
+  case '3': 'Series'
+  case '4': 'File'
+  case '5': 'Item'
+  elsecase v14[1]
+endsel,
+'</span> ' fi,
+'<a href="javascript:CruzarABCD(&#39;',v11[1],'&#39;,&#39;RC_&#39;)">',v12[1],'</a>',
+if p(v11) then ' <span class="archive-code">',v11[1],'</span>' fi,
+if p(v13) then ' <span class="archive-meta">',v13[1],'</span>' fi,
+'</li>'/

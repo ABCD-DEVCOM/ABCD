@@ -1,0 +1,8 @@
+[title]
+fields = "012"
+
+[subject]
+fields = "031"
+
+[general]
+fields = "021, 022, 023"

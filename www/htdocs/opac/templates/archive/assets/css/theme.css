@@ -1,0 +1,10 @@
+/*
+ * Archive theme: results as entries of a finding aid.
+ * The styles of the records are in records.css.
+ */
+@import url("records.css");
+
+/* Page titles in the serif of the descriptions */
+h1, h2, h3, .h1, .h2, .h3 {
+    font-family: var(--archive-serif);
+}

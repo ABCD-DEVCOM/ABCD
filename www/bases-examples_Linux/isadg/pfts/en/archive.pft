@@ -1,0 +1,94 @@
+/* Archive format (record details): the ISAD(G) areas of the description and
+   the hierarchy: the upper level (v16) and the lower levels (records whose
+   v16 is this v11), shown with archive_ref.pft through $$REF lines.
+   Level of description in v14 (codes 0-5 of def/pt/nivel.tab, or text).
+   Used by the "archive" OPAC theme (RECORD_DETAIL_FORMAT in templates/archive/theme.def). */
+'<div class="archive-detail">',
+'<div class="archive-detail-head">',
+  if p(v14) then '<span class="archive-level archive-level-',v14[1],'">',
+  select s(v14[1])
+  case '0': 'Holdings of the repository'
+  case '1': 'Fonds/Collection'
+  case '2': 'Sub-fonds/Section'
+  case '3': 'Series'
+  case '4': 'File'
+  case '5': 'Item'
+  elsecase v14[1]
+endsel,
+  '</span> ' fi,
+  if p(v11) then '<span class="archive-code">',v11[1],'</span>' fi,
+  '<h3 class="archive-title">',v12[1],'</h3>',
+  if p(v13) then '<div class="archive-meta">',(v13+|; |),'</div>' fi,
+'</div>',
+if p(v16) or npost(['isadg'],s(mpu,'RS_',v11[1],mpl))>0 then
+  '<div class="archive-tree"><h4>Hierarchy</h4>',
+  if p(v16) then
+    '<div class="archive-tree-label">Upper level</div><ul class="archive-tree-list">'/
+    '$$REF:isadg,archive_ref,RC_',v16[1]/
+    '</ul>'
+  fi,
+  if npost(['isadg'],s(mpu,'RS_',v11[1],mpl))>0 then
+    '<div class="archive-tree-label">Lower levels</div><ul class="archive-tree-list">'/
+    '$$REF:isadg,archive_ref,RS_',v11[1]/
+    '</ul>'
+  fi,
+  '</div>'
+fi,
+if p(v11) or p(v13) or p(v15) then
+  '<div class="archive-area"><h4>1 Identity statement area</h4><dl>',
+  if p(v11) then '<dt>Reference code</dt><dd>',(v11+|<br>|),'</dd>' fi,
+  if p(v13) then '<dt>Date(s)</dt><dd>',(v13+|<br>|),'</dd>' fi,
+  if p(v15) then '<dt>Extent and medium</dt><dd>',(v15+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v21) or p(v22) or p(v23) or p(v24) then
+  '<div class="archive-area"><h4>2 Context area</h4><dl>',
+  if p(v21) then '<dt>Name of creator(s)</dt><dd>',(v21+|<br>|),'</dd>' fi,
+  if p(v22) then '<dt>Administrative/Biographical history</dt><dd>',(v22+|<br>|),'</dd>' fi,
+  if p(v23) then '<dt>Archival history</dt><dd>',(v23+|<br>|),'</dd>' fi,
+  if p(v24) then '<dt>Immediate source of acquisition</dt><dd>',(v24+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v31) or p(v32) or p(v33) or p(v34) then
+  '<div class="archive-area"><h4>3 Content and structure area</h4><dl>',
+  if p(v31) then '<dt>Scope and content</dt><dd>',(v31+|<br>|),'</dd>' fi,
+  if p(v32) then '<dt>Appraisal, destruction and scheduling</dt><dd>',(v32+|<br>|),'</dd>' fi,
+  if p(v33) then '<dt>Accruals</dt><dd>',(v33+|<br>|),'</dd>' fi,
+  if p(v34) then '<dt>System of arrangement</dt><dd>',(v34+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v41) or p(v42) or p(v43) or p(v44) or p(v45) then
+  '<div class="archive-area"><h4>4 Conditions of access and use area</h4><dl>',
+  if p(v41) then '<dt>Conditions governing access</dt><dd>',(v41+|<br>|),'</dd>' fi,
+  if p(v42) then '<dt>Conditions governing reproduction</dt><dd>',(v42+|<br>|),'</dd>' fi,
+  if p(v43) then '<dt>Language</dt><dd>',(v43+|<br>|),'</dd>' fi,
+  if p(v44) then '<dt>Physical characteristics and technical requirements</dt><dd>',(v44+|<br>|),'</dd>' fi,
+  if p(v45) then '<dt>Finding aids</dt><dd>',(v45+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v51) or p(v52) or p(v53) or p(v54) then
+  '<div class="archive-area"><h4>5 Allied materials area</h4><dl>',
+  if p(v51) then '<dt>Existence and location of originals</dt><dd>',(v51+|<br>|),'</dd>' fi,
+  if p(v52) then '<dt>Existence and location of copies</dt><dd>',(v52+|<br>|),'</dd>' fi,
+  if p(v53) then '<dt>Related units of description</dt><dd>',(v53+|<br>|),'</dd>' fi,
+  if p(v54) then '<dt>Publication note</dt><dd>',(v54+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v61) then
+  '<div class="archive-area"><h4>6 Notes area</h4><dl>',
+  if p(v61) then '<dt>Notes</dt><dd>',(v61+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v71) or p(v72) or p(v73) then
+  '<div class="archive-area"><h4>7 Description control area</h4><dl>',
+  if p(v71) then '<dt>Archivist&#39;s note</dt><dd>',(v71+|<br>|),'</dd>' fi,
+  if p(v72) then '<dt>Rules or conventions</dt><dd>',(v72+|<br>|),'</dd>' fi,
+  if p(v73) then '<dt>Date(s) of descriptions</dt><dd>',(v73+|<br>|),'</dd>' fi,
+  '</dl></div>'
+fi,
+if p(v80) then
+  '<div class="archive-area"><h4>Digital object</h4><ul>',
+  (if p(v80) then '<li><a href="viewer/show_image.php?image=',v80^*,'&base=isadg" target="_blank">',if p(v80^d) then v80^d else v80^* fi,'</a></li>' fi),
+  '</ul></div>'
+fi,
+'</div>'
