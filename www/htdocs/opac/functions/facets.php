@@ -13,6 +13,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from components/facets.php (OPAC themes, part 4)
+ *  2026-12-02 rogercgui No facets for a search with no term (SHOW_ALL_RECORDS)
  * -------------------------------------------------------------------------
  */
 
@@ -46,6 +47,10 @@ function opac_facets_data()
 
         // Construct the expression using the Single Source of Truth
         require_once $Web_Dir . 'includes/search/expression_builder.php';
+        // Search with no term ("$") not allowed: no facets either
+        if (opac_show_all_blocked()) {
+            return [];
+        }
         $expresionOriginal = montarExpressaoBusca(construir_expresion(), $Expr_facetas);
 
         $termo_livre = isset($_REQUEST["Sub_Expresion"]) ? urldecode($_REQUEST["Sub_Expresion"]) : "";

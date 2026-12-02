@@ -12,6 +12,7 @@
 * 2025-11-16 rogercgui Added robust permission checking to processUpload()
 * 2025-11-16 rogercgui Corrected upload logic to save relative paths (uploads/file.png) instead of absolute URLs
 * 2026-11-29 rogercgui Added the OPAC theme selector (OPAC_THEME)
+* 2026-12-02 rogercgui Added SHOW_ALL_RECORDS (search with no term, "$")
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -141,6 +142,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	if (!isset($_REQUEST["conf_CAPTCHA"])) $_REQUEST["conf_CAPTCHA"] = "N";
 	if (!isset($_REQUEST["conf_RELEVANCE_GATE_ENABLED"])) $_REQUEST["conf_RELEVANCE_GATE_ENABLED"] = "Y";
 	if (!isset($_REQUEST["conf_RELEVANCE_CACHE_ENABLED"])) $_REQUEST["conf_RELEVANCE_CACHE_ENABLED"] = "Y";
+	if (!isset($_REQUEST["conf_SHOW_ALL_RECORDS"])) $_REQUEST["conf_SHOW_ALL_RECORDS"] = "N";
 
 	$saved_content = "";
 	foreach ($_REQUEST as $var => $value) {
@@ -430,6 +432,12 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 
 			<button type="button" class="accordion"><?php echo $msgstr["cfg_search_performance"]; ?></button>
 			<div class="panel">
+				<div class="formRow">
+					<label><?php echo $msgstr["cfg_show_all_records"] ?? "Search with no term (\"$\") lists all records"; ?></label>
+					<input type="radio" name="conf_SHOW_ALL_RECORDS" value="Y" <?php if (isset($opac_gdef['SHOW_ALL_RECORDS']) && $opac_gdef['SHOW_ALL_RECORDS'] == "Y") echo " checked"; ?>> Y &nbsp;&nbsp;
+					<input type="radio" name="conf_SHOW_ALL_RECORDS" value="N" <?php if (!isset($opac_gdef['SHOW_ALL_RECORDS']) || $opac_gdef['SHOW_ALL_RECORDS'] != "Y") echo " checked"; ?>> N
+					<small><?php echo $msgstr["cfg_show_all_records_help"] ?? "N: an empty search or \"$\" asks for a search term. Y lists every record of the databases, which is slow on large databases."; ?></small>
+				</div>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_relevance_gate_enabled"]; ?></label>
 					<input type="radio" name="conf_RELEVANCE_GATE_ENABLED" value="Y" <?php if (!isset($opac_gdef['RELEVANCE_GATE_ENABLED']) || $opac_gdef['RELEVANCE_GATE_ENABLED'] == "Y") echo " checked"; ?>> Y &nbsp;&nbsp;

@@ -43,10 +43,12 @@ function searchDirect($bd_list, $db_path, $Expresion, $termo_livre, $Expr_faceta
     // If so, we'll force this character to be added to the WXIS URL,
     // as the 'construir_expressao()' or 'urlencode()' function may be removing it.
     $tem_truncagem = (strpos($termo_livre, '$') !== false);
-    $sufixo_truncagem = $tem_truncagem ? '$' : '';
 
     // Uso do Helper 1
     $busqueda = montarExpressaoBusca($Expresion, $Expr_facetas);
+
+    // Not when the expression already ends with "$": "$" alone became "$$" and found nothing
+    $sufixo_truncagem = ($tem_truncagem && substr(trim($busqueda), -1) !== '$') ? '$' : '';
 
     // Uso do Helper 2
     $totals_data = get_wxis_totals($bd_list, $db_path, $busqueda, $sufixo_truncagem);

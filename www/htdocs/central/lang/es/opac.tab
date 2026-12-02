@@ -644,3 +644,6 @@ cfg_opac_theme_help=Carpeta en opac/templates/. Los archivos que el tema no tien
 cfg_base_theme=Tema de la base de datos
 cfg_base_theme_opac=El mismo tema del OPAC
 cfg_base_theme_help=Las páginas de esta base usan este tema. En la búsqueda en todas las bases, los registros de esta base se muestran con las plantillas y formatos de este tema.
+cfg_show_all_records=Búsqueda sin término ("$") muestra todos los registros
+cfg_show_all_records_help=N: una búsqueda vacía o "$" pide un término de búsqueda. Y muestra todos los registros de las bases, lo que es lento en bases grandes.
+front_type_search_term=Escriba una o más palabras para buscar.

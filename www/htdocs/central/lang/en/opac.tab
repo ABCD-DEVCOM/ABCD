@@ -644,3 +644,6 @@ cfg_opac_theme_help=Folder in opac/templates/. Files the theme does not have are
 cfg_base_theme=Theme of the database
 cfg_base_theme_opac=Same theme as the OPAC
 cfg_base_theme_help=Pages of this database use this theme. In the search of all databases, the records of this database are shown with the templates and formats of this theme.
+cfg_show_all_records=Search with no term ("$") lists all records
+cfg_show_all_records_help=N: an empty search or "$" asks for a search term. Y lists every record of the databases, which is slow on large databases.
+front_type_search_term=Type one or more words to search.
