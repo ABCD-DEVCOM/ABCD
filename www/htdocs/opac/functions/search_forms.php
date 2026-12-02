@@ -13,6 +13,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Created (OPAC themes, part 4: search forms)
+ *  2026-12-02 rogercgui opac_leave_base_data(): link to leave the selected database
  * -------------------------------------------------------------------------
  */
 
@@ -41,6 +42,63 @@ function opac_search_title_data(string $base, array $bd_list): array
         }
     }
     return ['mode' => 'base', 'title' => $bd_list[$base]["titulo"], 'collection' => $collection];
+}
+
+/**
+ * Link that leaves the selected database and goes back to all of them.
+ *
+ * Not offered when $opac_strict_mode is on (the institution keeps each
+ * database apart) or when the OPAC has only one database. ctx and lang are
+ * kept. On the results page the same search runs again in all databases;
+ * on the other pages the link goes to the home page.
+ *
+ * @return array|null ['title' => database title, 'url'] or null
+ */
+function opac_leave_base_data(string $base): ?array
+{
+    global $bd_list, $opac_strict_mode, $actualScript, $actual_context;
+
+    if ($base == "" || !is_array($bd_list) || count($bd_list) < 2) {
+        return null;
+    }
+    if (isset($opac_strict_mode) && $opac_strict_mode == true) {
+        return null;
+    }
+
+    // Database of a collection (col:C[marc])
+    $key = $base;
+    if (strpos($base, 'col:') === 0 && preg_match('/\[(.*?)\]/', $base, $match) == 1) {
+        $key = $match[1];
+    }
+    if (!isset($bd_list[$key])) {
+        return null;
+    }
+
+    $keep = [];
+    if (($actualScript ?? '') == 'buscar_integrada.php') {
+        // Same search, without what ties it to the database or to a page of results
+        $drop = ['base', 'coleccion', 'indice_base', 'Formato', 'modo', 'desde', 'pagina', 'count',
+                 'Mfn', 'mfn', 'cipar', 'db_path', 'target_db', 'existencias', 'ctx', 'lang'];
+        foreach (array_merge($_GET, $_POST) as $name => $value) {
+            if (!in_array($name, $drop, true)) {
+                $keep[$name] = $value;
+            }
+        }
+    }
+
+    $params = [];
+    if (isset($_REQUEST['lang']) && $_REQUEST['lang'] != "") {
+        $params['lang'] = $_REQUEST['lang'];
+    }
+    if (isset($actual_context) && $actual_context != "") {
+        $params['ctx'] = $actual_context;
+    }
+    $params['modo'] = 'integrado';
+
+    return [
+        'title' => $bd_list[$key]['titulo'],
+        'url'   => './?' . http_build_query($params + $keep),
+    ];
 }
 
 /**

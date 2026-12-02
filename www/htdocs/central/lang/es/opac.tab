@@ -647,3 +647,4 @@ cfg_base_theme_help=Las páginas de esta base usan este tema. En la búsqueda en
 cfg_show_all_records=Búsqueda sin término ("$") muestra todos los registros
 cfg_show_all_records_help=N: una búsqueda vacía o "$" pide un término de búsqueda. Y muestra todos los registros de las bases, lo que es lento en bases grandes.
 front_type_search_term=Escriba una o más palabras para buscar.
+front_leave_base=Buscar en todos los acervos

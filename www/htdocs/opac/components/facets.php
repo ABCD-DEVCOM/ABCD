@@ -18,6 +18,7 @@
  *  2026-11-29 rogercgui Performance: one WXIS call per database for all facets (was one per facet).
  *  2026-11-29 rogercgui Performance: facets cached per search (RELEVANCE_CACHE_ENABLED/TTL).
  *  2026-11-30 rogercgui Counting moved to functions/facets.php, HTML to the theme (OPAC themes, part 4).
+ *  2026-12-02 rogercgui Selected database shown with the terms; it can be removed (not in strict mode).
  * -------------------------------------------------------------------------
  */
 
@@ -31,6 +32,7 @@ if (function_exists('PresentarExpresion')) {
     $expresion = $query_terms['expresion'];
     render_template('partials/search/query_terms.php', $query_terms + [
         'link_logo' => $link_logo,
+        'leave_base' => opac_leave_base_data($_REQUEST['base'] ?? ''),
         'request'   => [
             'base'        => $_REQUEST['base'] ?? null,
             'lang'        => $_REQUEST['lang'] ?? null,

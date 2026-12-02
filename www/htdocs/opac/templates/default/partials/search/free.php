@@ -12,6 +12,7 @@
  *  Variables (components/search_free.php):
  *    $title          null (page has its own title) or opac_search_title_data()
  *    $base           current database ("" for all)
+ *    $leave_base     ['title', 'url'] of the link back to all databases, or null
  *    $show_form      false when the page hides the free search
  *    $ctx            context (ctx) or ""
  *    $request        db_path, Formato, indice_base, modo, coleccion, base (null when absent)
@@ -28,6 +29,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from components/search_free.php (OPAC themes, part 4)
+ *  2026-12-02 rogercgui Link to leave the selected database
  * -------------------------------------------------------------------------
  */
 
@@ -41,10 +43,15 @@ if ($title !== null) {
 	} else {
 		if ($base != "") {
 			if ($title['mode'] == 'base') {
-				echo "<h6 class=\"text-dark\">" . $title['title'] . "</h6>";
+				echo "<h6 class=\"text-dark\">" . $title['title'];
 				if ($title['collection'] !== null) {
 					echo " > <i>" . htmlspecialchars($title['collection'], ENT_QUOTES, 'UTF-8') . "</i>";
 				}
+				if ($leave_base !== null) {
+					echo " <a class=\"opac-leave-base small text-decoration-none ms-2\" href=\"" . htmlspecialchars($leave_base['url'], ENT_QUOTES, 'UTF-8') . "\">";
+					echo "<i class=\"fas fa-times\" aria-hidden=\"true\"></i> " . $msgstr["front_leave_base"] . "</a>";
+				}
+				echo "</h6>";
 			} else {
 				// Se a base não existe no array, exibe uma mensagem de erro
 				echo "<h6 class=\"text-danger\">Database '" . htmlspecialchars($base) . "' not available.</h6>";
