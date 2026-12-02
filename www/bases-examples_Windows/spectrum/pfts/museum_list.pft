@@ -1,0 +1,21 @@
+/* Museum format (results list): the object label. First public image of the
+   record (v821, file in collection/), typology, title, name of the object,
+   maker, date, material and accession number.
+   Used by the "museum" OPAC theme (RECORD_FORMAT in templates/museum/theme.def). */
+'<div class="museum-thumb" style="max-height:160px;overflow:hidden">',
+if v821[1]:'.jpg' or v821[1]:'.jpeg' or v821[1]:'.png' or v821[1]:'.gif' or v821[1]:'.webp' then
+  '<img src="viewer/show_image.php?image=',v821[1],'&base=',mstname,'" alt="" loading="lazy" style="max-width:100%" onerror="this.parentNode.classList.add(&#39;museum-noimg&#39;);this.remove()">'
+else
+  '<span class="museum-placeholder"><i class="far fa-image"></i></span>'
+fi,
+'</div>',
+'<div class="museum-label">',
+  if p(v060) then '<div class="museum-type">',v060[1],'</div>' fi,
+  '<div class="museum-title">',if p(v010) then v010[1] else v050[1] fi,'</div>',
+  if p(v010) and p(v050) then '<div class="museum-meta">',v050[1],'</div>' fi,
+  if p(v300) or p(v310) then '<div class="museum-maker">',if p(v300) then (v300+|; |) else v310[1] fi,'</div>' fi,
+  if p(v330) or p(v200) then
+    '<div class="museum-meta">',v330[1],if p(v330) and p(v200) then ' &middot; ' fi,(v200+|, |),'</div>'
+  fi,
+  if p(v002) then '<div class="museum-acc">',v002[1],'</div>' fi,
+'</div>'
