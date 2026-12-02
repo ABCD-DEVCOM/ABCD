@@ -18,6 +18,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Created (OPAC themes, part 3: results list)
+ *  2026-12-01 rogercgui Card frame with the theme of the database of the record (OPAC themes, part 7c)
  * -------------------------------------------------------------------------
  */
 
@@ -43,7 +44,8 @@ function opac_card_pft($base, $Formato, $num_registro, $pontuacao, $restriction_
     // PERFORMANCE: the restriction value comes first, on a marker line, in the same call.
     $pft_restricao = ($restriction_tag !== '') ? "'@@RESTRICTION@@'," . $restriction_tag . ",'@@'/," : "";
 
-    return $pft_restricao . render_template('partials/results/card_pft.php', [
+    // Frame of the card from the theme of the database of the record, when it has one
+    return $pft_restricao . render_record_template($base, 'partials/results/card_pft.php', [
         'num_registro'   => $num_registro,
         'buttons_pft'    => $AllButtons,
         'content_pft'    => $caminho_pft_conteudo,

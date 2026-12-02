@@ -1,0 +1,125 @@
+/*
+ * Album theme: records (cards of the results and record details).
+ * Loaded by the album theme (theme.css) and, when a database uses the
+ * album theme, on the pages of all databases (integrated search).
+ */
+
+/* Card: image on the left in a list of other records */
+.album-card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.album-card .album-body {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+}
+
+.album-card .album-thumb {
+    flex: 0 0 160px;
+    height: 160px;
+    max-height: none !important;
+    border-radius: 0.5rem;
+    background: #eef0f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.album-card .album-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Record without image, or image that did not load */
+.album-card .album-placeholder,
+.album-card .album-thumb.album-noimg::before {
+    font-family: "Font Awesome 5 Free", "Font Awesome 6 Free";
+    font-weight: 400;
+    font-size: 2.5rem;
+    color: #b8bec7;
+}
+
+.album-card .album-thumb.album-noimg::before {
+    content: "\f03e";
+}
+
+.album-card .album-title {
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.album-card .album-meta {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.album-card .album-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    background: transparent;
+}
+
+.album-card .album-bar .btn-group {
+    margin-left: auto;
+}
+
+.album-card .album-bar .btn-sm {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
+}
+
+.album-card .album-bar .open-detail-modal {
+    white-space: nowrap;
+    margin-right: 0 !important;
+}
+
+.album-card .album-num {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-right: 0.25rem;
+}
+
+/* Record details: gallery */
+.album-detail .album-gallery {
+    margin: 1rem 0;
+}
+
+.album-detail .album-figure {
+    margin: 0;
+}
+
+.album-detail .album-figure img {
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.album-detail .album-figure figcaption {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.35rem;
+}
+
+.album-detail .album-detail-data {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+.album-detail .album-detail-data dd {
+    margin: 0;
+}
+
+/* Dark mode of the OPAC */
+.dark-mode .album-card .album-thumb {
+    background: #2b3035;
+}

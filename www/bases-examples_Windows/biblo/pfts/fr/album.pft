@@ -1,0 +1,23 @@
+/* Album format (record details): all the images of the record (v800: file name, with
+   the caption in ^d; occurrences without file name are left out) and the main data. Used by the "album" OPAC theme
+   (RECORD_DETAIL_FORMAT in templates/album/theme.def). */
+'<div class="album-detail">',
+'<h3 class="album-detail-title">',v18,'</h3>',
+if p(v800) then
+  '<div class="album-gallery" aria-label="Images de la notice" style="display:flex;flex-wrap:wrap;gap:1rem">',
+  (if p(v800^*) and v800^*<>v800^d then
+    '<figure class="album-figure" style="max-width:100%">',
+    '<a href="viewer/show_image.php?image=/imagen/',v800^*,'&base=',mstname,'" target="_blank">',
+    '<img src="viewer/show_image.php?image=/imagen/',v800^*,'&base=',mstname,'" alt="',v800^d,'" loading="lazy" style="max-width:100%;max-height:480px">',
+    '</a>',
+    if p(v800^d) then '<figcaption>',v800^d,'</figcaption>' fi,
+    '</figure>'
+  fi),
+  '</div>'
+fi,
+'<dl class="album-detail-data">',
+if p(v16) then '<dt>Auteur</dt><dd>',(v16^*+|; |),'</dd>' fi,
+if p(v43) then '<dt>Date</dt><dd>',v43,'</dd>' fi,
+if p(v64) then '<dt>Langue</dt><dd>',(v64+|; |),'</dd>' fi,
+'</dl>',
+'</div>'

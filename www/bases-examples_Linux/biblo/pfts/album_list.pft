@@ -1,0 +1,15 @@
+/* Album format (results list): first image of the record (v800: file name
+   in collection/imagen) and title.
+   Used by the "album" OPAC theme (RECORD_FORMAT in templates/album/theme.def). */
+'<div class="album-thumb" style="max-height:240px;overflow:hidden">',
+if p(v800) and v800[1]^*<>v800[1]^d then
+  '<img src="viewer/show_image.php?image=/imagen/',v800[1]^*,'&base=',mstname,'" alt="" loading="lazy" style="max-width:100%" onerror="this.parentNode.classList.add(&#39;album-noimg&#39;);this.remove()">'
+else
+  '<span class="album-placeholder"><i class="far fa-image"></i></span>'
+fi,
+'</div>',
+'<div class="album-caption">',
+  '<div class="album-title">',v18,'</div>',
+  if p(v16) then '<div class="album-meta">',v16[1]^*,'</div>' fi,
+  if p(v43) then '<div class="album-meta">',v43,'</div>' fi,
+'</div>'

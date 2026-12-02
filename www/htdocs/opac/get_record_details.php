@@ -14,6 +14,7 @@
  * 2025-11-09 rogercgui Added detailed logging for debugging
  * 2025-11-11 rogercgui Fixed cache key to include requested format
  * 2026-12-01 rogercgui Cache key includes the theme (RECORD_DETAIL_FORMAT, OPAC themes part 7)
+ * 2026-12-01 rogercgui Response includes activeFormat (OPAC themes part 7c)
  * 2026-09-29 rogercgui Added a hook for additional action buttons if the function exists.
  * 2026-12-01 rogercgui Formats, content and toolbar moved to functions/record_details.php;
  *                      HTML moved to templates/default/partials/record/* (OPAC themes, part 5)
@@ -134,6 +135,7 @@ try {
     $formats = opac_record_formats($db_path, $base, $lang);
     $response['availableFormats'] = $formats['formats'];
     $active_format = opac_record_active_format($formats, $requested_format, $base);
+    $response['activeFormat'] = $active_format; // the format shown (buttons of the modal and of the permalink)
 
     // 2. Content of the record in that format
     $record = opac_record_content($base, $mfn, $active_format, $lang);

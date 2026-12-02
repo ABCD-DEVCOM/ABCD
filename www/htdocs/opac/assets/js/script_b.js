@@ -1592,7 +1592,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (modalFormatSelectorContainer && data.availableFormats && data.availableFormats.length > 0) {
 
 				// Determina qual formato está ativo (o solicitado ou o padrão)
-				let activeFormat = formato;
+				let activeFormat = formato || data.activeFormat; // activeFormat: chosen by the server (theme or default)
 				if (!activeFormat && data.availableFormats.length > 0) {
 					const defaultFormatFromBackend = data.availableFormats.find(fmt => fmt.is_default === true);
 					if (defaultFormatFromBackend) {
