@@ -17,6 +17,7 @@
  *  2026-03-24 rogercgui Change the layout to make it look more balanced; Create a valid conditional for the search button.
  *  2026-06-16 rogercgui Added a UX fix to allow the URL to open the index menu by default if requested.
  *  2026-11-30 rogercgui HTML moved to the theme; files read in functions/search_forms.php (OPAC themes, part 4)
+ *  2026-12-02 rogercgui Link to leave the selected database (not in strict mode)
  * -------------------------------------------------------------------------
  */
 
@@ -40,6 +41,7 @@ $free_search = [
 	'title'     => $search_title,
 	'base'      => $base,
 	'show_form' => $show_free_search,
+	'leave_base' => ($search_title !== null && $search_title['mode'] == 'base') ? opac_leave_base_data($base) : null,
 ];
 
 if ($show_free_search) {

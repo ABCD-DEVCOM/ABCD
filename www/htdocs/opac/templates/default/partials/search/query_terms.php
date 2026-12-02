@@ -10,11 +10,13 @@
  *            one can be removed) and the form to add free terms.
  *
  *  Variables (components/facets.php): $terms (list of ['raw', 'display']),
- *  $expresion, $link_logo, $request (base, lang, indice_base; null when absent).
+ *  $expresion, $link_logo, $request (base, lang, indice_base; null when absent),
+ *  $leave_base (['title', 'url'] of the selected database, or null).
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from components/facets.php (OPAC themes, part 4)
+ *  2026-12-02 rogercgui Selected database as a removable term
  * -------------------------------------------------------------------------
  */
 ?>
@@ -23,6 +25,13 @@
 
     <div id="termosAtivos" class="mb-3" data-link-inicial="<?php echo htmlspecialchars($link_logo); ?>">
         <?php
+        // Selected database: the link runs the same search in all databases
+        if ($leave_base !== null) {
+            echo "<a class='btn btn-outline-secondary btn-sm me-1 mb-1 termo-base' href='" . htmlspecialchars($leave_base['url'], ENT_QUOTES, 'UTF-8') . "' title='" . htmlspecialchars($msgstr['front_leave_base'], ENT_QUOTES, 'UTF-8') . "'>";
+            echo "<i class='fas fa-database' aria-hidden='true'></i> " . htmlspecialchars($leave_base['title'], ENT_QUOTES, 'UTF-8');
+            echo " <span aria-hidden='true'>&times;</span></a>";
+        }
+
         // Each button removes its term (removerTermo() uses the term as it is in the expression)
         foreach ($terms as $term) {
             echo "<button type='button' class='btn btn-outline-primary btn-sm mr-1 mb-1 termo' onclick='removerTermo(\"" . htmlspecialchars($term['raw'], ENT_QUOTES, 'UTF-8') . "\")'>";

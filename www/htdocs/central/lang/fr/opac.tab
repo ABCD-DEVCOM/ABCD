@@ -647,3 +647,4 @@ cfg_base_theme_help=Les pages de cette base utilisent ce thème. Dans la recherc
 cfg_show_all_records=Recherche sans terme ("$") affiche toutes les notices
 cfg_show_all_records_help=N : une recherche vide ou "$" demande un terme de recherche. Y affiche toutes les notices des bases, ce qui est lent sur les grandes bases.
 front_type_search_term=Saisissez un ou plusieurs mots pour rechercher.
+front_leave_base=Chercher dans tous les catalogues
