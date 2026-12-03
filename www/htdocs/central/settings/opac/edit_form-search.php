@@ -8,6 +8,7 @@
 * CHANGE LOG:
 * 2026-08-29 Refactored table UI (no hidden rows, inline action buttons, DOM reindexing). 
 *            Added protection to disable row manipulation when configuring Free Search.
+* 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/search-forms";
@@ -285,28 +286,6 @@ function Entrada($iD, $name, $lang, $file, $base)
 ?>
 
 <script>
-	function moveRow(btn, direction) {
-		var row = btn.closest("tr");
-		var tbody = row.parentNode;
-		if (direction === -1 && row.previousElementSibling) {
-			tbody.insertBefore(row, row.previousElementSibling);
-		} else if (direction === 1 && row.nextElementSibling) {
-			tbody.insertBefore(row.nextElementSibling, row);
-		}
-	}
-
-	function deleteRow(btn) {
-		if (confirm("<?php echo $msgstr['are_you_sure'] ?? 'Are you sure?'; ?>")) {
-			btn.closest("tr").remove();
-		}
-	}
-
-	function duplicateRow(btn) {
-		var row = btn.closest("tr");
-		var clone = row.cloneNode(true);
-		row.parentNode.insertBefore(clone, row.nextSibling);
-	}
-
 	function addRowSearch(tbodyId) {
 		var tbody = document.getElementById(tbodyId);
 		var tr = document.createElement("tr");

@@ -199,34 +199,6 @@ if (isset($_REQUEST["base"]) && $_REQUEST["base"] == "META") {
 </div>
 
 <script>
-	function moveRow(btn, direction) {
-		var row = btn.closest("tr");
-		var tbody = row.parentNode;
-		if (direction === -1 && row.previousElementSibling) {
-			tbody.insertBefore(row, row.previousElementSibling);
-		} else if (direction === 1 && row.nextElementSibling) {
-			tbody.insertBefore(row.nextElementSibling, row);
-		}
-	}
-
-	function deleteRow(btn) {
-		if (confirm("<?php echo $msgstr['are_you_sure'] ?? 'Tem certeza?'; ?>")) {
-			btn.closest("tr").remove();
-		}
-	}
-
-	function duplicateRow(btn) {
-		var row = btn.closest("tr");
-		var clone = row.cloneNode(true);
-
-		var selects = row.querySelectorAll("select");
-		var cloneSelects = clone.querySelectorAll("select");
-		for (var i = 0; i < selects.length; i++) {
-			cloneSelects[i].value = selects[i].value;
-		}
-		row.parentNode.insertBefore(clone, row.nextSibling);
-	}
-
 	function addRowAlpha(tbodyId) {
 		var tbody = document.getElementById(tbodyId);
 		var tr = document.createElement("tr");

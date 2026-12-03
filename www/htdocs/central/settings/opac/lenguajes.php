@@ -1,63 +1,72 @@
 <?php
+/*
+* @file        lenguajes.php
+* @description Languages offered by the OPAC (opac_conf/<lang>/lang.tab), in
+*              the order of the language selector. One line per language:
+*              code=Name.
+* CHANGE LOG:
+* 2026-12-03 rogercgui Editable table of the settings (order, delete, add
+*                      line); codes that are not language codes are not saved.
+*/
 include("conf_opac_top.php");
-
-// =================================================================
-// LÓGICA DE SALVAMENTO (MOVIDA PARA O TOPO)
-// =================================================================
-$update_message = ""; // Variável para feedback
-if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Actualizar") {
-	$cod_idioma = [];
-	$nom_idioma = [];
-	foreach ($_REQUEST as $var => $value) {
-		if (trim($value) != "") {
-			$code = explode("_", $var);
-			if ($code[0] == "conf") {
-				if ($code[1] == "lc") {
-					if (!isset($cod_idioma[$code[2]])) {
-						$cod_idioma[$code[2]] = $value;
-					}
-				} else {
-					if (!isset($nom_idioma[$code[2]])) {
-						$nom_idioma[$code[2]] = $value;
-					}
-				}
-			}
-		}
-	}
-
-	$file_update = $db_path . "opac_conf/" . $_REQUEST["lang"] . "/lang.tab";
-
-	$saved_content = ""; // Para capturar o que será salvo
-	$fout = fopen($file_update, "w");
-	foreach ($cod_idioma as $key => $value) {
-		// Evita salvar linhas vazias se o usuário apagar
-		if (trim($value) == "" && trim($nom_idioma[$key]) == "") {
-			continue;
-		}
-		$data_src = $value . "=" . $nom_idioma[$key] . "\n";
-		$enc = mb_detect_encoding($data_src);
-		$data = mb_convert_encoding($data_src, "UTF-8", $enc);
-		fwrite($fout, $data);
-		$saved_content .= $value . "=" . $nom_idioma[$key] . "<br>";
-	}
-	fclose($fout);
-
-	// Define a mensagem de sucesso
-	$update_message = "
-    <div class='alert success'>
-		" . $msgstr["updated"] . "
-		<pre>" . $file_update . "</pre>
-	</div>
-	<pre><code>" . $saved_content . "</code></pre>";
-
-	// NÃO usamos die; mais
-}
-// =================================================================
-// FIM DA LÓGICA DE SALVAMENTO
-// =================================================================
-
 $wiki_help = "OPAC-ABCD_configuraci%C3%B3n#Idiomas_disponibles";
 include "../../common/inc_div-helper.php";
+
+$lang_tab = $db_path . "opac_conf/" . $lang . "/lang.tab";
+$update_message = "";
+
+if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Actualizar") {
+	$languages = [];
+	foreach ($_POST as $var => $value) {
+		if (is_string($value) and preg_match('/^conf_(lc|ln)_(\d+)$/', $var, $m)) {
+			$languages[(int) $m[2]][$m[1]] = trim(str_replace(["\r", "\n", "="], " ", $value));
+		}
+	}
+	ksort($languages);
+	$out = "";
+	$invalid = [];
+	foreach ($languages as $l) {
+		$code = $l["lc"] ?? "";
+		$name = $l["ln"] ?? "";
+		if ($code == "" and $name == "") continue;
+		if (!opac_cfg_valid_lang($code)) {
+			$invalid[] = $code . "=" . $name;
+			continue;
+		}
+		if ($name == "") $name = $code;
+		$out .= $code . "=" . $name . "\n";
+	}
+	// lang.tab is UTF-8 (a page in ISO-8859-1 sends ISO-8859-1)
+	if (!mb_check_encoding($out, "UTF-8")) $out = mb_convert_encoding($out, "UTF-8", "ISO-8859-1");
+	if (file_put_contents($lang_tab, $out) !== false) {
+		$update_message = "<div class=\"alert success\">opac_conf/" . htmlspecialchars($lang) . "/lang.tab " . $msgstr["updated"] . "</div>";
+	} else {
+		$update_message = "<div class=\"alert error\">" . htmlspecialchars($lang_tab) . "</div>";
+	}
+	if (!empty($invalid)) {
+		$update_message .= "<div class=\"alert error\">" . $msgstr["cfg_lang_invalid_code"] . " " . htmlspecialchars(implode(", ", $invalid)) . "</div>";
+	}
+}
+
+$rows = [];
+$fp = file_get_contents_utf8($lang_tab);
+if ($fp) {
+	foreach ($fp as $value) {
+		if (trim($value) == "") continue;
+		$l = explode('=', $value, 2);
+		$rows[] = [trim($l[0]), trim($l[1] ?? "")];
+	}
+}
+
+/** One row of the table; $row null = empty row (template) */
+function lenguajes_row($row)
+{
+	echo "<tr>";
+	echo "<td><input type=\"text\" data-name=\"conf_lc_{n}\" size=\"6\" value=\"" . htmlspecialchars($row ? $row[0] : "") . "\" placeholder=\"pt, es_AR\"></td>";
+	echo "<td><input type=\"text\" class=\"col\" data-name=\"conf_ln_{n}\" value=\"" . htmlspecialchars($row ? $row[1] : "") . "\"></td>";
+	echo "<td style=\"text-align:center; white-space:nowrap\">" . opac_cfg_row_buttons(['up', 'down', 'delete']) . "</td>";
+	echo "</tr>\n";
+}
 ?>
 
 <script>
@@ -69,59 +78,29 @@ include "../../common/inc_div-helper.php";
 		<?php include("conf_opac_menu.php"); ?>
 	</div>
 	<div class="formContent col-9 m-2">
-
-		<?php
-		// Exibe a mensagem de sucesso/erro AQUI, dentro do layout
-		if (!empty($update_message)) echo $update_message;
-		?>
+		<h3><?php echo $msgstr["available_languages"]; ?></h3>
+		<code><?php echo htmlspecialchars($lang_tab); ?></code>
+		<hr>
+		<?php echo $update_message; ?>
 
 		<form name="actualizar" method="post">
-
-			<?php
-			$ix = 0;
-			$lang_tab = $db_path . "opac_conf/" . $_REQUEST["lang"] . "/lang.tab";
-			?>
-			<h3><?php echo $msgstr["available_languages"] . " &nbsp;"; ?><small>(<?php echo $lang_tab; ?>)</small></h3>
+			<input type="hidden" name="lang" value="<?php echo htmlspecialchars($lang); ?>">
+			<input type="hidden" name="Opcion" value="Actualizar">
 			<table class="table striped" id="lang_table">
 				<thead>
 					<tr>
-						<th><?php echo $msgstr["lang"]; ?></th>
+						<th class="col-2"><?php echo $msgstr["lang"]; ?></th>
 						<th><?php echo $msgstr["lang_n"]; ?></th>
-						<th></th>
+						<th style="text-align:center; white-space:nowrap"><?php echo $msgstr["cfg_actions"]; ?></th>
 					</tr>
 				</thead>
 				<tbody id="tbody_lang">
-					<?php
-					if (file_exists($lang_tab)) {
-						$fp = file($lang_tab, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-						foreach ($fp as $value) {
-							if (trim($value) != "") {
-								$l = explode('=', $value);
-								$ix = $ix + 1;
-								echo "<tr>";
-								echo "<td><input type=text name=conf_lc_" . $ix . " size=5 value=\"" . trim($l[0]) . "\"></td>";
-								echo "<td><input type=text name=conf_ln_" . $ix . " size=30 value=\"" . trim($l[1]) . "\"></td>";
-								echo "<td><button type='button' class='bt bt-red' onclick='removeDynamicRow(this)'><i class='fas fa-trash'></i></button></td>";
-								echo "</tr>";
-							}
-						}
-					}
-					?>
-					<tr id="template_row" style="display: none;">
-						<td><input type=text name=conf_lc_ROW_PLACEHOLDER size=5 value=""></td>
-						<td><input type=text name=conf_ln_ROW_PLACEHOLDER size=30 value=""></td>
-						<td><button type='button' class='bt bt-red' onclick='removeDynamicRow(this)'><i class='fas fa-trash'></i></button></td>
-					</tr>
+					<?php foreach ($rows as $row) lenguajes_row($row); ?>
+					<template><?php lenguajes_row(null); ?></template>
 				</tbody>
 			</table>
-			<div style="margin-top: 10px;">
-				<button type="button" class="bt-gray" onclick="addDynamicRow('tbody_lang', 'template_row', 'ROW_PLACEHOLDER')"><?php echo $msgstr["cfg_add_line"]; ?></button>
-			</div>
-
-			<input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"]; ?>">
-			<input type="hidden" name="Opcion" value="Actualizar">
-			<button type="submit" class="bt-green m-2"><?php echo $msgstr["save"]; ?></button>
-
+			<div style="margin-top: 10px;"><?php echo opac_cfg_add_row_button("tbody_lang"); ?></div>
+			<p><button type="submit" class="bt-green m-2"><i class="fas fa-save"></i> <?php echo $msgstr["save"]; ?></button></p>
 		</form>
 	</div>
 </div>

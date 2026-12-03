@@ -7,6 +7,7 @@
 *
 * CHANGE LOG:
 * 2023-03-05 rogercgui - Created the file and implemented get_available_alphabets() and get_dictionary_characters() functions.
+* 2026-12-03 rogercgui - opac_cfg_row_buttons(), opac_cfg_add_row_button() and opac_cfg_clean_value() for the editable tables.
 */
 
 
@@ -113,5 +114,47 @@ function file_get_contents_utf8($filepath)
     return preg_split('/[\r\n]+/', $content);
 }
 
+/**
+ * Buttons of a row of an editable table (pattern of facetas_cnf.php). The
+ * functions are in assets/js/opac_config.js.
+ *
+ * @param array $which buttons to show, in this order: up, down, copy, delete
+ * @return string HTML
+ */
+function opac_cfg_row_buttons(array $which = ['up', 'down', 'copy', 'delete']): string
+{
+	global $msgstr;
+	$buttons = [
+		'up'     => "<button type=\"button\" class=\"bt bt-gray\" title=\"" . htmlspecialchars($msgstr["cfg_move_up"] ?? "Move up") . "\" onclick=\"moveRow(this, -1)\"><i class=\"fas fa-arrow-up\"></i></button>",
+		'down'   => "<button type=\"button\" class=\"bt bt-gray\" title=\"" . htmlspecialchars($msgstr["cfg_move_down"] ?? "Move down") . "\" onclick=\"moveRow(this, 1)\"><i class=\"fas fa-arrow-down\"></i></button>",
+		'copy'   => "<button type=\"button\" class=\"bt bt-blue\" title=\"" . htmlspecialchars($msgstr["cfg_duplicate"] ?? "Duplicate") . "\" onclick=\"duplicateRow(this)\"><i class=\"far fa-copy\"></i></button>",
+		'delete' => "<button type=\"button\" class=\"bt bt-red\" title=\"" . htmlspecialchars($msgstr["cfg_delete"] ?? "Delete") . "\" onclick=\"deleteRow(this)\"><i class=\"fas fa-trash-alt\"></i></button>",
+	];
+	$html = [];
+	foreach ($which as $name) {
+		if (isset($buttons[$name])) $html[] = $buttons[$name];
+	}
+	return implode(" ", $html);
+}
 
-?>
+/**
+ * "Add line" button: adds to the table the row of its <template>.
+ *
+ * @param string $target id of the tbody (or container) that has the <template>
+ * @param string $label  text of the button (default: cfg_add_line)
+ */
+function opac_cfg_add_row_button(string $target, string $label = ""): string
+{
+	global $msgstr;
+	if ($label === "") $label = $msgstr["cfg_add_line"] ?? "Add line";
+	return "<button type=\"button\" class=\"bt bt-gray\" onclick=\"addRowFromTemplate('" . htmlspecialchars($target) . "')\"><i class=\"fas fa-plus\"></i> " . htmlspecialchars($label) . "</button>";
+}
+
+/**
+ * A value saved in a line of a .info/.tab file: one line, without the
+ * separator "|".
+ */
+function opac_cfg_clean_value($value): string
+{
+	return trim(str_replace(["\r", "\n", "|"], [" ", " ", "/"], (string) $value));
+}

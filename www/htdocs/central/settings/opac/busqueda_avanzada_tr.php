@@ -7,6 +7,7 @@
 * 
 * CHANGE LOG:
 * 2026-08-29 Fixes file path for colecciones.tab, refactored to DOM-based table.
+* 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
 */
 include("conf_opac_top.php");
 $wiki_help = "index.php?desde=help&title=OPAC-ABCD_configuraci%C3%B3n_avanzada#B.C3.BAsqueda_avanzada_-_Tipos_de_registro";
@@ -169,28 +170,6 @@ function Entrada($base, $name, $lang, $file, $nombre_c, $TM)
 ?>
 
 <script>
-	function moveRow(btn, direction) {
-		var row = btn.closest("tr");
-		var tbody = row.parentNode;
-		if (direction === -1 && row.previousElementSibling) {
-			tbody.insertBefore(row, row.previousElementSibling);
-		} else if (direction === 1 && row.nextElementSibling) {
-			tbody.insertBefore(row.nextElementSibling, row);
-		}
-	}
-
-	function deleteRow(btn) {
-		if (confirm("<?php echo $msgstr['are_you_sure'] ?? 'Tem certeza?'; ?>")) {
-			btn.closest("tr").remove();
-		}
-	}
-
-	function duplicateRow(btn) {
-		var row = btn.closest("tr");
-		var clone = row.cloneNode(true);
-		row.parentNode.insertBefore(clone, row.nextSibling);
-	}
-
 	function addRowBusquedaAvanzada(tbodyId) {
 		var tbody = document.getElementById(tbodyId);
 		var tr = document.createElement("tr");

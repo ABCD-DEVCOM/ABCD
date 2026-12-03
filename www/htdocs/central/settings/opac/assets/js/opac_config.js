@@ -204,3 +204,90 @@ document.addEventListener("DOMContentLoaded", function () {
         opacCsrfAdd(event.target);
     }, true);
 })();
+
+// Editable tables of the settings pages (one row per line of the file):
+// buttons ▲ ▼ (moveRow), copy (duplicateRow), delete (deleteRow) and
+// "Add line" (addRowFromTemplate). Fields named with data-name get their
+// names when the form is sent: {n} is the position of the row in its table
+// and {s} the position of its block (data-section), so the file is saved in
+// the order shown on the screen.
+function moveRow(btn, direction) {
+    var row = btn.closest("tr, [data-section]");
+    var parent = row.parentNode;
+    if (direction === -1 && row.previousElementSibling && !row.previousElementSibling.matches("template")) {
+        parent.insertBefore(row, row.previousElementSibling);
+    } else if (direction === 1 && row.nextElementSibling && !row.nextElementSibling.matches("template")) {
+        parent.insertBefore(row.nextElementSibling, row);
+    }
+}
+
+function deleteRow(btn) {
+    var meta = document.querySelector('meta[name="opac-confirm-delete"]');
+    var question = meta ? meta.getAttribute("content") : "Are you sure?";
+    if (confirm(question)) {
+        btn.closest("tr, [data-section]").remove();
+    }
+}
+
+function duplicateRow(btn) {
+    var row = btn.closest("tr");
+    var clone = row.cloneNode(true);
+    var selects = row.querySelectorAll("select");
+    var cloneSelects = clone.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+        cloneSelects[i].value = selects[i].value;
+    }
+    // A radio of the copy would take the choice of the original row
+    clone.querySelectorAll("input[type='radio']").forEach(function (radio) {
+        radio.checked = false;
+    });
+    row.parentNode.insertBefore(clone, row.nextSibling);
+}
+
+/**
+ * Adds to the table (tbody, or any container) the content of a <template>.
+ * @param {string|HTMLElement} target   id of the container, or the container
+ * @param {string}             template id of the <template>; by default the
+ *                                      first <template> inside the container
+ */
+function addRowFromTemplate(target, template) {
+    var box = typeof target === "string" ? document.getElementById(target) : target;
+    if (!box) return null;
+    var tpl = template ? document.getElementById(template) : box.querySelector("template");
+    if (!tpl) return null;
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    // Before the <template> when it is in the same container, so the new
+    // row can be moved like the others
+    box.insertBefore(node, tpl.parentNode === box ? tpl : null);
+    var field = node.querySelector("input[type='text'], input:not([type]), select, textarea");
+    if (field) field.focus();
+    return node;
+}
+
+function opacReindexRows(form) {
+    if (!form || !form.querySelectorAll) return;
+    form.querySelectorAll("[data-name]").forEach(function (field) {
+        if (field.closest("template")) return;
+        var row = field.closest("tr");
+        var block = field.closest("[data-section]");
+        var n = 0, s = 0, el;
+        if (row) {
+            for (el = row; el; el = el.previousElementSibling) if (el.tagName === "TR") n++;
+        }
+        if (block) {
+            for (el = block; el; el = el.previousElementSibling) if (el.hasAttribute("data-section")) s++;
+        }
+        field.name = field.getAttribute("data-name").replace("{n}", n).replace("{s}", s);
+    });
+}
+
+(function () {
+    var nativeSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function () {
+        opacReindexRows(this);
+        return nativeSubmit.apply(this, arguments);
+    };
+    document.addEventListener("submit", function (event) {
+        opacReindexRows(event.target);
+    }, true);
+})();

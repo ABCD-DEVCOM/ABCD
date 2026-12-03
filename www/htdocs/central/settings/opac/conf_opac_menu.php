@@ -55,7 +55,6 @@ function getActiveClass($script, $base = '', $o_conf = '')
 		<li class="<?php echo getActiveClass('presentacion.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/presentacion.php')"><?php echo $msgstr["pagina_presentacion"]; ?></a></li>
 		<li class="<?php echo getActiveClass('pagina_inicio.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/pagina_inicio.php')"><?php echo $msgstr["first_page"] ?></a></li>
 		<li class="<?php echo getActiveClass('footer_cfg.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/footer_cfg.php')"><?php echo $msgstr["cfg_footer"] ?></a></li>
-		<li class="<?php echo getActiveClass('sidebar_menu.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/sidebar_menu.php')"><?php echo $msgstr["sidebar_menu"] ?></a></li>
 		<li class="<?php echo getActiveClass('horizontal_menu.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/horizontal_menu.php')"><?php echo $msgstr["horizontal_menu"] ?></a></li>
 	</div>
 

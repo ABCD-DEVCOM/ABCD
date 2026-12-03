@@ -7,6 +7,8 @@
 * 
 * CHANGE LOG:
 * 2026-08-29 Refactored to remove hidden rows and use DOM-based dynamic table management
+* 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
+* 2026-12-03 rogercgui The table form is no longer inside the form "indices" (a form inside a form is ignored by the browser, so the rows were not renumbered when saved)
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/record-types";
@@ -66,8 +68,6 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 
 		<?php if (!empty($update_message)) echo $update_message; ?>
 
-		<form name="indices" method="post">
-			<input type="hidden" name="db_path" value="<?php echo $db_path; ?>">
 			<?php
 			if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"] != "Guardar") {
 				$archivo = $db_path . "opac_conf/$lang/bases.dat";
@@ -86,7 +86,6 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 				}
 			}
 			?>
-		</form>
 	</div>
 </div>
 
@@ -213,28 +212,6 @@ function Entrada($iD, $name, $lang, $file, $base)
 ?>
 
 <script>
-	function moveRow(btn, direction) {
-		var row = btn.closest("tr");
-		var tbody = row.parentNode;
-		if (direction === -1 && row.previousElementSibling) {
-			tbody.insertBefore(row, row.previousElementSibling);
-		} else if (direction === 1 && row.nextElementSibling) {
-			tbody.insertBefore(row.nextElementSibling, row);
-		}
-	}
-
-	function deleteRow(btn) {
-		if (confirm("<?php echo $msgstr['are_you_sure'] ?? 'Tem certeza?'; ?>")) {
-			btn.closest("tr").remove();
-		}
-	}
-
-	function duplicateRow(btn) {
-		var row = btn.closest("tr");
-		var clone = row.cloneNode(true);
-		row.parentNode.insertBefore(clone, row.nextSibling);
-	}
-
 	function addRowTipos(tbodyId) {
 		var tbody = document.getElementById(tbodyId);
 		var tr = document.createElement("tr");
