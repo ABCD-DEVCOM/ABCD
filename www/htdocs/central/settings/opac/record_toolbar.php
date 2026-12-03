@@ -1,4 +1,13 @@
 <?php
+/*
+* @file        record_toolbar.php
+* @description Buttons of the record toolbar (<base>/opac/<lang>/record_toolbar.tab,
+*              or opac_conf/<lang>/record_toolbar.tab for the meta-search).
+*              One line per button: name|Y/N|icon|label|extra; the OPAC shows
+*              them in the order of the file.
+* CHANGE LOG:
+* 2026-12-03 rogercgui Order of the buttons (▲ ▼), saved in the file.
+*/
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/toolbar";
 include "../../common/inc_div-helper.php";
@@ -78,14 +87,20 @@ if (isset($_REQUEST["Opcion"]) && $_REQUEST["Opcion"] == "Guardar") {
 	// --- 1. Salva o arquivo record_toolbar.tab (Lógica Original) ---
 	$fout = fopen($archivo_tab, "w");
 	$botones = ['print', 'iso', 'word', 'email', 'reserve', 'bookmark', 'permalink', 'copy'];
+	// Order of the table first, then the buttons not shown in the table
+	$ordem = [];
+	foreach ((array) ($_POST['order'] ?? []) as $boton) {
+		if (is_string($boton) and in_array($boton, $botones, true) and !in_array($boton, $ordem, true)) $ordem[] = $boton;
+	}
+	$botones = array_merge($ordem, array_diff($botones, $ordem));
 
 	foreach ($botones as $boton) {
 		$enabled = (isset($_REQUEST['enabled_' . $boton]) && $_REQUEST['enabled_' . $boton] == 'Y') ? 'Y' : 'N';
-		$icon    = $_REQUEST['icon_' . $boton] ?? $boton;
-		$label   = $_REQUEST['label_' . $boton] ?? ucfirst($boton);
+		$icon    = opac_cfg_clean_value($_REQUEST['icon_' . $boton] ?? $boton);
+		$label   = opac_cfg_clean_value($_REQUEST['label_' . $boton] ?? ucfirst($boton));
 
 		// O $extra é a TAG (ex: v1) vinda do campo 'extra_permalink'
-		$extra   = $_REQUEST['extra_' . $boton] ?? '';
+		$extra   = opac_cfg_clean_value($_REQUEST['extra_' . $boton] ?? '');
 
 		fwrite($fout, "$boton|$enabled|$icon|$label|$extra\n");
 	}
@@ -119,7 +134,7 @@ if (isset($_REQUEST["Opcion"]) && $_REQUEST["Opcion"] == "Guardar") {
 	// ===============================================
 	// CORREÇÃO: Define a variável da mensagem em vez de dar echo
 	// ===============================================
-	$update_message = "<div class='alert alert-success'>" . ($msgstr["updated"] ?? "Atualizado com sucesso!") . "</div>";
+	$update_message = "<div class='alert success'>" . ($msgstr["updated"] ?? "Atualizado com sucesso!") . "</div>";
 } // Fim do Opcion=Guardar
 
 
@@ -138,6 +153,7 @@ function render_form_row($button_name, $defaults, $config)
 	$extra   = $config[$button_name]['extra'] ?? $defaults['extra']; // Usado para a TAG (ex: v1)
 
 	echo '<tr>';
+	echo '<td valign="top" style="white-space:nowrap"><input type="hidden" name="order[]" value="' . $button_name . '">' . opac_cfg_row_buttons(['up', 'down']) . '</td>';
 	echo '<td valign="top"><strong>' . ucfirst($button_name) . '</strong></td>';
 	echo '<td valign="top"><input type="checkbox" name="enabled_' . $button_name . '" value="Y" ' . ($enabled ? 'checked' : '') . '></td>';
 	echo '<td valign="top"><input type="text" name="icon_' . $button_name . '" value="' . htmlspecialchars($icon) . '"></td>';
@@ -196,6 +212,7 @@ function ver_tabla_botones($archivo_tab)
 		<table class="table table-striped table-bordered">
 			<thead class="thead-light">
 				<tr>
+					<th><?php echo $msgstr["cfg_order"] ?? "Order"; ?></th>
 					<th><?php echo $msgstr["cfg_button"] ?? "Botão"; ?></th>
 					<th><?php echo $msgstr["cfg_enabled"] ?? "Habilitado"; ?></th>
 					<th><?php echo $msgstr["cfg_icon"] ?? "Ícone"; ?> (FontAwesome)</th>
@@ -205,15 +222,21 @@ function ver_tabla_botones($archivo_tab)
 			</thead>
 			<tbody>
 				<?php
-				// Renderiza cada linha do formulário
-				render_form_row('print',   ['icon' => 'print',     'label' => 'Imprimir',          'extra' => ''], $config_botones);
-				render_form_row('iso',     ['icon' => 'download',  'label' => 'Baixar ISO',        'extra' => ''], $config_botones);
-				render_form_row('word',    ['icon' => 'file-word', 'label' => 'MS Word',           'extra' => ''], $config_botones);
-				render_form_row('email',   ['icon' => 'envelope',  'label' => 'Enviar por email',    'extra' => ''], $config_botones);
-				render_form_row('reserve', ['icon' => 'book',      'label' => 'Reservar',          'extra' => ''], $config_botones);
-				//render_form_row('bookmark', ['icon' => 'bookmark', 'label' => 'Salvar seleção',      'extra' => ''], $config_botones);
-				//render_form_row('copy',    ['icon' => 'copy',      'label' => 'Copiar para...',    'extra' => ''], $config_botones);
-				render_form_row('permalink', ['icon' => 'link',     'label' => 'Permalink',         'extra' => 'v1'], $config_botones);
+				// Buttons of the table (bookmark and copy are not offered)
+				$defaults = [
+					'print'     => ['icon' => 'print',     'label' => 'Imprimir',         'extra' => ''],
+					'iso'       => ['icon' => 'download',  'label' => 'Baixar ISO',       'extra' => ''],
+					'word'      => ['icon' => 'file-word', 'label' => 'MS Word',          'extra' => ''],
+					'email'     => ['icon' => 'envelope',  'label' => 'Enviar por email', 'extra' => ''],
+					'reserve'   => ['icon' => 'book',      'label' => 'Reservar',         'extra' => ''],
+					'permalink' => ['icon' => 'link',      'label' => 'Permalink',        'extra' => 'v1'],
+				];
+				// Order of the file, then the buttons that are not in it
+				$order = array_values(array_intersect(array_keys($config_botones), array_keys($defaults)));
+				$order = array_merge($order, array_diff(array_keys($defaults), $order));
+				foreach ($order as $button_name) {
+					render_form_row($button_name, $defaults[$button_name], $config_botones);
+				}
 
 				?>
 			</tbody>

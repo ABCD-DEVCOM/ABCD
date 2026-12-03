@@ -7,6 +7,8 @@
 * 
 * CHANGE LOG:
 * 2026-08-29 Refactored to remove hidden rows and use DOM-based dynamic table management
+* 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
+* 2026-12-03 rogercgui The table form is no longer inside the form "indices" (a form inside a form is ignored by the browser, so the rows were not renumbered when saved)
 */
 include("conf_opac_top.php");
 
@@ -72,8 +74,6 @@ include "../../common/inc_div-helper.php";
 		}
 		?>
 
-		<form name="indices" method="post">
-			<input type="hidden" name="db_path" value="<?php echo $db_path; ?>">
 			<?php
 			$archivo_conf = $db_path . "opac_conf/" . $lang . "/bases.dat";
 			$fp = file_get_contents_utf8($archivo_conf);
@@ -92,7 +92,6 @@ include "../../common/inc_div-helper.php";
 				}
 			}
 			?>
-		</form>
 
 		<form name="copiarde" method="post">
 			<input type="hidden" name="db">
@@ -121,33 +120,6 @@ include "../../common/inc_div-helper.php";
 		var params = "scrollbars=auto,resizable=yes,status=no,location=no,toolbar=no,menubar=no,width=800,height=600,left=0,top=0";
 		var msgwin = window.open("editar_pft.php?Pft=" + Pft + "&base=<?php echo $_REQUEST["base"] . "&lang=" . $_REQUEST["lang"] . "&db_path=" . $_REQUEST["db_path"]; ?>", 'pft', params);
 		msgwin.focus();
-	}
-
-	function moveRow(btn, direction) {
-		var row = btn.closest("tr");
-		var tbody = row.parentNode;
-		if (direction === -1 && row.previousElementSibling) {
-			tbody.insertBefore(row, row.previousElementSibling);
-		} else if (direction === 1 && row.nextElementSibling) {
-			tbody.insertBefore(row.nextElementSibling, row);
-		}
-	}
-
-	function deleteRow(btn) {
-		if (confirm("<?php echo $msgstr['are_you_sure'] ?? 'Tem certeza?'; ?>")) {
-			btn.closest("tr").remove();
-		}
-	}
-
-	function duplicateRow(btn) {
-		var row = btn.closest("tr");
-		var clone = row.cloneNode(true);
-		// Uncheck radios in the clone to avoid layout conflicts before saving
-		var radios = clone.querySelectorAll("input[type='radio']");
-		radios.forEach(function(radio) {
-			radio.checked = false;
-		});
-		row.parentNode.insertBefore(clone, row.nextSibling);
 	}
 
 	function addRowFormatos(tbodyId) {

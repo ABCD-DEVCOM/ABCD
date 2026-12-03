@@ -14,6 +14,7 @@
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Created (OPAC themes, part 2: page layout)
  *  2026-12-02 rogercgui opac_theme_switch_data(): theme selector of the top bar
+ *  2026-12-03 rogercgui opac_footer_data(): icons of more social networks
  * -------------------------------------------------------------------------
  */
 
@@ -164,6 +165,14 @@ function opac_footer_data(string $db_path, string $lang): array
         'linkedin'  => "fab fa-linkedin-in",
         'youtube'   => "fab fa-youtube",
         'whatsapp'  => "fab fa-whatsapp",
+        'tiktok'    => "fab fa-tiktok",
+        'threads'   => "fab fa-threads",
+        'bluesky'   => "fab fa-bluesky",
+        'mastodon'  => "fab fa-mastodon",
+        'telegram'  => "fab fa-telegram",
+        'pinterest' => "fab fa-pinterest",
+        'flickr'    => "fab fa-flickr",
+        'github'    => "fab fa-github",
     ];
 
     $footer_file = $db_path . "opac_conf/" . $lang . "/footer.info";

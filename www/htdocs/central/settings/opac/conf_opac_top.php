@@ -12,6 +12,7 @@
 *                      codes are accepted in lang.
 * 2026-12-03 rogercgui Names used in file paths are checked and forms need the
 *                      token of the session (inc_security.php).
+* 2026-12-03 rogercgui Question of the delete button of the editable tables.
 */
 
 session_start();
@@ -54,6 +55,7 @@ $opac_cfg_not_saved = opac_cfg_csrf_guard();
 
 ?>
 <meta name="opac-csrf" content="<?php echo opac_cfg_csrf_token(); ?>">
+<meta name="opac-confirm-delete" content="<?php echo htmlspecialchars($msgstr["cfg_confirm_delete"] ?? "Delete this line?"); ?>">
 <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=<?php echo time(); ?>">
 <script src="assets/js/opac_config.js?v=<?php echo time(); ?>"></script>
 

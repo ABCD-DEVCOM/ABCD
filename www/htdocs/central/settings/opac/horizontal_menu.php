@@ -1,151 +1,106 @@
 <?php
+/*
+* @file        horizontal_menu.php
+* @description Links of the top menu of the OPAC (opac_conf/<lang>/menu.info).
+*              One line per link: Label|URL|Y (Y = open in a new window).
+* CHANGE LOG:
+* 2026-12-03 rogercgui Editable table of the settings (order, copy, delete,
+*                      add line); the form stays open after saving.
+*/
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/appearance/cms-layout#3-footer-and-header";
 include "../../common/inc_div-helper.php";
 
-// =================================================================
-// LÓGICA DE SALVAMENTO (MOVIDA PARA O TOPO)
-// =================================================================
-$update_message = ""; // Variável para feedback
-$lang = $_REQUEST["lang"]; // Define $lang
+$file = "menu.info";
+$path_file = $db_path . "opac_conf/" . $lang . "/" . $file;
+$update_message = "";
+
 if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
-	$archivo = $db_path . "opac_conf/$lang/" . $_REQUEST["file"];
-	$fout = fopen($archivo, "w");
-	$link = []; // Inicializa o array
-
-	foreach ($_REQUEST as $var => $value) {
-		$value = trim($value);
-		if ($value != "") { // Apenas processa se o valor não for vazio
-			$var = trim($var);
-			$x = explode('_', $var);
-			if ($x[0] == "lk") {
-				// $x[1] = 'nombre', 'link', ou 'nw'
-				// $x[2] = índice da linha (ex: 1, 2, ou timestamp)
-				$link[$x[2]][$x[1]] = $value;
-			}
+	$links = [];
+	foreach ($_POST as $var => $value) {
+		if (is_string($value) and preg_match('/^lk_(nombre|link|nw)_(\d+)$/', $var, $m)) {
+			$links[(int) $m[2]][$m[1]] = opac_cfg_clean_value($value);
 		}
 	}
-
-	if (is_array($link)) {
-		ksort($link); // Ordena pelas chaves (índices das linhas)
-		foreach ($link as $l) {
-			// Garante que o nome e o link existam para formar uma linha válida
-			if (isset($l["nombre"]) && isset($l["link"]) && trim($l["nombre"]) != "" && trim($l["link"]) != "") {
-				$salida = $l["nombre"] . "|" . $l["link"] . "|";
-				if (isset($l["nw"]) and $l["nw"] == "Y")
-					$salida .= $l["nw"];
-
-				fwrite($fout, $salida . "\n");
-			}
-		}
+	ksort($links);
+	$out = "";
+	foreach ($links as $l) {
+		$name = $l["nombre"] ?? "";
+		$url = $l["link"] ?? "";
+		if ($name == "" or $url == "") continue;
+		$out .= $name . "|" . $url . "|" . ((($l["nw"] ?? "") == "Y") ? "Y" : "") . "\n";
 	}
-	fclose($fout);
-
-	// Define a mensagem de sucesso
-	$update_message = "<h2 class=\"color-green\">" . "opac_conf/" . $lang . "/" . $_REQUEST["file"] . " " . $msgstr["updated"] . "</h2>";
+	if (file_put_contents($path_file, $out) !== false) {
+		$update_message = "<div class=\"alert success\">opac_conf/" . htmlspecialchars($lang . "/" . $file) . " " . $msgstr["updated"] . "</div>";
+	} else {
+		$update_message = "<div class=\"alert error\">" . htmlspecialchars($path_file) . "</div>";
+	}
 }
-// =================================================================
-// FIM DA LÓGICA DE SALVAMENTO
-// =================================================================
 
+$rows = [];
+$fp = file_get_contents_utf8($path_file);
+if ($fp) {
+	foreach ($fp as $value) {
+		$value = trim($value);
+		if ($value == "") continue;
+		$x = explode('|', $value);
+		$rows[] = [$x[0], $x[1] ?? "", (isset($x[2]) and trim($x[2]) == "Y")];
+	}
+}
+
+/** One row of the table; $row null = empty row (template) */
+function horizontal_menu_row($row)
+{
+	$name = $row ? $row[0] : "";
+	$url = $row ? $row[1] : "";
+	$nw = $row ? $row[2] : false;
+	echo "<tr>";
+	echo "<td><input type=\"text\" class=\"col\" data-name=\"lk_nombre_{n}\" value=\"" . htmlspecialchars($name) . "\"></td>";
+	echo "<td><input type=\"text\" class=\"col\" data-name=\"lk_link_{n}\" value=\"" . htmlspecialchars($url) . "\"></td>";
+	echo "<td style=\"text-align:center\"><input type=\"checkbox\" data-name=\"lk_nw_{n}\" value=\"Y\"" . ($nw ? " checked" : "") . "></td>";
+	echo "<td style=\"text-align:center; white-space:nowrap\">" . opac_cfg_row_buttons() . "</td>";
+	echo "</tr>\n";
+}
 ?>
 
 <script>
 	var idPage = "apariencia";
 </script>
 
-
 <div class="middle form row m-0">
 	<div class="formContent col-2 m-2 p-0">
 		<?php include("conf_opac_menu.php"); ?>
 	</div>
 	<div class="formContent col-9 m-2">
+		<h3><?php echo $msgstr["horizontal_menu"]; ?></h3>
+		<code><?php echo htmlspecialchars($path_file); ?></code>
+		<hr>
+		<?php echo $update_message; ?>
 
-		<?php
-		// Exibe a mensagem de sucesso/erro AQUI, dentro do layout
-		if (!empty($update_message)) echo $update_message;
-		?>
+		<form name="menuFrm" method="post">
+			<input type="hidden" name="Opcion" value="Guardar">
+			<input type="hidden" name="lang" value="<?php echo htmlspecialchars($lang); ?>">
+			<?php if (isset($_REQUEST["conf_level"])) { ?>
+				<input type="hidden" name="conf_level" value="<?php echo htmlspecialchars($_REQUEST["conf_level"]); ?>">
+			<?php } ?>
 
-		<?php
-
-		if (!isset($_SESSION["db_path"])) {
-			echo "Session expired";
-			die;
-		}
-
-		if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"] != "Guardar") {
-			$file = "menu.info";
-			$path_file = $db_path . "opac_conf/" . $_REQUEST["lang"] . "/" . $file;
-		?>
-			<h3><?php echo $msgstr["horizontal_menu"]; ?> (<small><?php echo $path_file; ?></small>)</h3>
-			<?php
-			echo "<form name=home" . "Frm method=post>\n";
-			echo "<input type=hidden name=db_path value=" . $db_path . ">";
-			echo "<input type=hidden name=Opcion value=Guardar>\n";
-			echo "<input type=hidden name=file value=\"$file\">\n";
-			echo "<input type=hidden name=lang value=\"$lang\">\n";
-			if (isset($_REQUEST["conf_level"])) {
-				echo "<input type=hidden name=conf_level value=" . $_REQUEST["conf_level"] . ">\n";
-			}
-			?>
 			<table class="table striped">
 				<thead>
-					<?php
-					echo "<tr><th>" . $msgstr["nombre"] . "</th><th>" . $msgstr["link"] . "</th><th>" . $msgstr["new_w"] . "</th><th>#</th></tr>";
-					?>
+					<tr>
+						<th class="col-3"><?php echo $msgstr["nombre"]; ?></th>
+						<th><?php echo $msgstr["link"]; ?></th>
+						<th class="col-1" style="text-align:center"><?php echo $msgstr["new_w"]; ?></th>
+						<th style="text-align:center; white-space:nowrap"><?php echo $msgstr["cfg_actions"]; ?></th>
+					</tr>
 				</thead>
 				<tbody id="tbody_menu">
-					<?php
-
-					// --- Usa file_get_contents_utf8() ---
-					$fp = file_get_contents_utf8($path_file);
-
-					$ix = 0;
-					if ($fp) {
-						foreach ($fp as $value) {
-							$value = trim($value);
-							if ($value != "") {
-								$ix = $ix + 1;
-								$x = explode('|', $value);
-								$x[0] = $x[0] ?? "";
-								$x[1] = $x[1] ?? "";
-								$x[2] = $x[2] ?? "";
-
-								echo "<tr>";
-								echo "<td><input type=text size=20 name=lk_nombre_$ix value=\"" . htmlspecialchars($x[0]) . "\"></td>";
-								echo "<td><input type=text size=80 name=lk_link_$ix value=\"" . htmlspecialchars($x[1]) . "\"></td>";
-								echo "<td>&nbsp; &nbsp; &nbsp; <input type=checkbox name=lk_nw_$ix value=\"Y\"";
-								if (isset($x[2]) and $x[2] == "Y") echo " checked";
-								echo "></td>";
-								echo "<td><button type='button' class='bt bt-red' onclick='removeDynamicRow(this)'><i class='fas fa-trash'></i></button></td>";
-								echo "</tr>";
-							}
-						}
-					}
-
-					// LINHA DE TEMPLATE OCULTA
-					$timestamp = "ROW_PLACEHOLDER";
-					echo "<tr id='template_row' style='display: none;'>";
-					echo "<td><input type=text size=20 name=lk_nombre_" . $timestamp . " value=\"\"></td>";
-					echo "<td><input type=text size=80 name=lk_link_" . $timestamp . " value=\"\"></td>";
-					echo "<td>&nbsp; &nbsp; &nbsp; <input type=checkbox name=lk_nw_" . $timestamp . " value=\"Y\"></td>";
-					echo "<td><button type='button' class='bt bt-red' onclick='removeDynamicRow(this)'><i class='fas fa-trash'></i></button></td>";
-					echo "</tr>";
-
-					?>
+					<?php foreach ($rows as $row) horizontal_menu_row($row); ?>
+					<template><?php horizontal_menu_row(null); ?></template>
 				</tbody>
 			</table>
-
-			<div style="margin-top: 10px;">
-				<button type="button" class="bt-gray" onclick="addDynamicRow('tbody_menu', 'template_row', 'ROW_PLACEHOLDER')"><?php echo $msgstr["cfg_add_line"]; ?></button>
-			</div>
-
-			<button type="submit" class="bt-green m-2"><?php echo $msgstr["save"]; ?></button>
-
-			</form>
-
-		<?php } ?>
-
+			<div style="margin-top: 10px;"><?php echo opac_cfg_add_row_button("tbody_menu"); ?></div>
+			<p><button type="submit" class="bt-green m-2"><i class="fas fa-save"></i> <?php echo $msgstr["save"]; ?></button></p>
+		</form>
 	</div>
 </div>
 
