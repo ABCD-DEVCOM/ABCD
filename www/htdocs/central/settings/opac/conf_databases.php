@@ -1,14 +1,21 @@
 <?php
 /*
-* @file        head.php
+* @file        conf_databases.php
 * @author      Roger Craveiro Guilherme
 * @date        2023-03-28
-* @description Includes the initial configuration, defines the security headers and starts the session.
+* @description Databases shown by the OPAC in the current language
+*              (opac_conf/<lang>/bases.dat), with their name, description
+*              (<base>/opac/<lang>/<base>.def) and alphabets (<base>.lang).
+*              The first time a database is enabled, its first OPAC files are
+*              created (_formatos.dat, _libre.tab, formats in the .par).
 *
 * CHANGE LOG:
 * 2023-03-05 rogercgui Adds the variable $actparfolder;
 * 2023-09-14 Fixes bugs related to file overwriting, incorrect format, and .lang file logic.
 * 2025-09-01 rogercgui Added functionality to update .par files when configuring a database for the first time.
+* 2026-12-03 rogercgui The description is saved every time (it was saved only
+*                      when <base>.def did not exist yet); alphabets sent as
+*                      langdb[<base>][] (names with "_" were lost).
 */
 
 
@@ -56,15 +63,16 @@ include "../../common/inc_div-helper.php";
 
             foreach ($masterData as $linha) {
                 if (trim($linha) == '') continue;
-                list($valor, $HumanNameDb) = explode('|', $linha);
+                list($valor, $HumanNameDb) = array_pad(explode('|', $linha), 2, '');
                 $dbName = str_replace(array('.def', '.par'), '', $valor);
+                if (!opac_cfg_valid_name($dbName)) continue;
                 $checkboxName = 'checkbox_' . $dbName;
                 $textInputName = 'text_' . $dbName;
                 $textInputDescName = 'text_desc_' . $dbName;
 
                 // Check if checkbox was marked
                 if (isset($_POST[$checkboxName])) {
-                    $textInputValue = $_POST[$textInputName] ?? '';
+                    $textInputValue = trim(str_replace(["\r", "\n", "|"], " ", (string) ($_POST[$textInputName] ?? '')));
                     $updatedDbopacData[] = "$dbName|$textInputValue";
 
                     // Create the Opac/$ Lang Directory if it doesn't exist
@@ -73,10 +81,20 @@ include "../../common/inc_div-helper.php";
                         mkdir($opacDir, 0777, true);
                     }
 
-                    // Save the full description in a text file
+                    // Description of the database (saved every time)
                     $defFile = $opacDir . $dbName . '.def';
-                    if (!file_exists($defFile)) {
-                        file_put_contents($defFile, $_POST[$textInputDescName] ?? '');
+                    $first_time = !file_exists($defFile);
+                    file_put_contents($defFile, trim((string) ($_POST[$textInputDescName] ?? '')));
+
+                    // Alphabets of the database
+                    $alphabets = [];
+                    foreach ((array) ($_POST['langdb'][$dbName] ?? []) as $alpha_name) {
+                        if (opac_cfg_valid_name($alpha_name)) $alphabets[] = $alpha_name;
+                    }
+                    file_put_contents($opacDir . $dbName . '.lang', implode(PHP_EOL, array_unique($alphabets)));
+
+                    // First OPAC files of the database
+                    if ($first_time) {
 
 
                         // Create the base_de_dados_formatos.dat file
@@ -158,33 +176,6 @@ include "../../common/inc_div-helper.php";
 
             // Record the updated data in the Opac Bases.dat file
             file_put_contents($file_conf_opac, implode(PHP_EOL, $updatedDbopacData));
-
-            // Original logic to save .lang files
-            $uniqueLangValues = array();
-            $uniqueSuffixes = array();
-            foreach ($_POST as $postField => $postValue) {
-                if (strpos($postField, 'langdb_') === 0) {
-                    $parts = explode('_', $postField);
-                    if (count($parts) === 3) {
-                        $langValue = $postValue;
-                        $prefix = $parts[1];
-                        $suffix = $parts[2];
-                        $alphaInputDb = 'langdb_' . $prefix . '_' . $suffix;
-
-                        if (isset($_POST[$alphaInputDb])) {
-                            $uniqueLangValues[$suffix][] = $langValue;
-                            $uniqueSuffixes[] = $suffix;
-                        }
-                    }
-                }
-            }
-
-            $uniqueSuffixes = array_unique($uniqueSuffixes);
-            foreach ($uniqueSuffixes as $suffix) {
-                $uniqueLangValues[$suffix] = array_unique($uniqueLangValues[$suffix]);
-                $file_db_alpha_opac = $db_path . $suffix . '/opac/' . $lang . '/' . $suffix . '.lang';
-                file_put_contents($file_db_alpha_opac, implode(PHP_EOL, $uniqueLangValues[$suffix]));
-            }
 
             echo '<div class="alert success">' . $msgstr["updated"] . '<pre>' . $file_conf_opac . '</pre></div>';
 
@@ -268,7 +259,7 @@ include "../../common/inc_div-helper.php";
                         $ix_lang = $ix_lang + 1;
                         $ix_00 = strrpos($value, ".");
                         $value = substr($value, 0, $ix_00);
-                        echo '<input class="m-2" type="checkbox" name="langdb_' . $value . '_' . $valor . '" value="' . $value . '"';
+                        echo '<input class="m-2" type="checkbox" name="langdb[' . htmlspecialchars($valor) . '][]" value="' . htmlspecialchars($value) . '"';
                         if (isset($langdb[$value])) echo " checked";
                         echo ">" . $value;
                         if ($ix_lang > 3) {
@@ -280,7 +271,7 @@ include "../../common/inc_div-helper.php";
                 }
             }
             ?>
-            <input class="bt bt-green" type="submit" name="submit" value="Salvar">
+            <button class="bt bt-green" type="submit" name="submit" value="1"><i class="fas fa-save"></i> <?php echo $msgstr["save"]; ?></button>
         </form>
     </div>
 </div>
