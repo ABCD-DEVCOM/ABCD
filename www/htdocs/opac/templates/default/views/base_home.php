@@ -6,39 +6,58 @@
  *  https://github.com/ABCD-DEVCOM/ABCD
  * -------------------------------------------------------------------------
  *  Script:   templates/default/views/base_home.php
- *  Purpose:  Home page of a database (inicio_base.php): an address shown in
- *            a frame ([LINK]) or a text file of opac_conf/<lang> ([TEXT]).
+ *  Purpose:  Home page of a database (index.php?base=, inicio_base.php):
+ *            its sections in the order set in Central. Each type has its
+ *            partial in partials/base_home/ (text, hours, records, link).
  *
- *  Variables:
- *    $home   ['type' => 'link', 'url'] or ['type' => 'text', 'lines'], or null
+ *  Variables (opac_base_home_data()):
+ *    $home   ['base', 'charset', 'sections' => [['id', 'type', 'title', ...]]] or null
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from inicio_base.php (OPAC themes, part 6c)
+ *  2026-12-03 rogercgui Sections (text, opening hours, records, external page)
  * -------------------------------------------------------------------------
  */
 
-if ($home !== null && $home['type'] == 'link') {
-	echo "<iframe frameborder=\"0\" id=idf width=100% height=2000   src=\"" . htmlspecialchars($home['url']) . "\"></iframe>";
-}
-if ($home !== null && $home['type'] == 'text') {
-	foreach ($home['lines'] as $value) {
-		echo "$value<br>";
-	}
+if ($home === null) {
+	return;
 }
 ?>
-
-<script>
-function setIframeHeight(iframe) {
-	if (iframe) {
-		var iframeWin = iframe.contentWindow || iframe.contentDocument.parentWindow;
-		if (iframeWin.document.body) {
-			iframe.height = iframeWin.document.documentElement.scrollHeight || iframeWin.document.body.scrollHeight;
+<style>
+	.base-home-section { margin-bottom: 2rem; }
+	.base-home-section > h4 { margin-bottom: 1rem; }
+	.base-home-carousel { position: relative; }
+	.base-home-carousel .base-home-track.results-container { display: flex !important; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: .5rem; }
+	.base-home-carousel .base-home-track > .registro-item { flex: 0 0 320px; max-width: 320px; scroll-snap-align: start; margin-bottom: 0 !important; }
+	.base-home-carousel .base-home-nav { position: absolute; top: 40%; z-index: 2; border-radius: 50%; width: 2.5rem; height: 2.5rem; padding: 0; opacity: .85; }
+	.base-home-carousel .base-home-prev { left: -.75rem; }
+	.base-home-carousel .base-home-next { right: -.75rem; }
+	.base-home-carousel.no-overflow .base-home-nav { display: none; }
+	.base-home-hours th { font-weight: 600; padding-right: 1.5rem; white-space: nowrap; }
+</style>
+<div class="base-home" data-base="<?php echo htmlspecialchars($home['base'], ENT_QUOTES, 'UTF-8'); ?>">
+	<?php
+	foreach ($home['sections'] as $section) {
+		echo '<section class="base-home-section base-home-' . $section['type'] . '" id="' . htmlspecialchars($section['id'], ENT_QUOTES, 'UTF-8') . '">';
+		if ($section['title'] !== '') {
+			echo '<h4>' . htmlspecialchars($section['title'], ENT_QUOTES, $home['charset']) . '</h4>';
 		}
+		render_template('partials/base_home/' . $section['type'] . '.php', ['section' => $section, 'base' => $home['base'], 'charset' => $home['charset']]);
+		echo '</section>';
 	}
-};
-
-window.onload = function () {
-	setIframeHeight(document.getElementById('idf'));
-};
+	?>
+</div>
+<script>
+	// Carousels: the arrows only when the cards do not fit
+	document.addEventListener('DOMContentLoaded', function() {
+		document.querySelectorAll('.base-home-carousel').forEach(function(carousel) {
+			var track = carousel.querySelector('.base-home-track');
+			var check = function() {
+				carousel.classList.toggle('no-overflow', track.scrollWidth <= track.clientWidth + 1);
+			};
+			check();
+			window.addEventListener('resize', check);
+		});
+	});
 </script>

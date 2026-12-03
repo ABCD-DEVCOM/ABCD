@@ -6,41 +6,17 @@
  *  https://github.com/ABCD-DEVCOM/ABCD
  * -------------------------------------------------------------------------
  *  Script:   www/htdocs/opac/functions/pages.php
- *  Purpose:  Engine of small OPAC pages: the home page of a database
- *            (inicio_base.php) and the title of the advanced search
+ *  Purpose:  Engine of small OPAC pages: the title of the advanced search
  *            (avanzada.php). Returns plain data for the theme templates
- *            (views/base_home.php, views/advanced.php).
+ *            (views/advanced.php). The home page of a database is in
+ *            functions/base_home.php.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from inicio_base.php and avanzada.php (OPAC themes, part 6c)
+ *  2026-12-03 rogercgui opac_base_home() replaced by functions/base_home.php (the home page no longer comes from the URL)
  * -------------------------------------------------------------------------
  */
-
-/**
- * Home page of a database ($_REQUEST["home"]): "[LINK]url" opens the
- * address in a frame, "[TEXT]file" shows a file of opac_conf/<lang>.
- *
- * @return array|null ['type' => 'link', 'url'] or ['type' => 'text', 'lines'],
- *                    or null when there is nothing to show
- */
-function opac_base_home(?string $home, string $db_path, string $lang): ?array
-{
-    if ($home === null) {
-        return null;
-    }
-    if (substr($home, 0, 6) == "[LINK]") {
-        return ['type' => 'link', 'url' => substr($home, 6)];
-    }
-    if (substr($home, 0, 6) == "[TEXT]") {
-        // Only files of opac_conf/<lang>
-        $file = $db_path . "opac_conf/" . basename($lang) . "/" . basename(substr($home, 6));
-        if (file_exists($file)) {
-            return ['type' => 'text', 'lines' => file($file)];
-        }
-    }
-    return null;
-}
 
 /**
  * Title of the advanced search: the database (or "all catalogs") and the
