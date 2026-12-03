@@ -20,12 +20,19 @@
  *  opac_conf/<lang>/<base>_home.info ([LINK], [TEXT] or [MFN]) is still
  *  read when there is no .json.
  *
+ *  The home page of the site (index.php with no database) uses the same
+ *  sections, saved in <db_path>opac_conf/<lang>/site_home.json; there a
+ *  records section names its database ("base"). Without that file the OPAC
+ *  shows the older home page (site.info, views/content_home.php).
+ *
  *  The functions that read and write the configuration are also used by
- *  Central (settings/opac/presentacion_base.php); the others need the OPAC.
+ *  Central (settings/opac/presentacion_base.php and pagina_inicio.php); the
+ *  others need the OPAC.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-03 rogercgui Created (OPAC themes, part 9: home page of a database)
+ *  2026-12-03 rogercgui Home page of the site with the same sections (site_home.json)
  * -------------------------------------------------------------------------
  */
 
@@ -92,6 +99,9 @@ function opac_base_home_normalize(array $sections): array
                 $item['to'] = max(0, (int) ($s['to'] ?? 0));
                 $item['count'] = min(50, max(1, (int) ($s['count'] ?? 12)));
                 $item['display'] = (($s['display'] ?? 'grid') === 'carousel') ? 'carousel' : 'grid';
+                // Database of the records (home page of the site only)
+                $rbase = trim((string) ($s['base'] ?? ''));
+                $item['base'] = opac_base_home_valid_name($rbase) ? $rbase : '';
                 break;
             case 'link':
                 $url = trim((string) ($s['url'] ?? ''));
@@ -136,7 +146,7 @@ function opac_base_home_read(string $db_path, string $base, string $lang): array
             } elseif (substr($line, 0, 6) == "[TEXT]") {
                 $text_file = $db_path . "opac_conf/" . $lang . "/" . basename(trim(substr($line, 6)));
                 if (is_file($text_file)) {
-                    $section = ['type' => 'text', 'enabled' => true, 'html' => file_get_contents($text_file)];
+                    $section = ['type' => 'text', 'enabled' => true, 'html' => opac_home_utf8(file_get_contents($text_file))];
                 }
             } elseif (substr($line, 0, 5) == "[MFN]" && strtoupper(trim(substr($line, 5))) == "Y") {
                 $section = ['type' => 'records', 'enabled' => true, 'source' => 'latest', 'count' => 12, 'display' => 'grid'];
@@ -157,7 +167,14 @@ function opac_base_home_write(string $db_path, string $base, string $lang, array
     if (!opac_base_home_valid_name($base) || !opac_base_home_valid_name($lang) || !is_dir($db_path . $base)) {
         return false;
     }
-    $file = opac_base_home_file($db_path, $base, $lang);
+    return opac_home_write_file(opac_base_home_file($db_path, $base, $lang), $sections);
+}
+
+/**
+ * Writes the sections in a .json file (UTF-8), creating its folder.
+ */
+function opac_home_write_file(string $file, array $sections): bool
+{
     $dir = dirname($file);
     if (!is_dir($dir) && !@mkdir($dir, 0775, true)) {
         return false;
@@ -167,6 +184,80 @@ function opac_base_home_write(string $db_path, string $base, string $lang, array
         JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
     );
     return $json !== false && file_put_contents($file, $json . "\n") !== false;
+}
+
+/**
+ * Text of the older files (UTF-8 or ISO-8859-1) in UTF-8, as in the .json.
+ */
+function opac_home_utf8(string $text): string
+{
+    if (mb_check_encoding($text, 'UTF-8')) {
+        return $text;
+    }
+    return mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+}
+
+/**
+ * File of the home page of the site: <db_path>opac_conf/<lang>/site_home.json
+ */
+function opac_site_home_file(string $db_path, string $lang): string
+{
+    return $db_path . "opac_conf/" . $lang . "/site_home.json";
+}
+
+/**
+ * Sections of the home page of the site.
+ *
+ * @return array ['sections' => list, 'origin' => 'json' | 'info' | 'none']
+ *         'info' when converted from the older site.info (for the editor;
+ *         the OPAC keeps showing site.info until the .json is saved)
+ */
+function opac_site_home_read(string $db_path, string $lang): array
+{
+    if (!opac_base_home_valid_name($lang)) {
+        return ['sections' => [], 'origin' => 'none'];
+    }
+
+    $file = opac_site_home_file($db_path, $lang);
+    if (is_file($file)) {
+        $data = json_decode((string) file_get_contents($file), true);
+        $sections = is_array($data) ? ($data['sections'] ?? []) : [];
+        return ['sections' => opac_base_home_normalize((array) $sections), 'origin' => 'json'];
+    }
+
+    // Older format: [LINK]url[|||height], [TEXT]file, or the HTML itself
+    $info = $db_path . "opac_conf/" . $lang . "/site.info";
+    if (is_file($info)) {
+        $content = (string) file_get_contents($info);
+        $first_line = trim((string) strtok($content, "\n"));
+        $section = null;
+        if (substr($first_line, 0, 6) == "[LINK]") {
+            $parts = explode('|||', substr($first_line, 6));
+            $section = ['type' => 'link', 'enabled' => true, 'url' => $parts[0], 'height' => $parts[1] ?? 800];
+        } elseif (substr($first_line, 0, 6) == "[TEXT]") {
+            $text_file = $db_path . "opac_conf/" . $lang . "/" . basename(trim(substr($first_line, 6)));
+            if (is_file($text_file)) {
+                $section = ['type' => 'text', 'enabled' => true, 'html' => opac_home_utf8(file_get_contents($text_file))];
+            }
+        } elseif (trim($content) !== '') {
+            $section = ['type' => 'text', 'enabled' => true, 'html' => opac_home_utf8($content)];
+        }
+        if ($section !== null) {
+            return ['sections' => opac_base_home_normalize([$section]), 'origin' => 'info'];
+        }
+    }
+    return ['sections' => [], 'origin' => 'none'];
+}
+
+/**
+ * Saves the sections of the home page of the site.
+ */
+function opac_site_home_write(string $db_path, string $lang, array $sections): bool
+{
+    if (!opac_base_home_valid_name($lang) || !is_dir($db_path . "opac_conf")) {
+        return false;
+    }
+    return opac_home_write_file(opac_site_home_file($db_path, $lang), $sections);
 }
 
 /**
@@ -198,12 +289,45 @@ function opac_base_home_data(?string $base): ?array
     }
 
     $config = opac_base_home_read($db_path, $base, $lang);
+    return opac_home_build($config['sections'], $base);
+}
+
+/**
+ * Home page of the site (index.php with no database, or a database without
+ * a home page of its own), when opac_conf/<lang>/site_home.json exists.
+ *
+ * @return array|null as opac_base_home_data(), with 'base' empty; null
+ *         when there is no site_home.json or nothing to show (the page then
+ *         shows the older home page, views/content_home.php)
+ */
+function opac_site_home_data(): ?array
+{
+    global $db_path, $lang;
+
+    if (!opac_base_home_valid_name((string) $lang)) {
+        return null;
+    }
+    $config = opac_site_home_read($db_path, $lang);
+    if ($config['origin'] !== 'json') {
+        return null;
+    }
+    return opac_home_build($config['sections'], '');
+}
+
+/**
+ * Enabled sections ready for views/base_home.php.
+ *
+ * @param string $base database of the page; '' for the home page of the
+ *                     site, where each records section names its database
+ */
+function opac_home_build(array $config_sections, string $base): ?array
+{
     $sections = [];
-    foreach ($config['sections'] as $ix => $s) {
+    foreach ($config_sections as $ix => $s) {
         if (!$s['enabled']) {
             continue;
         }
-        $s['id'] = 'bh-' . $base . '-' . $ix;
+        $s['id'] = ($base === '' ? 'sh-' : 'bh-' . $base . '-') . $ix;
         $s['title'] = opac_base_home_text($s['title']);
         switch ($s['type']) {
             case 'text':
@@ -222,7 +346,12 @@ function opac_base_home_data(?string $base): ?array
                 }
                 break;
             case 'records':
-                $s['cards'] = opac_base_home_cards($base, $s);
+                $records_base = ($base !== '') ? $base : $s['base'];
+                // Only databases of the OPAC (bases.dat)
+                if ($records_base === '' || ($base === '' && !isset($GLOBALS['bd_list'][$records_base]))) {
+                    continue 2;
+                }
+                $s['cards'] = opac_base_home_cards($records_base, $s);
                 if (empty($s['cards'])) {
                     continue 2;
                 }

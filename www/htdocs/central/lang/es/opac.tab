@@ -690,3 +690,7 @@ bh_empty=Ninguna sección: el OPAC muestra la página de inicio del sitio.
 bh_add=Agregar sección
 front_previous=Anterior
 front_next=Siguiente
+bh_rec_base=Base de datos
+sh_help=La página de inicio del OPAC se forma con las secciones de abajo, en este orden. Las secciones no marcadas para mostrar se guardan para después.
+sh_old_info=El OPAC muestra la página de inicio anterior (site.info), cargada abajo como una sección. Al guardar, se usan las secciones.
+sh_empty=Ninguna sección: el OPAC muestra la página de inicio anterior (site.info), si existe.

@@ -6,17 +6,19 @@
  *  https://github.com/ABCD-DEVCOM/ABCD
  * -------------------------------------------------------------------------
  *  Script:   templates/default/views/base_home.php
- *  Purpose:  Home page of a database (index.php?base=, inicio_base.php):
- *            its sections in the order set in Central. Each type has its
+ *  Purpose:  Home page of a database (index.php?base=, inicio_base.php)
+ *            or of the site (index.php, site_home.json): its sections in
+ *            the order set in Central. Each type has its
  *            partial in partials/base_home/ (text, hours, records, link).
  *
  *  Variables (opac_base_home_data()):
- *    $home   ['base', 'charset', 'sections' => [['id', 'type', 'title', ...]]] or null
+ *    $home   ['base' ('' on the home page of the site), 'charset', 'sections' => [['id', 'type', 'title', ...]]] or null
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from inicio_base.php (OPAC themes, part 6c)
  *  2026-12-03 rogercgui Sections (text, opening hours, records, external page)
+ *  2026-12-03 rogercgui Also the home page of the site
  * -------------------------------------------------------------------------
  */
 
@@ -36,7 +38,7 @@ if ($home === null) {
 	.base-home-carousel.no-overflow .base-home-nav { display: none; }
 	.base-home-hours th { font-weight: 600; padding-right: 1.5rem; white-space: nowrap; }
 </style>
-<div class="base-home" data-base="<?php echo htmlspecialchars($home['base'], ENT_QUOTES, 'UTF-8'); ?>">
+<div class="base-home<?php if ($home['base'] === '') echo ' site-home'; ?>" data-base="<?php echo htmlspecialchars($home['base'], ENT_QUOTES, 'UTF-8'); ?>">
 	<?php
 	foreach ($home['sections'] as $section) {
 		echo '<section class="base-home-section base-home-' . $section['type'] . '" id="' . htmlspecialchars($section['id'], ENT_QUOTES, 'UTF-8') . '">';

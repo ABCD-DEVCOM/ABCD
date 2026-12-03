@@ -690,3 +690,7 @@ bh_empty=No sections: the OPAC shows the home page of the site.
 bh_add=Add section
 front_previous=Previous
 front_next=Next
+bh_rec_base=Database
+sh_help=The home page of the OPAC is made of the sections below, in this order. Sections not marked to show are kept for later.
+sh_old_info=The OPAC shows the older home page (site.info), loaded below as a section. When you save, the sections are used.
+sh_empty=No sections: the OPAC shows the older home page (site.info), if there is one.
