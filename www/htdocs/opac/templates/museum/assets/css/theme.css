@@ -24,6 +24,12 @@
     grid-column: 1 / -1;
 }
 
+/* Records of databases without the formats of this theme (integrated
+   search) keep the whole width, in a row of their own */
+.results-container:has(.museum-label) > .registro-item:not(:has(.museum-label)) {
+    grid-column: 1 / -1;
+}
+
 .results-container .registro-item {
     margin-bottom: 0 !important;
 }

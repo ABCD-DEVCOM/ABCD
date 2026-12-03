@@ -14,6 +14,7 @@
  *  2025-10-22 rogercgui Created
  *  2026-09-29 rogercgui Added a hook for additional topbar menu items if the function exists.
  *  2026-11-29 rogercgui Menu, Home link and login data come from the engine (functions/layout.php).
+ *  2026-12-02 rogercgui Theme selector (THEME_SWITCH in opac.def).
  * -------------------------------------------------------------------------
  */
 
@@ -71,6 +72,12 @@
       <?php darkMode(); ?>
       <?php fontSize() ?>
       <?php selectLang() ?>
+      <?php
+      $theme_switch = opac_theme_switch_data();
+      if ($theme_switch !== null) {
+        render_template('partials/theme_switch.php', $theme_switch);
+      }
+      ?>
 
       <?php
 

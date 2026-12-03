@@ -13,6 +13,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Created (OPAC themes, part 2: page layout)
+ *  2026-12-02 rogercgui opac_theme_switch_data(): theme selector of the top bar
  * -------------------------------------------------------------------------
  */
 
@@ -240,4 +241,39 @@ function opac_turnstile_enabled(): bool
 {
     $gdef = $GLOBALS['opac_gdef'] ?? [];
     return isset($gdef['CAPTCHA']) && $gdef['CAPTCHA'] === 'Y' && isset($gdef['CAPTCHA_SITE_KEY']);
+}
+
+/**
+ * Theme selector of the top bar (THEME_SWITCH=Y in opac.def).
+ * Not shown on pages of a database with a theme of its own, where the
+ * choice would change nothing.
+ *
+ * @return array|null ['current' => theme name, 'themes' => [['name', 'label',
+ *         'url', 'active']]] or null when there is nothing to choose
+ */
+function opac_theme_switch_data(): ?array
+{
+    $themes = opac_visitor_themes();
+    if (empty($themes) || opac_page_base_theme() !== null) {
+        return null;
+    }
+
+    // Same page, same parameters, other theme
+    $params = [];
+    foreach ($_GET as $name => $value) {
+        if ($name !== 'theme') {
+            $params[$name] = $value;
+        }
+    }
+    $current = opac_active_theme();
+    $list = [];
+    foreach ($themes as $name => $label) {
+        $list[] = [
+            'name'   => $name,
+            'label'  => $label,
+            'url'    => '?' . http_build_query($params + ['theme' => $name]),
+            'active' => ($name === $current),
+        ];
+    }
+    return ['current' => $current, 'themes' => $list];
 }
