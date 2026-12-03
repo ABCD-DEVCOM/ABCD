@@ -5,6 +5,8 @@
 2022-03-23 rogercgui change the folder /par to the variable $actparfolder
 2026-12-01 rogercgui HTML moved to the theme (views/mail_sent.php), records
                      read by functions/send.php (OPAC themes, part 6c)
+2026-12-03 rogercgui correo.ini read by opac_mail_config() (a "=" in the
+                     password is kept)
 
 
  ***********************************************/
@@ -17,15 +19,8 @@ include("../head.php");
 
 //foreach ($_REQUEST as $var=>$value)  echo "$var=$value<br>";
 
-$fp = file($db_path . "/opac_conf/correo.ini");
-
-foreach ($fp as $key => $value) {
-	$value = trim($value);
-	if ($value != "") {
-		$x = explode('=', $value);
-		$ini[$x[0]] = $x[1];
-	}
-}
+// opac_conf/correo.ini (functions/send_mails.php)
+$ini = opac_mail_config($db_path);
 // Selected records in the consolidated format of each database
 $mensaje = opac_mail_records($_REQUEST["cookie"]);
 
