@@ -3,28 +3,30 @@
  * Configuração da base de dados OPAC
  * 
  * 
- * 
+ * CHANGE LOG:
+ * 2026-12-03 rogercgui The save runs after conf_opac_top.php (it ran before the
+ *                      login check, with base and lang of the request).
  */
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_db_config'])) {
-	session_start(); 
+include("conf_opac_top.php");
 
+// Save (after conf_opac_top.php: login, CENTRAL_ALL, names and token checked)
+$saved_message = "";
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_db_config']) && !empty($_POST['base'])) {
 	$base = $_POST["base"];
-	$lang = $_POST["lang"];
-
-	$db_opac_lang_path = $_SESSION["db_path"] . $base . "/opac/" . $lang . "/";
+	$db_opac_lang_path = $db_path . $base . "/opac/" . $lang . "/";
 	if (!is_dir($db_opac_lang_path)) {
 		mkdir($db_opac_lang_path, 0777, true);
 	}
 
-	$new_public_name = trim($_POST['public_name']);
-	$bases_dat_file = $_SESSION["db_path"] . "opac_conf/" . $lang . "/bases.dat";
+	$new_public_name = trim(str_replace(["\r", "\n", "|"], " ", (string) $_POST['public_name']));
+	$bases_dat_file = $db_path . "opac_conf/" . $lang . "/bases.dat";
 	if (file_exists($bases_dat_file) && is_writable($bases_dat_file)) {
 		$lines = file($bases_dat_file, FILE_IGNORE_NEW_LINES);
 		$new_lines = [];
 		$found = false;
 		foreach ($lines as $line) {
-			// Compara a base de forma exata (ex: 'marc|' e não 'marc_as|')
+			// Exact name of the database (marc| and not marc_as|)
 			if (substr($line, 0, strlen($base) + 1) === $base . "|") {
 				$new_lines[] = $base . "|" . $new_public_name;
 				$found = true;
@@ -35,20 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_db_config'])) {
 		if ($found) file_put_contents($bases_dat_file, implode("\n", $new_lines));
 	}
 
-	file_put_contents($db_opac_lang_path . $base . ".def", trim($_POST['description']));
+	file_put_contents($db_opac_lang_path . $base . ".def", trim((string) $_POST['description']));
 
-	$selected_alphabets = isset($_POST['alphabets']) ? $_POST['alphabets'] : [];
+	$selected_alphabets = [];
+	foreach ((array) ($_POST['alphabets'] ?? []) as $alpha_name) {
+		if (opac_cfg_valid_name($alpha_name)) $selected_alphabets[] = $alpha_name;
+	}
 	file_put_contents($db_opac_lang_path . $base . ".lang", implode("\n", $selected_alphabets));
 
-	header("Location: procesos_base.php?base=" . urlencode($base) . "&lang=" . urlencode($lang) . "&status=updated");
-	exit();
+	$saved_message = '<div class="alert success">' . $msgstr["updated"] . '</div>';
 }
 
-
-include("conf_opac_top.php");
-
 $base = isset($_REQUEST["base"]) ? $_REQUEST["base"] : null;
-$lang = isset($_REQUEST["lang"]) ? $_REQUEST["lang"] : null;
 
 $db_opac_lang_path = $base ? $db_path . $base . "/opac/" . $lang . "/" : "";
 
@@ -114,9 +114,7 @@ include "../../common/inc_div-helper.php";
 			<h3><?php echo $msgstr["db_configuration"] . ": " . $public_name . " (" . $base . ")"; ?></h3>
 
 			<?php
-			if (isset($_GET['status']) && $_GET['status'] == 'updated') {
-				echo '<div class="alert success">' . $msgstr["updated"] . '</div>';
-			}
+			echo $saved_message;
 			?>
 
 			<form method="POST" action="procesos_base.php">
