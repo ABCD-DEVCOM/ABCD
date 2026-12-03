@@ -18,6 +18,8 @@
  *  A database can have its own theme (OPAC_THEME in <base>/opac/theme.def):
  *  the pages of that database use it, and in the integrated search each
  *  record is shown with the templates and formats of its database theme.
+ *  With THEME_SWITCH=Y the visitor can choose the theme of the OPAC
+ *  (?theme=<name>, kept in the session); the theme of a database still wins.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
@@ -25,6 +27,7 @@
  *  2026-12-01 rogercgui RECORD_FORMAT and RECORD_DETAIL_FORMAT: display formats preferred by the theme (OPAC themes, part 7a)
  *  2026-12-01 rogercgui Theme of a database (<base>/opac/theme.def): pages of one database and
  *                       records of the integrated search follow it (OPAC themes, part 7b)
+ *  2026-12-02 rogercgui Theme chosen by the visitor (THEME_SWITCH, THEME_SWITCH_LIST in opac.def)
  * -------------------------------------------------------------------------
  */
 
@@ -81,18 +84,22 @@ function opac_theme_info(string $theme): array
  * Returns the active theme name.
  * Order: theme of a record being rendered (render_record_template()) >
  * $active_theme already set by code > theme of the database of the page
- * (<base>/opac/theme.def) > OPAC_THEME in opac.def > "default".
+ * (<base>/opac/theme.def) > theme chosen by the visitor > OPAC_THEME in
+ * opac.def > "default".
  */
 function opac_active_theme(): string
 {
+    // Each candidate is only worked out when the ones before it gave nothing
     $override = $GLOBALS['opac_theme_override'] ?? [];
     $candidates = [
-        empty($override) ? null : end($override),
-        $GLOBALS['active_theme'] ?? null,
-        opac_page_base_theme(),
-        $GLOBALS['opac_gdef']['OPAC_THEME'] ?? null,
+        fn() => empty($override) ? null : end($override),
+        fn() => $GLOBALS['active_theme'] ?? null,
+        'opac_page_base_theme',
+        'opac_visitor_theme',
+        fn() => $GLOBALS['opac_gdef']['OPAC_THEME'] ?? null,
     ];
-    foreach ($candidates as $theme) {
+    foreach ($candidates as $candidate) {
+        $theme = $candidate();
         if (is_string($theme)) {
             $theme = strtolower(trim($theme));
             if ($theme !== '' && opac_theme_is_valid($theme)) {
@@ -101,6 +108,141 @@ function opac_active_theme(): string
         }
     }
     return OPAC_DEFAULT_THEME;
+}
+
+/**
+ * true when a database can show its records with a theme: the theme (and
+ * its parents) prefers no format, or the database has one of the formats
+ * it prefers (RECORD_FORMAT) in <base>_formatos.dat.
+ */
+function opac_theme_fits_base(string $theme, string $base): bool
+{
+    static $cache = [];
+    $key = $theme . '|' . $base;
+    if (isset($cache[$key])) {
+        return $cache[$key];
+    }
+
+    $GLOBALS['opac_theme_override'][] = $theme;
+    try {
+        $wanted = opac_theme_record_formats('RECORD_FORMAT');
+    } finally {
+        array_pop($GLOBALS['opac_theme_override']);
+    }
+    if (empty($wanted)) {
+        return $cache[$key] = true;
+    }
+
+    $lang = (string) ($GLOBALS['lang'] ?? ($_REQUEST['lang'] ?? ''));
+    $available = array_column(opac_record_formats((string) ($GLOBALS['db_path'] ?? ''), $base, $lang)['formats'], 'name');
+    return $cache[$key] = (count(array_intersect($wanted, $available)) > 0);
+}
+
+/**
+ * Databases whose records the page shows: the database of the page, or
+ * every database of the OPAC (integrated search).
+ */
+function opac_page_bases(): array
+{
+    $base = opac_page_base();
+    if ($base !== null) {
+        // Collection of a database: col:C[marc]
+        if (strpos($base, 'col:') === 0 && preg_match('/\[(.*?)\]/', $base, $match) == 1) {
+            $base = $match[1];
+        }
+        return [$base];
+    }
+    return array_map('strval', array_keys($GLOBALS['bd_list'] ?? []));
+}
+
+/**
+ * Themes the visitor can choose: only with THEME_SWITCH=Y in opac.def.
+ * THEME_SWITCH_LIST limits them (theme names separated by commas; empty =
+ * every installed theme). The theme of the OPAC (OPAC_THEME) is always one
+ * of them. A theme is only offered when a database of the page can show
+ * its records with it (opac_theme_fits_base()): on the pages of a database
+ * without album formats, for example, the album theme is not offered.
+ *
+ * @return array name => label (NAME of theme.def); [] when the visitor
+ *         cannot choose (switch off or fewer than two themes)
+ */
+function opac_visitor_themes(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    $gdef = $GLOBALS['opac_gdef'] ?? [];
+    if (strtoupper(trim($gdef['THEME_SWITCH'] ?? 'N')) !== 'Y') {
+        return $cache = [];
+    }
+
+    $wanted = [];
+    foreach (explode(',', $gdef['THEME_SWITCH_LIST'] ?? '') as $name) {
+        $name = strtolower(trim($name));
+        if ($name !== '') {
+            $wanted[] = $name;
+        }
+    }
+    $site_theme = strtolower(trim($gdef['OPAC_THEME'] ?? ''));
+    if ($site_theme === '' || !opac_theme_is_valid($site_theme)) {
+        $site_theme = OPAC_DEFAULT_THEME;
+    }
+
+    $page_bases = opac_page_bases();
+    $themes = [];
+    foreach (opac_list_themes() as $name => $info) {
+        if ($name !== $site_theme) {
+            if (!empty($wanted) && !in_array($name, $wanted, true)) {
+                continue;
+            }
+            $fits = false;
+            foreach ($page_bases as $base) {
+                if (opac_theme_fits_base($name, $base)) {
+                    $fits = true;
+                    break;
+                }
+            }
+            if (!$fits) {
+                continue;
+            }
+        }
+        $themes[$name] = ($info['NAME'] ?? '') !== '' ? $info['NAME'] : $name;
+    }
+    // The theme of the OPAC first, the others in alphabetical order
+    if (isset($themes[$site_theme])) {
+        $themes = [$site_theme => $themes[$site_theme]] + $themes;
+    }
+    return $cache = (count($themes) > 1) ? $themes : [];
+}
+
+/**
+ * Theme chosen by the visitor, or null. ?theme=<name> chooses one of
+ * opac_visitor_themes() and keeps it in the session (one choice per
+ * db_path, so each context keeps its own); ?theme= (empty) goes back to
+ * the theme of the OPAC. The choice is kept but not used on pages where
+ * the theme is not offered (see opac_visitor_themes()).
+ */
+function opac_visitor_theme(): ?string
+{
+    $themes = opac_visitor_themes();
+    if (empty($themes) || session_status() !== PHP_SESSION_ACTIVE) {
+        return null;
+    }
+
+    $key = 'opac_theme_' . md5((string) ($GLOBALS['db_path'] ?? ''));
+    if (isset($_REQUEST['theme']) && is_string($_REQUEST['theme'])) {
+        $choice = strtolower(trim($_REQUEST['theme']));
+        if (isset($themes[$choice])) {
+            $_SESSION[$key] = $choice;
+        } elseif ($choice === '') {
+            unset($_SESSION[$key]);
+        }
+    }
+
+    $theme = $_SESSION[$key] ?? null;
+    return (is_string($theme) && isset($themes[$theme])) ? $theme : null;
 }
 
 /**

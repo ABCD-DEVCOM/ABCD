@@ -13,6 +13,7 @@
 * 2025-11-16 rogercgui Corrected upload logic to save relative paths (uploads/file.png) instead of absolute URLs
 * 2026-11-29 rogercgui Added the OPAC theme selector (OPAC_THEME)
 * 2026-12-02 rogercgui Added SHOW_ALL_RECORDS (search with no term, "$")
+* 2026-12-02 rogercgui Added THEME_SWITCH and THEME_SWITCH_LIST (theme chosen by the visitor)
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -143,6 +144,17 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	if (!isset($_REQUEST["conf_RELEVANCE_GATE_ENABLED"])) $_REQUEST["conf_RELEVANCE_GATE_ENABLED"] = "Y";
 	if (!isset($_REQUEST["conf_RELEVANCE_CACHE_ENABLED"])) $_REQUEST["conf_RELEVANCE_CACHE_ENABLED"] = "Y";
 	if (!isset($_REQUEST["conf_SHOW_ALL_RECORDS"])) $_REQUEST["conf_SHOW_ALL_RECORDS"] = "N";
+	if (!isset($_REQUEST["conf_THEME_SWITCH"])) $_REQUEST["conf_THEME_SWITCH"] = "N";
+	// Themes offered to the visitor: checkboxes saved as a comma-separated list
+	$theme_switch_list = [];
+	if (isset($_REQUEST["theme_switch_list"]) && is_array($_REQUEST["theme_switch_list"])) {
+		foreach ($_REQUEST["theme_switch_list"] as $theme_name) {
+			if (is_string($theme_name) && preg_match('/^[a-z0-9_-]{1,64}$/', $theme_name)) {
+				$theme_switch_list[] = $theme_name;
+			}
+		}
+	}
+	$_REQUEST["conf_THEME_SWITCH_LIST"] = implode(",", $theme_switch_list);
 
 	$saved_content = "";
 	foreach ($_REQUEST as $var => $value) {
@@ -352,6 +364,25 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 						<?php endforeach; ?>
 					</select>
 					<small><?php echo $msgstr["cfg_opac_theme_help"] ?? "Folder in opac/templates/. Files missing in the theme are taken from the default theme."; ?></small>
+				</div>
+				<div class="formRow">
+					<label><?php echo $msgstr["cfg_theme_switch"] ?? "Visitors can choose the theme"; ?></label>
+					<input type="radio" name="conf_THEME_SWITCH" value="Y" <?php if (isset($opac_gdef['THEME_SWITCH']) && $opac_gdef['THEME_SWITCH'] == "Y") echo " checked"; ?>> Y &nbsp;&nbsp;
+					<input type="radio" name="conf_THEME_SWITCH" value="N" <?php if (!isset($opac_gdef['THEME_SWITCH']) || $opac_gdef['THEME_SWITCH'] != "Y") echo " checked"; ?>> N
+					<small><?php echo $msgstr["cfg_theme_switch_help"] ?? "Y shows a theme selector in the top bar."; ?></small>
+				</div>
+				<div class="formRow">
+					<label><?php echo $msgstr["cfg_theme_switch_list"] ?? "Themes offered to visitors"; ?></label>
+					<?php
+					$theme_switch_checked = array_filter(array_map('trim', explode(',', $opac_gdef['THEME_SWITCH_LIST'] ?? '')));
+					foreach ($opac_themes as $theme_name => $theme_info) :
+					?>
+						<label style="display:inline-block; width:auto; margin-right:15px; font-weight:normal;">
+							<input type="checkbox" name="theme_switch_list[]" value="<?php echo htmlspecialchars($theme_name); ?>" <?php if (in_array($theme_name, $theme_switch_checked, true)) echo " checked"; ?>>
+							<?php echo htmlspecialchars($theme_info['NAME'] ?? $theme_name); ?>
+						</label>
+					<?php endforeach; ?>
+					<small><?php echo $msgstr["cfg_theme_switch_list_help"] ?? "None checked: every installed theme."; ?></small>
 				</div>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_url_logo"]; ?></label>
