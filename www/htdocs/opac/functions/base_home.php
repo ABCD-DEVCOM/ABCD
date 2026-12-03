@@ -1,0 +1,336 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ *  ABCD - Automação de Bibliotecas e Centros de Documentação
+ *  https://github.com/ABCD-DEVCOM/ABCD
+ * -------------------------------------------------------------------------
+ *  Script:   www/htdocs/opac/functions/base_home.php
+ *  Purpose:  Home page of a database, made of sections in the order chosen
+ *            in Central (OPAC settings > database > Home page):
+ *              text     HTML written with the editor
+ *              hours    opening hours (rows "days | hours") and a note
+ *              records  records of the database in a grid or a carousel:
+ *                       the latest ones, the result of a search expression
+ *                       or a range of MFNs
+ *              link     an address shown in a frame
+ *
+ *  Saved in <db_path><base>/opac/<lang>/<base>_home.json, inside the folder
+ *  of the database, so it travels with it. The older
+ *  opac_conf/<lang>/<base>_home.info ([LINK], [TEXT] or [MFN]) is still
+ *  read when there is no .json.
+ *
+ *  The functions that read and write the configuration are also used by
+ *  Central (settings/opac/presentacion_base.php); the others need the OPAC.
+ *
+ *  Changelog:
+ *  -----------------------------------------------------------------------
+ *  2026-12-03 rogercgui Created (OPAC themes, part 9: home page of a database)
+ * -------------------------------------------------------------------------
+ */
+
+if (!defined('OPAC_BASE_HOME_TYPES')) {
+    define('OPAC_BASE_HOME_TYPES', ['text', 'hours', 'records', 'link']);
+}
+
+/**
+ * Database and language names that can be part of a file name.
+ */
+function opac_base_home_valid_name($name): bool
+{
+    return is_string($name) && preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $name) && $name !== '.' && $name !== '..';
+}
+
+/**
+ * File of the home page of a database: <db_path><base>/opac/<lang>/<base>_home.json
+ */
+function opac_base_home_file(string $db_path, string $base, string $lang): string
+{
+    return $db_path . $base . "/opac/" . $lang . "/" . $base . "_home.json";
+}
+
+/**
+ * Cleans the sections (from the .json or from the Central form): known
+ * types only, numbers within limits, text fields as strings.
+ *
+ * @return array list of sections
+ */
+function opac_base_home_normalize(array $sections): array
+{
+    $clean = [];
+    foreach ($sections as $s) {
+        if (!is_array($s) || !in_array($s['type'] ?? '', OPAC_BASE_HOME_TYPES, true)) {
+            continue;
+        }
+        $type = $s['type'];
+        $item = [
+            'type'    => $type,
+            'enabled' => !empty($s['enabled']) && $s['enabled'] !== 'N',
+            'title'   => trim((string) ($s['title'] ?? '')),
+        ];
+        switch ($type) {
+            case 'text':
+                $item['html'] = (string) ($s['html'] ?? '');
+                break;
+            case 'hours':
+                $rows = [];
+                foreach ((array) ($s['rows'] ?? []) as $row) {
+                    $days = trim((string) ($row[0] ?? ($row['days'] ?? '')));
+                    $hours = trim((string) ($row[1] ?? ($row['hours'] ?? '')));
+                    if ($days !== '' || $hours !== '') {
+                        $rows[] = [$days, $hours];
+                    }
+                }
+                $item['rows'] = $rows;
+                $item['note'] = trim((string) ($s['note'] ?? ''));
+                break;
+            case 'records':
+                $source = $s['source'] ?? 'latest';
+                $item['source'] = in_array($source, ['latest', 'search', 'range'], true) ? $source : 'latest';
+                $item['expression'] = trim((string) ($s['expression'] ?? ''));
+                $item['from'] = max(0, (int) ($s['from'] ?? 0));
+                $item['to'] = max(0, (int) ($s['to'] ?? 0));
+                $item['count'] = min(50, max(1, (int) ($s['count'] ?? 12)));
+                $item['display'] = (($s['display'] ?? 'grid') === 'carousel') ? 'carousel' : 'grid';
+                break;
+            case 'link':
+                $url = trim((string) ($s['url'] ?? ''));
+                // Web addresses only (no javascript: and the like)
+                $item['url'] = preg_match('#^(https?:)?//|^[^:]*$#i', $url) ? $url : '';
+                $item['height'] = min(5000, max(100, (int) ($s['height'] ?? 800)));
+                break;
+        }
+        $clean[] = $item;
+    }
+    return $clean;
+}
+
+/**
+ * Sections of the home page of a database.
+ *
+ * @return array ['sections' => list, 'origin' => 'json' | 'info' | 'none']
+ *         'info' when converted from the older <base>_home.info
+ */
+function opac_base_home_read(string $db_path, string $base, string $lang): array
+{
+    if (!opac_base_home_valid_name($base) || !opac_base_home_valid_name($lang)) {
+        return ['sections' => [], 'origin' => 'none'];
+    }
+
+    $file = opac_base_home_file($db_path, $base, $lang);
+    if (is_file($file)) {
+        $data = json_decode((string) file_get_contents($file), true);
+        $sections = is_array($data) ? ($data['sections'] ?? []) : [];
+        return ['sections' => opac_base_home_normalize((array) $sections), 'origin' => 'json'];
+    }
+
+    // Older format: one line [LINK]url[|||height], [TEXT]file or [MFN]Y
+    $info = $db_path . "opac_conf/" . $lang . "/" . $base . "_home.info";
+    if (is_file($info)) {
+        foreach (file($info, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $line = trim($line);
+            $section = null;
+            if (substr($line, 0, 6) == "[LINK]") {
+                $parts = explode('|||', substr($line, 6));
+                $section = ['type' => 'link', 'enabled' => true, 'url' => $parts[0], 'height' => $parts[1] ?? 800];
+            } elseif (substr($line, 0, 6) == "[TEXT]") {
+                $text_file = $db_path . "opac_conf/" . $lang . "/" . basename(trim(substr($line, 6)));
+                if (is_file($text_file)) {
+                    $section = ['type' => 'text', 'enabled' => true, 'html' => file_get_contents($text_file)];
+                }
+            } elseif (substr($line, 0, 5) == "[MFN]" && strtoupper(trim(substr($line, 5))) == "Y") {
+                $section = ['type' => 'records', 'enabled' => true, 'source' => 'latest', 'count' => 12, 'display' => 'grid'];
+            }
+            if ($section !== null) {
+                return ['sections' => opac_base_home_normalize([$section]), 'origin' => 'info'];
+            }
+        }
+    }
+    return ['sections' => [], 'origin' => 'none'];
+}
+
+/**
+ * Saves the sections in <base>/opac/<lang>/<base>_home.json (UTF-8).
+ */
+function opac_base_home_write(string $db_path, string $base, string $lang, array $sections): bool
+{
+    if (!opac_base_home_valid_name($base) || !opac_base_home_valid_name($lang) || !is_dir($db_path . $base)) {
+        return false;
+    }
+    $file = opac_base_home_file($db_path, $base, $lang);
+    $dir = dirname($file);
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true)) {
+        return false;
+    }
+    $json = json_encode(
+        ['version' => 1, 'sections' => opac_base_home_normalize($sections)],
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+    );
+    return $json !== false && file_put_contents($file, $json . "\n") !== false;
+}
+
+/**
+ * Text saved in the .json (UTF-8) in the charset of the OPAC pages.
+ */
+function opac_base_home_text(string $text): string
+{
+    $charset = strtoupper((string) ($GLOBALS['meta_encoding'] ?? 'UTF-8'));
+    if ($charset !== 'UTF-8' && $charset !== '' && function_exists('mb_convert_encoding')) {
+        return mb_convert_encoding($text, $charset, 'UTF-8');
+    }
+    return $text;
+}
+
+/**
+ * Home page of a database for the theme (views/base_home.php): the enabled
+ * sections, with the records of the "records" sections already built.
+ *
+ * @return array|null ['base', 'charset' (of the OPAC pages), 'sections' => list] or null when the database
+ *         has no home page (the page shows the home page of the site)
+ */
+function opac_base_home_data(?string $base): ?array
+{
+    global $db_path, $lang;
+
+    $base = trim((string) $base);
+    if (!opac_base_home_valid_name($base) || !opac_base_home_valid_name((string) $lang)) {
+        return null;
+    }
+
+    $config = opac_base_home_read($db_path, $base, $lang);
+    $sections = [];
+    foreach ($config['sections'] as $ix => $s) {
+        if (!$s['enabled']) {
+            continue;
+        }
+        $s['id'] = 'bh-' . $base . '-' . $ix;
+        $s['title'] = opac_base_home_text($s['title']);
+        switch ($s['type']) {
+            case 'text':
+                $s['html'] = opac_base_home_text($s['html']);
+                if (trim(strip_tags($s['html'], '<img><iframe><video><audio><object>')) === '') {
+                    continue 2;
+                }
+                break;
+            case 'hours':
+                foreach ($s['rows'] as $r => $row) {
+                    $s['rows'][$r] = [opac_base_home_text($row[0]), opac_base_home_text($row[1])];
+                }
+                $s['note'] = opac_base_home_text($s['note']);
+                if (empty($s['rows']) && $s['note'] === '') {
+                    continue 2;
+                }
+                break;
+            case 'records':
+                $s['cards'] = opac_base_home_cards($base, $s);
+                if (empty($s['cards'])) {
+                    continue 2;
+                }
+                break;
+            case 'link':
+                if ($s['url'] === '') {
+                    continue 2;
+                }
+                break;
+        }
+        $sections[] = $s;
+    }
+    return empty($sections) ? null : [
+        'base'     => $base,
+        'charset'  => (string) ($GLOBALS['meta_encoding'] ?? 'UTF-8'),
+        'sections' => $sections,
+    ];
+}
+
+/**
+ * MFNs of a "records" section, in the order they are shown.
+ *   latest  the highest MFNs (status.xis gives the last one)
+ *   search  the records of the expression, newest first (buscar.xis)
+ *   range   from "from" to "to"
+ * A few more than "count" are returned, for deleted or hidden records.
+ */
+function opac_base_home_mfns(string $base, array $section): array
+{
+    global $xWxis, $lang;
+
+    $want = $section['count'] * 2;
+    $cipar = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&lang=" . $lang;
+
+    if ($section['source'] === 'range') {
+        $from = max(1, $section['from']);
+        $to = $section['to'] > 0 ? $section['to'] : $from + $want - 1;
+        if ($to < $from) {
+            [$from, $to] = [$to, $from];
+        }
+        return range($from, min($to, $from + 999));
+    }
+
+    if ($section['source'] === 'search') {
+        if ($section['expression'] === '') {
+            return [];
+        }
+        $query = $cipar . "&Expresion=" . urlencode($section['expression']) . "&Opcion=buscar&from=1&count=1000&Formato=" . urlencode("mfn/");
+        $mfns = [];
+        foreach ((array) wxisLlamar($base, $query, $xWxis . "opac/buscar.xis") as $line) {
+            $line = trim($line);
+            if (ctype_digit($line)) {
+                $mfns[] = (int) $line;
+            }
+        }
+        // Newest first
+        return array_slice(array_reverse(array_unique($mfns)), 0, $want);
+    }
+
+    // latest
+    $maxmfn = 0;
+    foreach ((array) wxisLlamar($base, $cipar, $xWxis . "opac/status.xis") as $line) {
+        if (preg_match('/MAXMFN:(\d+)/', $line, $m)) {
+            $maxmfn = (int) $m[1];
+        }
+    }
+    return $maxmfn > 0 ? range($maxmfn, max(1, $maxmfn - $want + 1)) : [];
+}
+
+/**
+ * Cards of the records of a "records" section: list format and restriction
+ * settings of the results list, all cards in one WXIS call.
+ *
+ * @return array list of ['base', 'mfn', 'lines']
+ */
+function opac_base_home_cards(string $base, array $section): array
+{
+    global $db_path, $lang, $Web_Dir;
+
+    require_once $Web_Dir . 'includes/search/format_selector.php';
+
+    ob_start(); // WXIS messages are not shown on the home page
+    $mfns = opac_base_home_mfns($base, $section);
+    if (empty($mfns)) {
+        ob_end_clean();
+        return [];
+    }
+
+    $GLOBALS['base'] = $base;
+    opac_load_restriction_settings();
+    $restricao = $GLOBALS['OPAC_RESTRICTION'] ?? [];
+    $restriction_tag = (!empty($restricao['restriction_field']) && !empty($restricao['restriction_value'])) ? "v" . trim($restricao['restriction_field']) : "";
+    $formato = getDefaultFormatForBase($base, $db_path, $lang);
+
+    $prefetched = opac_prefetch_cards($base, $mfns, $formato, '', $restriction_tag);
+    ob_end_clean();
+
+    $cards = [];
+    foreach ($mfns as $mfn) {
+        if (!isset($prefetched[$mfn])) {
+            continue; // deleted record
+        }
+        $card = opac_build_card($base, $mfn, count($cards) + 1, $formato, '', '', $restriction_tag, $prefetched[$mfn]);
+        if ($card['permission'] === 'show' && !empty($card['lines'])) {
+            $cards[] = ['base' => $base, 'mfn' => $mfn, 'lines' => $card['lines']];
+            if (count($cards) >= $section['count']) {
+                break;
+            }
+        }
+    }
+    return $cards;
+}
