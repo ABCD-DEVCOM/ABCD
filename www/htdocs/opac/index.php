@@ -13,6 +13,7 @@
  *  2022-03-23 rogercgui change the folder /par to the variable $actparfolder
  *  2026-11-30 rogercgui Search URLs ("./?page=startsearch...") are routed here, without .htaccess.
  *  2026-12-03 rogercgui Home page of the selected database (<base>_home.info) in place of the home page of the site.
+ *  2026-12-03 rogercgui Home page of the site made of sections (site_home.json), as the one of a database.
  * -------------------------------------------------------------------------
  */
 
@@ -53,10 +54,11 @@ if (isset($_REQUEST["cookie"])) {
 	$startpage = "N";
 	include("views/alfabetico.php");
 } else {
-	// Page of one database: its home page (<base>_home.info), when it has one
-	$base_home = opac_base_home_data($actualbase ?? null);
-	if ($base_home !== null) {
-		render_template('views/base_home.php', ['home' => $base_home]);
+	// Home page of the database of the page (<base>_home.json), else the home
+	// page of the site (site_home.json), else the older one (site.info)
+	$home = opac_base_home_data($actualbase ?? null) ?? opac_site_home_data();
+	if ($home !== null) {
+		render_template('views/base_home.php', ['home' => $home]);
 	} else {
 		include get_template_file("views/content_home.php");
 	}
