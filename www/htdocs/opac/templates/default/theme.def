@@ -5,6 +5,8 @@
 #   <base>_formatos.dat, separated by commas). Used when the database has one of them; else the
 #   list format of the database (Y in the 3rd column). Empty: always the format of the database.
 # RECORD_DETAIL_FORMAT: the same for the record details (else Y in the 4th column).
+# screenshot.png (or .jpg, .webp) in the theme folder is shown in OPAC settings > Themes.
+# A theme can be turned off there (THEMES_DISABLED in opac.def).
 NAME=Default
 DESCRIPTION=Traditional library OPAC (current ABCD layout)
 VERSION=1.0

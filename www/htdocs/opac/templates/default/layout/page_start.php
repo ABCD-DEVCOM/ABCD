@@ -16,9 +16,16 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Moved from head.php (OPAC themes, part 2: page layout)
+ *  2026-12-03 rogercgui Bar of the theme preview (administrators)
  * -------------------------------------------------------------------------
  */
 ?>
+    <?php
+    $theme_preview = opac_theme_preview_data();
+    if ($theme_preview !== null) {
+        render_template('partials/theme_preview.php', $theme_preview);
+    }
+    ?>
     <?php include get_template_file("views/topbar.php"); ?>
 
     <div class="container<?php echo $container; ?>">

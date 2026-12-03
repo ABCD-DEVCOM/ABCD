@@ -52,6 +52,7 @@ function getActiveClass($script, $base = '', $o_conf = '')
 
 	<button type="button" class="accordion" id="apariencia"><i class="fas fa-paint-brush"></i> <?php echo $msgstr["apariencia"]; ?></button>
 	<div class="panel panel-menu">
+		<li class="<?php echo getActiveClass('themes.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/themes.php')"><?php echo $msgstr["thm_menu"]; ?></a></li>
 		<li class="<?php echo getActiveClass('presentacion.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/presentacion.php')"><?php echo $msgstr["pagina_presentacion"]; ?></a></li>
 		<li class="<?php echo getActiveClass('pagina_inicio.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/pagina_inicio.php')"><?php echo $msgstr["first_page"] ?></a></li>
 		<li class="<?php echo getActiveClass('footer_cfg.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/footer_cfg.php')"><?php echo $msgstr["cfg_footer"] ?></a></li>

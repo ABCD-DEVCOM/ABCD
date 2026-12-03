@@ -7,6 +7,7 @@
 *              configuration files.
 * CHANGE LOG:
 * 2026-12-03 rogercgui Dashboard in place of the README (whats_new.php)
+* 2026-12-03 rogercgui Links to the theme manager (themes.php)
 */
 if (isset($_REQUEST["conf_level"])) unset($_REQUEST["conf_level"]);
 include("conf_opac_top.php");
@@ -168,7 +169,7 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 				<h5><i class="fas fa-palette"></i> <?php echo $msgstr["dash_theme"]; ?></h5>
 				<div class="dash-value"><?php echo htmlspecialchars(dash_theme_name($templates_dir, $theme)); ?></div>
 				<small><?php echo htmlspecialchars($theme); ?></small><br>
-				<a class="dash-link" href="<?php echo dash_go("parametros.php"); ?>"><?php echo $msgstr["dx_edit"]; ?></a>
+				<a class="dash-link" href="<?php echo dash_go("themes.php"); ?>"><?php echo $msgstr["thm_manage"]; ?></a>
 			</div>
 
 			<div class="dash-card">
@@ -214,6 +215,7 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 		<h4><?php echo $msgstr["dash_shortcuts"]; ?></h4>
 		<div class="dash-shortcuts">
 			<a href="<?php echo dash_go("parametros.php"); ?>"><i class="fas fa-cog"></i> <?php echo $msgstr["parametros"]; ?></a>
+			<a href="<?php echo dash_go("themes.php"); ?>"><i class="fas fa-palette"></i> <?php echo $msgstr["thm_menu"]; ?></a>
 			<a href="<?php echo dash_go("presentacion.php"); ?>"><i class="fas fa-paint-brush"></i> <?php echo $msgstr["pagina_presentacion"]; ?></a>
 			<a href="<?php echo dash_go("pagina_inicio.php"); ?>"><i class="fas fa-home"></i> <?php echo $msgstr["first_page"]; ?></a>
 			<a href="<?php echo dash_go("horizontal_menu.php"); ?>"><i class="fas fa-bars"></i> <?php echo $msgstr["horizontal_menu"]; ?></a>

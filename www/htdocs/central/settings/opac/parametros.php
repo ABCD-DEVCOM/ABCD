@@ -14,6 +14,7 @@
 * 2026-11-29 rogercgui Added the OPAC theme selector (OPAC_THEME)
 * 2026-12-02 rogercgui Added SHOW_ALL_RECORDS (search with no term, "$")
 * 2026-12-02 rogercgui Added THEME_SWITCH and THEME_SWITCH_LIST (theme chosen by the visitor)
+* 2026-12-03 rogercgui Disabled themes are not offered; THEMES_DISABLED is kept on save
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -157,6 +158,15 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	$_REQUEST["conf_THEME_SWITCH_LIST"] = implode(",", $theme_switch_list);
 
 	$saved_content = "";
+	// Keys saved by other pages are kept (THEMES_DISABLED: OPAC settings > Themes)
+	if (file_exists($file_update)) {
+		$old_def = parse_ini_file($file_update, false, INI_SCANNER_RAW) ?: [];
+		foreach (["THEMES_DISABLED"] as $old_key) {
+			if (isset($old_def[$old_key]) && !isset($_REQUEST["conf_" . $old_key])) {
+				$_REQUEST["conf_" . $old_key] = $old_def[$old_key];
+			}
+		}
+	}
 	foreach ($_REQUEST as $var => $value) {
 		if (substr($var, 0, 5) == "conf_") {
 			$param_key = substr($var, 5);
@@ -349,6 +359,10 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 				include_once($ABCD_scripts_path . $opac_path . "functions/theme.php");
 				$opac_themes = opac_list_themes($ABCD_scripts_path . $opac_path . "templates/");
 				$current_theme = (isset($opac_gdef['OPAC_THEME']) && trim($opac_gdef['OPAC_THEME']) !== '') ? trim($opac_gdef['OPAC_THEME']) : 'default';
+				// Disabled themes (OPAC settings > Themes) are not offered, except the current one
+				foreach (opac_disabled_themes($opac_gdef) as $theme_off) {
+					if ($theme_off !== $current_theme) unset($opac_themes[$theme_off]);
+				}
 				?>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_opac_theme"] ?? "OPAC theme"; ?></label>
@@ -364,6 +378,7 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 						<?php endforeach; ?>
 					</select>
 					<small><?php echo $msgstr["cfg_opac_theme_help"] ?? "Folder in opac/templates/. Files missing in the theme are taken from the default theme."; ?></small>
+					<small><a href="javascript:EnviarForma('/central/settings/opac/themes.php')"><i class="fas fa-palette"></i> <?php echo $msgstr["thm_manage"]; ?></a></small>
 				</div>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_theme_switch"] ?? "Visitors can choose the theme"; ?></label>

@@ -14,6 +14,7 @@
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Created (OPAC themes, part 2: page layout)
  *  2026-12-02 rogercgui opac_theme_switch_data(): theme selector of the top bar
+ *  2026-12-03 rogercgui opac_theme_preview_data(): bar of the theme preview (administrators)
  *  2026-12-03 rogercgui opac_footer_data(): icons of more social networks
  * -------------------------------------------------------------------------
  */
@@ -263,7 +264,7 @@ function opac_turnstile_enabled(): bool
 function opac_theme_switch_data(): ?array
 {
     $themes = opac_visitor_themes();
-    if (empty($themes) || opac_page_base_theme() !== null) {
+    if (empty($themes) || opac_page_base_theme() !== null || opac_preview_theme() !== null) {
         return null;
     }
 
@@ -285,4 +286,30 @@ function opac_theme_switch_data(): ?array
         ];
     }
     return ['current' => $current, 'themes' => $list];
+}
+
+/**
+ * Bar shown while an administrator previews a theme (?preview_theme=<name>).
+ *
+ * @return array|null ['name', 'label', 'enabled', 'exit_url'] or null without preview
+ */
+function opac_theme_preview_data(): ?array
+{
+    $theme = opac_preview_theme();
+    if ($theme === null) {
+        return null;
+    }
+    $params = [];
+    foreach ($_GET as $name => $value) {
+        if ($name !== 'preview_theme') {
+            $params[$name] = $value;
+        }
+    }
+    $info = opac_theme_info($theme);
+    return [
+        'name'     => $theme,
+        'label'    => ($info['NAME'] ?? '') !== '' ? $info['NAME'] : $theme,
+        'enabled'  => opac_theme_enabled($theme),
+        'exit_url' => '?' . http_build_query($params + ['preview_theme' => '']),
+    ];
 }

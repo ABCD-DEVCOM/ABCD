@@ -1,0 +1,6 @@
+# Themes of the OPAC installed by the user.
+# PHP files of the themes only run through the OPAC.
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|pft|def)$">
+    Require all denied
+</FilesMatch>
