@@ -1,68 +1,90 @@
 <?php
-// Read language files from central
-$charset="";
-$lang=$_REQUEST["lang"];
-$db_path=$_REQUEST["db_path"];
+/*
+* @file        editar_pft.php
+* @description Edits a display format (.pft) of a database, opened from
+*              formatos_salida.php. The file is found through the .par of the
+*              database; it is never taken from the request.
+*
+* CHANGE LOG:
+* 2026-12-03 rogercgui Access only for CENTRAL_ALL; db_path from the configuration;
+*                      saves only the .pft of the selected database and format
+*                      (it used to write any file named in the request).
+*/
+session_start();
+if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+	header("Location: ../../common/error_page.php");
+	exit;
+}
+$is_opac_admin = true;
+include("../../config_opac.php");
 
 include "../../lang/opac.php";
 include "../../lang/admin.php";
 include_once "../../common/inc_par_path.php";
 
-if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
-	$fp=fopen($_REQUEST["archivo"],"w");
-	fwrite($fp,$_REQUEST["Formato"]);
-	fclose($fp);
-	//foreach ($_REQUEST as $var=>$value) echo "$var=$value<br>";
-    echo "<h2>".$_REQUEST["archivo"]." Updated!!</h2>";
-	die;
+function pft_out($text){
+	return htmlspecialchars((string)$text, ENT_QUOTES);
 }
 
+$base = basename((string)($_REQUEST["base"] ?? ""));
+$Pft = basename((string)($_REQUEST["Pft"] ?? ""));
+if (substr($Pft, -4) == ".pft") $Pft = substr($Pft, 0, -4);
+if ($base == "" or !is_dir($db_path . $base) or !preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $Pft)) {
+	echo "Error: " . (isset($msgstr["seldb"]) ? $msgstr["seldb"] : "invalid database or format");
+	die;
+}
+$Pft .= ".pft";
 
-echo "Base: ".$_REQUEST["base"]."<br>";
-echo "Pft: " .$_REQUEST["Pft"].".pft<br>";
-echo "Lang: " .$lang."<br>";
-$base=$_REQUEST["base"];
-if (substr($_REQUEST["Pft"],strlen($_REQUEST["Pft"])-4)==".pft") $_REQUEST["Pft"]=substr($_REQUEST["Pft"],0,strlen($_REQUEST["Pft"])-4);
-$Pft=$_REQUEST["Pft"].".pft";
-$lang=$_REQUEST["lang"];
-$par_array=array();
-$db_path=$_REQUEST["db_path"];
-$archivo=abcd_par_path($base, $db_path);
-if (!file_exists($archivo)){
-	echo "Error: missing $archivo<br>";
-}else{
-	$par=file($archivo);
-	foreach($par as $value) {
-		$value=trim($value);
-		if ($value!=""){
-			$p=explode('=',$value);
-			$par_array[$p[0]]=$p[1];
+// Path of the format: <base>.par, else <base>/pfts/<lang>/<format>.pft
+$par_array = array();
+$archivo_par = abcd_par_path($base, $db_path);
+if (file_exists($archivo_par)) {
+	foreach (file($archivo_par) as $value) {
+		$value = trim($value);
+		if ($value != "" and strpos($value, '=') !== false) {
+			$p = explode('=', $value, 2);
+			$par_array[trim($p[0])] = trim($p[1]);
 		}
 	}
 }
-//var_dump($par_array);
-if (!isset($par_array[$Pft])){
-	echo "<font color=red>Missing in $base.par</font><br>";
-	$archivo=$db_path.$base."/pfts/$lang/$Pft.pft";
-}else{
-	$path=str_replace('%path_database%',$db_path,$par_array[$Pft]);
-	$path=str_replace('%lang%',$lang,$path);
-	$archivo=$path;
+if (isset($par_array[$Pft])) {
+	$archivo = str_replace('%path_database%', $db_path, $par_array[$Pft]);
+	$archivo = str_replace('%lang%', $lang, $archivo);
+} else {
+	$archivo = $db_path . $base . "/pfts/" . $lang . "/" . $Pft;
 }
-if (!file_exists($archivo)){
-	echo "<br><font color=red>Missing file $path</font>";
+
+// Only a .pft inside the databases folder
+$real_db = realpath($db_path);
+$real_file = realpath($archivo);
+if (substr($archivo, -4) != ".pft" or $real_db === false or $real_file === false
+	or strpos(str_replace('\\', '/', $real_file), rtrim(str_replace('\\', '/', $real_db), '/') . '/') !== 0) {
+	echo "Error: missing file " . pft_out($archivo);
 	die;
 }
-echo "$archivo<p>";
-$fp=file($archivo);
-$texto=implode("",$fp);
+
+if (isset($_POST["Opcion"]) and $_POST["Opcion"] == "Guardar") {
+	if (file_put_contents($real_file, (string)($_POST["Formato"] ?? "")) === false) {
+		echo "<h2>Error: " . pft_out($archivo) . "</h2>";
+	} else {
+		echo "<h2>" . pft_out($archivo) . " Updated!!</h2>";
+	}
+	die;
+}
+
+echo "Base: " . pft_out($base) . "<br>";
+echo "Pft: " . pft_out($Pft) . "<br>";
+echo "Lang: " . pft_out($lang) . "<br>";
+if (!isset($par_array[$Pft])) echo "<font color=red>Missing in " . pft_out($base) . ".par</font><br>";
+echo pft_out($archivo) . "<p>";
+$texto = file_get_contents($real_file);
 echo "<form name=forma1 method=post>\n";
 echo "<input type=hidden name=Opcion value=Guardar>\n";
-echo "<input type=hidden name=lang value=$lang>\n";
-echo "<input type=hidden name=base value=$base>\n";
-echo "<input type=hidden name=Pft value=$Pft>\n";
-echo "<input type=hidden name=archivo value=$archivo>\n";
-echo "<textarea name=Formato cols=100 rows=30>$texto</textarea>";
-echo "<p><input type=submit value=\"".$msgstr["save"]. " $Pft\">";
-
-?>
+echo "<input type=hidden name=lang value=\"" . pft_out($lang) . "\">\n";
+echo "<input type=hidden name=base value=\"" . pft_out($base) . "\">\n";
+echo "<input type=hidden name=Pft value=\"" . pft_out($Pft) . "\">\n";
+// The file may be UTF-8 or ISO-8859-1: escaped without changing its bytes
+$texto_charset = mb_check_encoding($texto, "UTF-8") ? "UTF-8" : "ISO-8859-1";
+echo "<textarea name=Formato cols=100 rows=30>" . htmlspecialchars($texto, ENT_QUOTES, $texto_charset) . "</textarea>";
+echo "<p><input type=submit value=\"" . pft_out($msgstr["save"] . " " . $Pft) . "\">";
+echo "</form>";

@@ -17,6 +17,7 @@
 * 2025-12-10 rogercgui Major refactor of multi-context logic and path resolution
 * 2026-03-04 rogercgui Added critical protections to prevent OPAC settings from breaking Central
 * 2026-11-28 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
+* 2026-12-03 rogercgui db_path from the request only when it is a configured folder (inc_db_path.php)
 * 
 */
 
@@ -37,6 +38,11 @@ $opac_path = "opac/";
 // Load central configurations
 // Load central configurations ONLY if not already loaded
 $is_central_context = isset($db_path);
+
+// db_path asked in the request: kept aside and checked below, once the
+// configured folders are known (see common/inc_db_path.php)
+include_once realpath(__DIR__ . '/common/inc_db_path.php');
+$abcd_db_path_asked = abcd_db_path_take_request();
 
 if (!$is_central_context) {
 	// Só carrega configs centrais se estivermos rodando no OPAC "puro"
@@ -78,6 +84,20 @@ $opac_context_map = array(
 // =========================================================================
 //  BLOCK 3: CONTEXT AND PATH RESOLUTION ($db_path)
 // =========================================================================
+
+// A db_path asked in the request is used only when it is a configured folder
+// (config.php, dbpath.dat or a context of the map); otherwise it is ignored.
+if ($abcd_db_path_asked !== null && isset($db_path)) {
+	$abcd_db_path_list = abcd_db_path_allowed_list($db_path, $opac_context_map ?? []);
+	if (abcd_db_path_is_allowed($abcd_db_path_asked, $abcd_db_path_list)) {
+		$abcd_db_path_before = $db_path;
+		$db_path = abcd_db_path_normalize($abcd_db_path_asked);
+		$_REQUEST['db_path'] = $db_path;
+		if (isset($msg_path) && $msg_path === $abcd_db_path_before) $msg_path = $db_path;
+		if (isset($img_path) && $img_path === $abcd_db_path_before) $img_path = $db_path;
+		if (session_status() == PHP_SESSION_ACTIVE) $_SESSION['db_path'] = $db_path;
+	}
+}
 
 if (!$is_central_context) {
 	$db_path_resolved = false;
