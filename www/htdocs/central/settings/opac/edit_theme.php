@@ -13,6 +13,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Created (OPAC themes, part 7b: theme per database)
+ *  2026-12-03 rogercgui Disabled themes (THEMES_DISABLED) are not offered
  * -------------------------------------------------------------------------
  */
 
@@ -22,6 +23,7 @@ include "../../common/inc_div-helper.php";
 
 include_once($ABCD_scripts_path . $opac_path . "functions/theme.php");
 $opac_themes = opac_list_themes($ABCD_scripts_path . $opac_path . "templates/");
+$disabled_themes = opac_disabled_themes($opac_gdef);
 
 $base = isset($_REQUEST["base"]) ? basename(trim($_REQUEST["base"])) : "";
 $lang = isset($_REQUEST["lang"]) ? $_REQUEST["lang"] : "en";
@@ -49,7 +51,7 @@ function edit_theme_read(string $file): string
 
 if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save" && $base != "" && is_dir($db_path . $base)) {
     $theme = isset($_REQUEST["theme"]) ? strtolower(trim($_REQUEST["theme"])) : "";
-    if ($theme !== "" && !isset($opac_themes[$theme])) {
+    if ($theme !== "" && (!isset($opac_themes[$theme]) || in_array($theme, $disabled_themes, true))) {
         $update_message = "<div class='alert alert-danger'>" . htmlspecialchars($theme) . ": " . $msgstr["missing"] . "</div>";
     } else {
         if (!is_dir($db_path . $base . "/opac")) {
@@ -67,6 +69,10 @@ if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save" && $base != "" &
 }
 
 $current_theme = edit_theme_read($theme_file);
+// Disabled themes (OPAC settings > Themes) are not offered, except the current one
+foreach ($disabled_themes as $theme_off) {
+    if ($theme_off !== $current_theme) unset($opac_themes[$theme_off]);
+}
 ?>
 <script>
     var idPage = "db_configuration";

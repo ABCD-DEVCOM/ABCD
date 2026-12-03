@@ -1,2 +1,7 @@
 */central/config.php
 **/central/config.php
+
+# OPAC themes installed by the user (OPAC settings > Themes)
+www/htdocs/content/opac/themes/*
+!www/htdocs/content/opac/themes/.htaccess
+!www/htdocs/content/opac/themes/index.php

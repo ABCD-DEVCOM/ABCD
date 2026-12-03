@@ -68,6 +68,7 @@ function validate_inputs($inputs, $source = 'INPUT')
         'indice_base',
         'open_index',
         'theme',
+        'preview_theme',
 
         // Search and Navigation
         'Opcion',

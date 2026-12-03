@@ -9,8 +9,10 @@
  *  Purpose:  OPAC theme engine: theme selection, template and asset lookup
  *            with parent/default fallback, isolated template rendering.
  *
- *  A theme lives in opac/templates/<theme>/ and only needs the files it
- *  changes. Missing files are looked up in the parent theme (PARENT in
+ *  A theme lives in opac/templates/<theme>/ (themes of the ABCD package) or
+ *  in content/opac/themes/<theme>/ (themes installed, changed or created by
+ *  the user; a name of the package cannot be used there) and only needs the
+ *  files it changes. Missing files are looked up in the parent theme (PARENT in
  *  theme.def), then in "default", then in the legacy path of the OPAC root.
  *
  *  The active theme is set by OPAC_THEME in opac_conf/opac.def. Since each
@@ -20,6 +22,12 @@
  *  record is shown with the templates and formats of its database theme.
  *  With THEME_SWITCH=Y the visitor can choose the theme of the OPAC
  *  (?theme=<name>, kept in the session); the theme of a database still wins.
+ *  THEMES_DISABLED (names separated by commas) turns themes off: they are
+ *  not used by the OPAC, the databases or the visitor selector ("default"
+ *  cannot be turned off). A disabled theme still gives its files to themes
+ *  that have it as PARENT.
+ *  An administrator logged in to Central (CENTRAL_ALL) can preview any
+ *  theme with ?preview_theme=<name> (kept in the session; empty ends it).
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
@@ -28,6 +36,9 @@
  *  2026-12-01 rogercgui Theme of a database (<base>/opac/theme.def): pages of one database and
  *                       records of the integrated search follow it (OPAC themes, part 7b)
  *  2026-12-02 rogercgui Theme chosen by the visitor (THEME_SWITCH, THEME_SWITCH_LIST in opac.def)
+ *  2026-12-03 rogercgui Disabled themes (THEMES_DISABLED in opac.def) and theme preview for
+ *                       administrators (?preview_theme=<name>)
+ *  2026-12-03 rogercgui Themes of the user in content/opac/themes/ (opac_theme_dir(), opac_theme_url())
  * -------------------------------------------------------------------------
  */
 
@@ -45,14 +56,86 @@ function opac_templates_dir(): string
 }
 
 /**
+ * Returns the absolute path of the folder of the themes of the user
+ * (content/opac/themes/), with trailing slash.
+ */
+function opac_user_themes_dir(): string
+{
+    $content = defined('ABCD_CONTENT_PATH') ? (string) ABCD_CONTENT_PATH : dirname(rtrim(opac_templates_dir(), '/\\'), 2) . '/content';
+    return rtrim($content, '/\\') . '/opac/themes/';
+}
+
+/**
+ * URL of the folder of the themes of the user, with trailing slash.
+ * ABCD_CONTENT_URL (config.php) sets the URL of content/; without it the
+ * URL comes from OpacHttp ("/opac/" becomes "/content/").
+ */
+function opac_user_themes_url(?string $opac_url = null): string
+{
+    if (defined('ABCD_CONTENT_URL')) {
+        return rtrim((string) ABCD_CONTENT_URL, '/') . '/opac/themes/';
+    }
+    $opac_url = $opac_url ?? (string) ($GLOBALS['OpacHttp'] ?? '');
+    $opac_path = trim((string) ($GLOBALS['opac_path'] ?? 'opac/'), '/');
+    $opac_url = rtrim($opac_url, '/');
+    if ($opac_path !== '' && substr($opac_url, -strlen($opac_path) - 1) === '/' . $opac_path) {
+        return substr($opac_url, 0, -strlen($opac_path)) . 'content/opac/themes/';
+    }
+    return '/content/opac/themes/';
+}
+
+/**
+ * Folder of a theme (without trailing slash) or null when the theme is not
+ * installed. Themes of the package (opac/templates/) come first, so a theme
+ * of the user cannot replace one of them.
+ */
+function opac_theme_dir(string $theme): ?string
+{
+    static $cache = [];
+    if (array_key_exists($theme, $cache)) {
+        return $cache[$theme];
+    }
+    if (!preg_match('/^[a-z0-9_-]{1,64}$/', $theme)) {
+        return null;
+    }
+    foreach ([opac_templates_dir(), opac_user_themes_dir()] as $root) {
+        if (is_dir($root . $theme)) {
+            return $cache[$theme] = $root . $theme;
+        }
+    }
+    return $cache[$theme] = null;
+}
+
+/**
+ * true when the theme comes with the ABCD package (opac/templates/).
+ */
+function opac_theme_is_core(string $theme): bool
+{
+    return preg_match('/^[a-z0-9_-]{1,64}$/', $theme) && is_dir(opac_templates_dir() . $theme);
+}
+
+/**
+ * URL of the folder of a theme, with trailing slash ("" when not installed).
+ *
+ * @param string|null $opac_url URL of the OPAC (default: OpacHttp)
+ */
+function opac_theme_url(string $theme, ?string $opac_url = null): string
+{
+    if (opac_theme_dir($theme) === null) {
+        return '';
+    }
+    if (opac_theme_is_core($theme)) {
+        return ($opac_url ?? (string) ($GLOBALS['OpacHttp'] ?? '')) . 'templates/' . $theme . '/';
+    }
+    return opac_user_themes_url($opac_url) . $theme . '/';
+}
+
+/**
  * Validates a theme name: only a-z, 0-9, "_" and "-", and the folder must exist.
  */
 function opac_theme_is_valid($theme): bool
 {
-    if (!is_string($theme) || !preg_match('/^[a-z0-9_-]{1,64}$/', $theme)) {
-        return false;
-    }
-    return is_dir(opac_templates_dir() . $theme);
+    return is_string($theme) && opac_theme_dir($theme) !== null;
 }
 
 /**
@@ -66,7 +149,7 @@ function opac_theme_info(string $theme): array
     }
 
     $info = [];
-    $file = opac_templates_dir() . $theme . '/theme.def';
+    $file = opac_theme_dir($theme) . '/theme.def';
     if (opac_theme_is_valid($theme) && is_file($file)) {
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
             $line = trim($line);
@@ -81,11 +164,63 @@ function opac_theme_info(string $theme): array
 }
 
 /**
+ * Themes turned off in opac.def (THEMES_DISABLED, names separated by
+ * commas). "default" is never in the list.
+ *
+ * @param array|null $gdef settings of opac.def (null: $GLOBALS['opac_gdef'])
+ */
+function opac_disabled_themes(?array $gdef = null): array
+{
+    $gdef = $gdef ?? ($GLOBALS['opac_gdef'] ?? []);
+    $list = [];
+    foreach (explode(',', (string) ($gdef['THEMES_DISABLED'] ?? '')) as $name) {
+        $name = strtolower(trim($name));
+        if ($name !== '' && $name !== OPAC_DEFAULT_THEME && preg_match('/^[a-z0-9_-]{1,64}$/', $name)) {
+            $list[$name] = $name;
+        }
+    }
+    return array_values($list);
+}
+
+/**
+ * true when a theme is not turned off (THEMES_DISABLED in opac.def).
+ */
+function opac_theme_enabled(string $theme, ?array $gdef = null): bool
+{
+    return !in_array($theme, opac_disabled_themes($gdef), true);
+}
+
+/**
+ * Theme being previewed by an administrator, or null.
+ * ?preview_theme=<name> starts the preview (kept in the session, so the
+ * links of the OPAC keep it), ?preview_theme= (empty) ends it. Only for
+ * users logged in to Central with CENTRAL_ALL (the OPAC shares the session
+ * with Central). Disabled themes can be previewed too.
+ */
+function opac_preview_theme(): ?string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE || !isset($_SESSION['permiso']['CENTRAL_ALL'])) {
+        return null;
+    }
+    if (isset($_GET['preview_theme']) && is_string($_GET['preview_theme'])) {
+        $choice = strtolower(trim($_GET['preview_theme']));
+        if ($choice !== '' && opac_theme_is_valid($choice)) {
+            $_SESSION['opac_theme_preview'] = $choice;
+        } elseif ($choice === '') {
+            unset($_SESSION['opac_theme_preview']);
+        }
+    }
+    $theme = $_SESSION['opac_theme_preview'] ?? null;
+    return (is_string($theme) && opac_theme_is_valid($theme)) ? $theme : null;
+}
+
+/**
  * Returns the active theme name.
  * Order: theme of a record being rendered (render_record_template()) >
- * $active_theme already set by code > theme of the database of the page
- * (<base>/opac/theme.def) > theme chosen by the visitor > OPAC_THEME in
- * opac.def > "default".
+ * $active_theme already set by code > theme previewed by an administrator >
+ * theme of the database of the page (<base>/opac/theme.def) > theme chosen
+ * by the visitor > OPAC_THEME in opac.def > "default".
+ * Disabled themes (THEMES_DISABLED) are skipped, except in the preview.
  */
 function opac_active_theme(): string
 {
@@ -94,15 +229,17 @@ function opac_active_theme(): string
     $candidates = [
         fn() => empty($override) ? null : end($override),
         fn() => $GLOBALS['active_theme'] ?? null,
+        'opac_preview_theme',
         'opac_page_base_theme',
         'opac_visitor_theme',
         fn() => $GLOBALS['opac_gdef']['OPAC_THEME'] ?? null,
     ];
-    foreach ($candidates as $candidate) {
+    foreach ($candidates as $i => $candidate) {
         $theme = $candidate();
         if (is_string($theme)) {
             $theme = strtolower(trim($theme));
-            if ($theme !== '' && opac_theme_is_valid($theme)) {
+            // The first three were already chosen (records, code, preview)
+            if ($theme !== '' && opac_theme_is_valid($theme) && ($i < 3 || opac_theme_enabled($theme))) {
                 return $theme;
             }
         }
@@ -190,10 +327,17 @@ function opac_visitor_themes(): array
         $site_theme = OPAC_DEFAULT_THEME;
     }
 
+    if (!opac_theme_enabled($site_theme)) {
+        $site_theme = OPAC_DEFAULT_THEME;
+    }
+
     $page_bases = opac_page_bases();
     $themes = [];
     foreach (opac_list_themes() as $name => $info) {
         if ($name !== $site_theme) {
+            if (!opac_theme_enabled($name)) {
+                continue;
+            }
             if (!empty($wanted) && !in_array($name, $wanted, true)) {
                 continue;
             }
@@ -247,8 +391,8 @@ function opac_visitor_theme(): ?string
 
 /**
  * Theme of a database: OPAC_THEME in <db_path><base>/opac/theme.def,
- * or null when the database has no theme of its own (it uses the theme
- * of the OPAC).
+ * or null when the database has no theme of its own or its theme is
+ * disabled (it uses the theme of the OPAC).
  */
 function opac_base_theme(?string $base): ?string
 {
@@ -275,7 +419,7 @@ function opac_base_theme(?string $base): ?string
             [$name, $value] = explode('=', $line, 2);
             if (trim($name) === 'OPAC_THEME') {
                 $value = strtolower(trim($value));
-                if ($value !== '' && opac_theme_is_valid($value)) {
+                if ($value !== '' && opac_theme_is_valid($value) && opac_theme_enabled($value)) {
                     $theme = $value;
                 }
             }
@@ -421,9 +565,8 @@ function opac_theme_locate(string $file_path): ?array
     if ($clean === null) {
         return null;
     }
-    $templates_dir = opac_templates_dir();
     foreach (opac_theme_chain() as $theme) {
-        $candidate = $templates_dir . $theme . '/' . $clean;
+        $candidate = opac_theme_dir($theme) . '/' . $clean;
         if (is_file($candidate)) {
             return ['theme' => $theme, 'path' => $candidate, 'relative' => $clean];
         }
@@ -464,8 +607,7 @@ function theme_asset_url(string $file_path, bool $cache_bust = true): string
     if ($found === null) {
         return '';
     }
-    $base_url = $GLOBALS['OpacHttp'] ?? '';
-    $url = $base_url . 'templates/' . $found['theme'] . '/' . str_replace('%2F', '/', rawurlencode($found['relative']));
+    $url = opac_theme_url($found['theme']) . str_replace('%2F', '/', rawurlencode($found['relative']));
     if ($cache_bust) {
         $url .= '?v=' . filemtime($found['path']);
     }
@@ -525,30 +667,41 @@ if (!function_exists('e')) {
 }
 
 /**
- * Lists the installed themes (folders in templates/ with a theme.def).
- * Used by the theme selector in the administration panel.
+ * Lists the installed themes (folders with a theme.def in opac/templates/,
+ * then in content/opac/themes/; a theme of the user with the name of a theme
+ * of the package is ignored). Used by the theme selectors and the theme
+ * manager of the administration panel.
+ * Each info also has "_source" (core or user) and "_dir" (folder).
  *
+ * @param string|null $templates_dir folder of the themes of the package (default: opac_templates_dir())
  * @return array [name => info from theme.def]
  */
 function opac_list_themes(?string $templates_dir = null): array
 {
-    $templates_dir = $templates_dir ?? opac_templates_dir();
+    $roots = [
+        'core' => rtrim($templates_dir ?? opac_templates_dir(), '/\\') . '/',
+        'user' => opac_user_themes_dir(),
+    ];
     $themes = [];
-    foreach (glob(rtrim($templates_dir, '/\\') . '/*/theme.def') ?: [] as $def) {
-        $name = basename(dirname($def));
-        if (!preg_match('/^[a-z0-9_-]{1,64}$/', $name)) {
-            continue;
-        }
-        $info = [];
-        foreach (file($def, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-            $line = trim($line);
-            if ($line === '' || $line[0] === '#' || $line[0] === ';' || strpos($line, '=') === false) {
+    foreach ($roots as $source => $root) {
+        foreach (glob($root . '*/theme.def') ?: [] as $def) {
+            $name = basename(dirname($def));
+            if (!preg_match('/^[a-z0-9_-]{1,64}$/', $name) || isset($themes[$name])) {
                 continue;
             }
-            [$key, $value] = explode('=', $line, 2);
-            $info[trim($key)] = trim($value);
+            $info = [];
+            foreach (file($def, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#' || $line[0] === ';' || strpos($line, '=') === false) {
+                    continue;
+                }
+                [$key, $value] = explode('=', $line, 2);
+                $info[trim($key)] = trim($value);
+            }
+            $info['_source'] = $source;
+            $info['_dir'] = $root . $name;
+            $themes[$name] = $info;
         }
-        $themes[$name] = $info;
     }
     ksort($themes);
     return $themes;
@@ -568,9 +721,8 @@ function opac_theme_bootstrap(): void
 
     $GLOBALS['active_theme'] = opac_active_theme();
 
-    $templates_dir = opac_templates_dir();
     foreach (array_reverse(opac_theme_chain()) as $theme) {
-        $file = $templates_dir . $theme . '/functions.php';
+        $file = opac_theme_dir($theme) . '/functions.php';
         if (is_file($file)) {
             include_once $file;
         }

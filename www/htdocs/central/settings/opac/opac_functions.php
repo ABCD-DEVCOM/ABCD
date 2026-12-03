@@ -158,3 +158,31 @@ function opac_cfg_clean_value($value): string
 {
 	return trim(str_replace(["\r", "\n", "|"], [" ", " ", "/"], (string) $value));
 }
+
+/**
+ * Changes keys of a KEY=VALUE file (opac.def), keeping the other lines.
+ * An empty value removes the key; a key not in the file is added at the end.
+ *
+ * @param array $values KEY => value
+ * @return bool false when the file could not be written
+ */
+function opac_cfg_def_set(string $file, array $values): bool
+{
+	$lines = is_file($file) ? preg_split('/\r\n|\n|\r/', rtrim((string) file_get_contents($file), "\r\n")) : [];
+	$out = [];
+	foreach ($lines as $line) {
+		$key = trim(explode("=", $line, 2)[0]);
+		if (strpos($line, "=") !== false && array_key_exists($key, $values)) {
+			$value = trim(str_replace(["\r", "\n"], "", (string) $values[$key]));
+			if ($value !== "") $out[] = $key . "=" . $value;
+			unset($values[$key]);
+			continue;
+		}
+		if ($line !== "" || !empty($out)) $out[] = $line;
+	}
+	foreach ($values as $key => $value) {
+		$value = trim(str_replace(["\r", "\n"], "", (string) $value));
+		if ($value !== "") $out[] = $key . "=" . $value;
+	}
+	return file_put_contents($file, implode("\n", $out) . "\n") !== false;
+}
