@@ -11,7 +11,8 @@
  * */
 
 session_start();
-if (!isset($_SESSION["permiso"])) {
+// Plugins run PHP code: Central administrators only
+if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
     header("Location: ../common/error_page.php");
     exit;
 }

@@ -1,6 +1,7 @@
 <?php
 /****
  * 20230305 rogercgui Adds the variable $actparfolder;
+ * 20261203 rogercgui Saves the .par of the selected database; the path is no longer taken from the form
  * 
  */
 
@@ -29,7 +30,14 @@ var idPage="db_configuration";
 //foreach ($_REQUEST as $var=>$value) echo "$var=$value<br>";
 
 if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
-	$archivo=$_REQUEST["file"];
+	// The .par of the database (never a path sent by the form)
+	$base=basename((string)($_REQUEST["base"] ?? ""));
+	if ($base=="" or !is_dir($db_path.$base)){
+		echo "<p class=\"color-red\">".$msgstr["seldb"]."</p></div></div>";
+		include ("../../common/footer.php");
+		die;
+	}
+	$archivo=abcd_par_path($base);
 	$fout=fopen($archivo,"w");
 	foreach ($_REQUEST as $var=>$value){
 		$value=trim($value);
