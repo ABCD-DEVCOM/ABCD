@@ -214,7 +214,7 @@ if (file_exists($ix_file_path)) {
             <h4><?php echo $msgstr['cfg_actions']; ?></h4>
             <button id="start_generation" class="bt bt-green"><?php echo $msgstr['dict_generate_slow']; ?></button>
             <a href="processar_ifkeys.php?base=<?php echo $base; ?>&lang=<?php echo $lang; ?>" class="bt bt-green"><?php echo $msgstr["dict_generate_fast"]; ?></a>
-            <a href="view_dic.php?base=<?php echo htmlspecialchars($base); ?>&lang=<?php echo htmlspecialchars($lang); ?>&diccionario_accion=limpar" class="bt bt-red"><?php echo $msgstr["cfg_clear_list"]; ?></a>
+            <a href="view_dic.php?base=<?php echo htmlspecialchars($base); ?>&lang=<?php echo htmlspecialchars($lang); ?>&diccionario_accion=limpar&opac_csrf=<?php echo opac_cfg_csrf_token(); ?>" class="bt bt-red"><?php echo $msgstr["cfg_clear_list"]; ?></a>
             <a href="view_dic.php?base=<?php echo htmlspecialchars($base); ?>&lang=<?php echo htmlspecialchars($lang); ?>&diccionario_accion=baixar" class="bt bt-gray"><?php echo $msgstr["cfg_download_list"]; ?></a>
         </div>
 
@@ -313,6 +313,7 @@ if (file_exists($ix_file_path)) {
 
             const formData = new FormData();
             formData.append('terms', JSON.stringify(all_terms));
+            formData.append('opac_csrf', window.opacCsrfToken ? window.opacCsrfToken() : '');
 
             const final_response = await fetch(`view_dic.php?base=<?php echo $base; ?>&lang=<?php echo $lang; ?>&action=finalize`, {
                 method: 'POST',

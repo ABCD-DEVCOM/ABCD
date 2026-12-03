@@ -34,6 +34,10 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Actualizar") {
 		if (trim($value) == "") {
 			continue;
 		}
+		// Name of the alphabet file: no folders
+		if (!opac_cfg_valid_name($value)) {
+			continue;
+		}
 		$fout = fopen($db_path . "opac_conf/alpha/$charset/$value.tab", "w");
 		fwrite($fout, $collation[$key]);
 		fclose($fout);
