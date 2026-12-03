@@ -10,6 +10,8 @@
 *                      on without login). db_path no longer taken from the
 *                      request here (config_opac.php checks it). Only language
 *                      codes are accepted in lang.
+* 2026-12-03 rogercgui Names used in file paths are checked and forms need the
+*                      token of the session (inc_security.php).
 */
 
 session_start();
@@ -45,7 +47,13 @@ include("opac_functions.php");
 $_SESSION["db_path"] = $db_path;
 $_REQUEST["db_path"] = $db_path;
 
+// Names used in file paths, and the token of the forms (inc_security.php)
+include_once("inc_security.php");
+$opac_cfg_bad_names = opac_cfg_clean_request();
+$opac_cfg_not_saved = opac_cfg_csrf_guard();
+
 ?>
+<meta name="opac-csrf" content="<?php echo opac_cfg_csrf_token(); ?>">
 <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=<?php echo time(); ?>">
 <script src="assets/js/opac_config.js?v=<?php echo time(); ?>"></script>
 
@@ -70,7 +78,16 @@ $_REQUEST["db_path"] = $db_path;
 		<div class="spacer">&#160;</div>
 	</div>
 
-	<?php if (isset($_REQUEST["conf_level"]) and $_REQUEST["conf_level"] == "advanced")
+	<?php if ($opac_cfg_not_saved) {
+		echo "<div class=\"alert error\" style=\"margin:10px 20px\">" . ($msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session. Open the page again and repeat the change.") . "</div>\n";
+	}
+	if (!empty($opac_cfg_bad_names)) {
+		// A file or language name with characters not allowed: nothing is read or saved
+		echo "<div class=\"alert error\" style=\"margin:10px 20px\">" . ($msgstr["cfg_invalid_name"] ?? "Invalid file or language name.") . " (" . htmlspecialchars(implode(", ", $opac_cfg_bad_names)) . ")</div>\n";
+		include("../../common/footer.php");
+		exit;
+	}
+	if (isset($_REQUEST["conf_level"]) and $_REQUEST["conf_level"] == "advanced")
 		echo "<input type=hidden name=conf_level value=advanced>\n";
 	if (isset($_REQUEST["base"]) and $_REQUEST["base"] != "")
 		echo "<input type=hidden name=base value=\"" . htmlspecialchars($_REQUEST["base"]) . "\">\n";

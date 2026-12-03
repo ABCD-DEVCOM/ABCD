@@ -9,6 +9,7 @@
 * 2026-12-03 rogercgui Access only for CENTRAL_ALL; db_path from the configuration;
 *                      saves only the .pft of the selected database and format
 *                      (it used to write any file named in the request).
+* 2026-12-03 rogercgui Token of the session in the form (inc_security.php)
 */
 session_start();
 if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
@@ -21,6 +22,7 @@ include("../../config_opac.php");
 include "../../lang/opac.php";
 include "../../lang/admin.php";
 include_once "../../common/inc_par_path.php";
+include_once "inc_security.php";
 
 function pft_out($text){
 	return htmlspecialchars((string)$text, ENT_QUOTES);
@@ -64,6 +66,10 @@ if (substr($archivo, -4) != ".pft" or $real_db === false or $real_file === false
 }
 
 if (isset($_POST["Opcion"]) and $_POST["Opcion"] == "Guardar") {
+	if (!opac_cfg_csrf_ok()) {
+		echo "<h2>Error: " . pft_out($msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session.") . "</h2>";
+		die;
+	}
 	if (file_put_contents($real_file, (string)($_POST["Formato"] ?? "")) === false) {
 		echo "<h2>Error: " . pft_out($archivo) . "</h2>";
 	} else {
@@ -80,6 +86,7 @@ echo pft_out($archivo) . "<p>";
 $texto = file_get_contents($real_file);
 echo "<form name=forma1 method=post>\n";
 echo "<input type=hidden name=Opcion value=Guardar>\n";
+echo "<input type=hidden name=opac_csrf value=\"" . opac_cfg_csrf_token() . "\">\n";
 echo "<input type=hidden name=lang value=\"" . pft_out($lang) . "\">\n";
 echo "<input type=hidden name=base value=\"" . pft_out($base) . "\">\n";
 echo "<input type=hidden name=Pft value=\"" . pft_out($Pft) . "\">\n";

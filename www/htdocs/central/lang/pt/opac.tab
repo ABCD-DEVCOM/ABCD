@@ -694,3 +694,5 @@ bh_rec_base=Base de dados
 sh_help=A página inicial do OPAC é formada pelas seções abaixo, nesta ordem. Seções que não estão marcadas para exibir ficam guardadas para depois.
 sh_old_info=O OPAC mostra a página inicial antiga (site.info), carregada abaixo como uma seção. Ao salvar, as seções passam a ser usadas.
 sh_empty=Nenhuma seção: o OPAC mostra a página inicial antiga (site.info), se houver.
+cfg_not_saved_token=Não salvo: o formulário não veio desta sessão. Abra a página de novo e repita a alteração.
+cfg_invalid_name=Nome de arquivo ou de idioma inválido: nada foi lido nem salvo.

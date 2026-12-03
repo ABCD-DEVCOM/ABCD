@@ -694,3 +694,5 @@ bh_rec_base=Base de données
 sh_help=La page d'accueil de l'OPAC est formée des sections ci-dessous, dans cet ordre. Les sections non cochées sont gardées pour plus tard.
 sh_old_info=L'OPAC affiche l'ancienne page d'accueil (site.info), chargée ci-dessous comme une section. À l'enregistrement, les sections sont utilisées.
 sh_empty=Aucune section : l'OPAC affiche l'ancienne page d'accueil (site.info), s'il y en a une.
+cfg_not_saved_token=Non enregistré : le formulaire ne vient pas de cette session. Ouvrez la page à nouveau et refaites la modification.
+cfg_invalid_name=Nom de fichier ou de langue non valide : rien n'a été lu ni enregistré.

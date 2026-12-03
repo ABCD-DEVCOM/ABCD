@@ -171,3 +171,36 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeAccordions();
     highlightActiveMenu();
 });
+// Token of the session (meta opac-csrf, see inc_security.php): added to every
+// form sent by these pages, including forms built or submitted by scripts.
+(function () {
+    function opacCsrfToken() {
+        var meta = document.querySelector('meta[name="opac-csrf"]');
+        return meta ? meta.getAttribute('content') : '';
+    }
+    function opacCsrfAdd(form) {
+        var token = opacCsrfToken();
+        if (!token || !form || (form.method || '').toLowerCase() !== 'post') return;
+        var input = form.querySelector('input[name="opac_csrf"]');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'opac_csrf';
+            form.appendChild(input);
+        }
+        input.value = token;
+    }
+    window.opacCsrfToken = opacCsrfToken;
+    window.opacCsrfAdd = opacCsrfAdd;
+
+    // form.submit() called by scripts
+    var nativeSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function () {
+        opacCsrfAdd(this);
+        return nativeSubmit.apply(this, arguments);
+    };
+    // Submit buttons
+    document.addEventListener('submit', function (event) {
+        opacCsrfAdd(event.target);
+    }, true);
+})();
