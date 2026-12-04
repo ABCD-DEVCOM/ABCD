@@ -1,0 +1,37 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Documentos institucionais: planos estratégicos, relatórios do reitor, publicações e imagens da universidade.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Últimos documentos",
+            "source": "range",
+            "count": 4,
+            "display": "grid",
+            "from": 1,
+            "to": 4
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horário da biblioteca",
+            "rows": [
+                [
+                    "Segunda a sexta",
+                    "8h às 20h"
+                ],
+                [
+                    "Sábado",
+                    "9h às 13h"
+                ]
+            ],
+            "note": "Fechada aos domingos e feriados."
+        }
+    ]
+}

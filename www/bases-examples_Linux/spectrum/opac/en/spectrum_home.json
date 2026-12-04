@@ -1,0 +1,62 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/museum-quartz.jpg",
+                    "heading": "Minerals of the collection",
+                    "text": "Rock crystal, amphibolite, dolomite and other samples, with photos and labels.",
+                    "link": "buscar_integrada.php?base=spectrum&Opcion=directa&Expresion=%24&lang=en"
+                },
+                {
+                    "image": "assets/images/examples/museum-amphibolite.jpg",
+                    "heading": "New exhibition room",
+                    "text": "The mineralogy room is open again after its renovation.",
+                    "link": ""
+                },
+                {
+                    "image": "assets/images/examples/museum-dolomite.jpg",
+                    "heading": "Guided visits for schools",
+                    "text": "Book a visit for your class by e-mail.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "About the collection",
+            "html": "<p>The museum keeps samples of minerals and rocks used in teaching and research. Each record shows the object label, its photos and where it is displayed.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Latest objects",
+            "source": "latest",
+            "count": 8,
+            "display": "carousel"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Opening hours",
+            "rows": [
+                [
+                    "Tuesday to Friday",
+                    "10 am to 5 pm"
+                ],
+                [
+                    "Saturday and Sunday",
+                    "10 am to 2 pm"
+                ]
+            ],
+            "note": "Closed on Mondays and holidays. Free admission."
+        }
+    ]
+}

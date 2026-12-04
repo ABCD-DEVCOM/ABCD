@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Livres de la collection de la bibliothèque, décrits en MARC 21. Utilisez les facettes à gauche des résultats pour filtrer par auteur, sujet ou année.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Nouveaux livres",
+            "source": "latest",
+            "count": 3,
+            "display": "grid"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horaires de la bibliothèque",
+            "rows": [
+                [
+                    "Du lundi au vendredi",
+                    "8 h à 20 h"
+                ],
+                [
+                    "Samedi",
+                    "9 h à 13 h"
+                ]
+            ],
+            "note": "Fermée le dimanche et les jours fériés."
+        }
+    ]
+}

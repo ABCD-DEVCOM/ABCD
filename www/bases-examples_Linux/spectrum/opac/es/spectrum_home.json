@@ -1,0 +1,62 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/museum-quartz.jpg",
+                    "heading": "Minerales de la colección",
+                    "text": "Cristal de roca, anfibolita, dolomita y otras muestras, con fotos y etiquetas.",
+                    "link": "buscar_integrada.php?base=spectrum&Opcion=directa&Expresion=%24&lang=es"
+                },
+                {
+                    "image": "assets/images/examples/museum-amphibolite.jpg",
+                    "heading": "Nueva sala de exposición",
+                    "text": "La sala de mineralogía reabrió después de su renovación.",
+                    "link": ""
+                },
+                {
+                    "image": "assets/images/examples/museum-dolomite.jpg",
+                    "heading": "Visitas guiadas para escuelas",
+                    "text": "Reserve una visita para su clase por correo electrónico.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "Sobre la colección",
+            "html": "<p>El museo conserva muestras de minerales y rocas usadas en la enseñanza y la investigación. Cada registro muestra la etiqueta del objeto, sus fotos y dónde está expuesto.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Últimos objetos",
+            "source": "latest",
+            "count": 8,
+            "display": "carousel"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horario",
+            "rows": [
+                [
+                    "Martes a viernes",
+                    "10:00 a 17:00"
+                ],
+                [
+                    "Sábado y domingo",
+                    "10:00 a 14:00"
+                ]
+            ],
+            "note": "Cerrado los lunes y feriados. Entrada gratuita."
+        }
+    ]
+}

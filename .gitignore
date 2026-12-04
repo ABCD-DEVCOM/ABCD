@@ -5,3 +5,8 @@
 www/htdocs/content/opac/themes/*
 !www/htdocs/content/opac/themes/.htaccess
 !www/htdocs/content/opac/themes/index.php
+
+# Files sent by the user in the OPAC settings (images of the home pages)
+www/htdocs/content/opac/uploads/*
+!www/htdocs/content/opac/uploads/.htaccess
+!www/htdocs/content/opac/uploads/index.php

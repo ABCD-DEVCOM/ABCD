@@ -1,0 +1,37 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Institutional documents: strategic plans, reports of the rector, publications and images of the university.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Latest documents",
+            "source": "range",
+            "count": 4,
+            "display": "grid",
+            "from": 1,
+            "to": 4
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Library opening hours",
+            "rows": [
+                [
+                    "Monday to Friday",
+                    "8 am to 8 pm"
+                ],
+                [
+                    "Saturday",
+                    "9 am to 1 pm"
+                ]
+            ],
+            "note": "Closed on Sundays and holidays."
+        }
+    ]
+}

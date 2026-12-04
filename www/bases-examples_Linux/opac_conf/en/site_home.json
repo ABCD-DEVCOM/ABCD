@@ -1,0 +1,63 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/museum-quartz.jpg",
+                    "heading": "Museum collection",
+                    "text": "Minerals and rocks, with photos and object labels.",
+                    "link": "index.php?base=spectrum&lang=en"
+                },
+                {
+                    "image": "assets/images/examples/repository-train.jpg",
+                    "heading": "Digital repository",
+                    "text": "Photos, documents and PDF files described in Dublin Core.",
+                    "link": "index.php?base=dubcore&lang=en"
+                },
+                {
+                    "image": "assets/images/examples/museum-amphibolite.jpg",
+                    "heading": "Guided visits",
+                    "text": "The museum receives school groups from Tuesday to Friday. Book your visit by e-mail.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "Welcome",
+            "html": "<p>This OPAC shows the example databases of ABCD, each one with the look of its kind of collection:</p><ul><li><a href=\"index.php?base=marc&amp;lang=en\">Books</a> and <a href=\"index.php?base=biblo&amp;lang=en\">institutional documents</a> of the library;</li><li>the <a href=\"index.php?base=spectrum&amp;lang=en\">museum collection</a> (Spectrum);</li><li>the <a href=\"index.php?base=isadg&amp;lang=en\">historical archive</a> (ISAD(G));</li><li>the <a href=\"index.php?base=dubcore&amp;lang=en\">digital repository</a> (Dublin Core).</li></ul><p>Use the search box above to search all of them at once, or open one collection to search only in it.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "From the museum",
+            "source": "latest",
+            "count": 8,
+            "display": "carousel",
+            "base": "spectrum"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Library opening hours",
+            "rows": [
+                [
+                    "Monday to Friday",
+                    "8 am to 8 pm"
+                ],
+                [
+                    "Saturday",
+                    "9 am to 1 pm"
+                ]
+            ],
+            "note": "Closed on Sundays and holidays."
+        }
+    ]
+}

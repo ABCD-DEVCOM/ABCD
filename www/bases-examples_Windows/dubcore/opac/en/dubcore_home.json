@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/repository-train.jpg",
+                    "heading": "Digital repository",
+                    "text": "Photos, documents and PDF files described in Dublin Core.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Digital repository with photos, documents and PDF files described in Dublin Core.</p>"
+        }
+    ]
+}
