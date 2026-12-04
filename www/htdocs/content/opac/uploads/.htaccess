@@ -1,0 +1,6 @@
+# Files sent by the user in the OPAC settings (images of the home pages).
+# Only pictures are served.
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|pft|def|svg|html?)$">
+    Require all denied
+</FilesMatch>

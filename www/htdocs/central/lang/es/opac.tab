@@ -691,6 +691,16 @@ bh_add=Agregar sección
 front_previous=Anterior
 front_next=Siguiente
 bh_rec_base=Base de datos
+bh_type_slides=Destacados
+bh_slide_image=Imagen
+bh_slide_image_help=Envíe un archivo JPG, PNG, GIF o WebP, o escriba la dirección de una imagen. Las imágenes anchas (unos 1600 x 500 píxeles) se ven mejor.
+bh_slide_heading=Título
+bh_slide_text=Texto
+bh_slide_link=Enlace (opcional)
+bh_slide_add=Agregar diapositiva
+bh_slide_interval=Segundos entre diapositivas (0 = solo con las flechas)
+bh_slide_height=Altura (píxeles)
+bh_slide_upload_error=Imagen no aceptada (JPG, PNG, GIF o WebP hasta el límite de carga de PHP)
 sh_help=La página de inicio del OPAC se forma con las secciones de abajo, en este orden. Las secciones no marcadas para mostrar se guardan para después.
 sh_old_info=El OPAC muestra la página de inicio anterior (site.info), cargada abajo como una sección. Al guardar, se usan las secciones.
 sh_empty=Ninguna sección: el OPAC muestra la página de inicio anterior (site.info), si existe.

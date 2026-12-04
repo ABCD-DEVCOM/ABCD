@@ -33,11 +33,13 @@
  *  -----------------------------------------------------------------------
  *  2026-12-03 rogercgui Created (OPAC themes, part 9: home page of a database)
  *  2026-12-03 rogercgui Home page of the site with the same sections (site_home.json)
+ *  2026-12-04 rogercgui Featured slides section ("slides": image, heading, text, link)
+ *                       (opac_home_image_url(): images sent in the editor are in content/opac/uploads/home/)
  * -------------------------------------------------------------------------
  */
 
 if (!defined('OPAC_BASE_HOME_TYPES')) {
-    define('OPAC_BASE_HOME_TYPES', ['text', 'hours', 'records', 'link']);
+    define('OPAC_BASE_HOME_TYPES', ['text', 'hours', 'records', 'link', 'slides']);
 }
 
 /**
@@ -103,16 +105,60 @@ function opac_base_home_normalize(array $sections): array
                 $rbase = trim((string) ($s['base'] ?? ''));
                 $item['base'] = opac_base_home_valid_name($rbase) ? $rbase : '';
                 break;
+            case 'slides':
+                $slides = [];
+                foreach ((array) ($s['rows'] ?? []) as $row) {
+                    if (!is_array($row)) continue;
+                    $image = opac_home_safe_url((string) ($row['image'] ?? ''));
+                    if ($image === '') continue;
+                    $slides[] = [
+                        'image'   => $image,
+                        'heading' => trim((string) ($row['heading'] ?? '')),
+                        'text'    => trim((string) ($row['text'] ?? '')),
+                        'link'    => opac_home_safe_url((string) ($row['link'] ?? '')),
+                    ];
+                }
+                $item['rows'] = $slides;
+                $item['interval'] = min(30, max(0, (int) ($s['interval'] ?? 6)));
+                $item['height'] = min(800, max(150, (int) ($s['height'] ?? 380)));
+                break;
             case 'link':
                 $url = trim((string) ($s['url'] ?? ''));
                 // Web addresses only (no javascript: and the like)
-                $item['url'] = preg_match('#^(https?:)?//|^[^:]*$#i', $url) ? $url : '';
+                $item['url'] = opac_home_safe_url($url);
                 $item['height'] = min(5000, max(100, (int) ($s['height'] ?? 800)));
                 break;
         }
         $clean[] = $item;
     }
     return $clean;
+}
+
+/**
+ * A web address or a path of the OPAC; "" for anything else (javascript:,
+ * data: and the like).
+ */
+function opac_home_safe_url(string $url): string
+{
+    $url = trim($url);
+    return ($url !== '' && preg_match('#^(https?:)?//|^[^:/?\#]*([/?\#]|$)#i', $url)) ? $url : '';
+}
+
+/**
+ * Address of an image of a home page. Images sent in the editor are kept as
+ * "uploads/home/<file>", in content/opac/uploads/home/ (files of the user,
+ * outside the package); other relative paths are paths of the OPAC.
+ */
+function opac_home_image_url(string $image, ?string $opac_url = null): string
+{
+    $image = trim($image);
+    if ($image === '' || preg_match('#^(https?:)?//#i', $image) || $image[0] === '/') {
+        return $image;
+    }
+    if (strpos($image, 'uploads/') === 0) {
+        return opac_user_content_url('uploads', $opac_url) . substr($image, 8);
+    }
+    return rtrim($opac_url ?? (string) ($GLOBALS['OpacHttp'] ?? ''), '/') . '/' . $image;
 }
 
 /**
@@ -359,6 +405,16 @@ function opac_home_build(array $config_sections, string $base): ?array
             case 'link':
                 if ($s['url'] === '') {
                     continue 2;
+                }
+                break;
+            case 'slides':
+                if (empty($s['rows'])) {
+                    continue 2;
+                }
+                foreach ($s['rows'] as $r => $slide) {
+                    $s['rows'][$r]['heading'] = opac_base_home_text($slide['heading']);
+                    $s['rows'][$r]['text'] = opac_base_home_text($slide['text']);
+                    $s['rows'][$r]['image'] = opac_home_image_url($slide['image']);
                 }
                 break;
         }

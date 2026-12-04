@@ -691,6 +691,16 @@ bh_add=Add section
 front_previous=Previous
 front_next=Next
 bh_rec_base=Database
+bh_type_slides=Featured slides
+bh_slide_image=Image
+bh_slide_image_help=Send a JPG, PNG, GIF or WebP file, or write the address of an image. Wide images (about 1600 x 500 pixels) look best.
+bh_slide_heading=Heading
+bh_slide_text=Text
+bh_slide_link=Link (optional)
+bh_slide_add=Add slide
+bh_slide_interval=Seconds between slides (0 = only by the arrows)
+bh_slide_height=Height (pixels)
+bh_slide_upload_error=Image not accepted (JPG, PNG, GIF or WebP up to the upload limit of PHP)
 sh_help=The home page of the OPAC is made of the sections below, in this order. Sections not marked to show are kept for later.
 sh_old_info=The OPAC shows the older home page (site.info), loaded below as a section. When you save, the sections are used.
 sh_empty=No sections: the OPAC shows the older home page (site.info), if there is one.
