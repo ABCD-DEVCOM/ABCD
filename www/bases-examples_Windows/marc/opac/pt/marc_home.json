@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Livros do acervo da biblioteca, descritos em MARC 21. Use as facetas à esquerda dos resultados para filtrar por autor, assunto ou ano.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Livros novos",
+            "source": "latest",
+            "count": 3,
+            "display": "grid"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horário da biblioteca",
+            "rows": [
+                [
+                    "Segunda a sexta",
+                    "8h às 20h"
+                ],
+                [
+                    "Sábado",
+                    "9h às 13h"
+                ]
+            ],
+            "note": "Fechada aos domingos e feriados."
+        }
+    ]
+}

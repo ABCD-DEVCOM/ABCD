@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Books of the library collection, described in MARC 21. Use the facets on the left of the results to filter by author, subject or year.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "New books",
+            "source": "latest",
+            "count": 3,
+            "display": "grid"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Library opening hours",
+            "rows": [
+                [
+                    "Monday to Friday",
+                    "8 am to 8 pm"
+                ],
+                [
+                    "Saturday",
+                    "9 am to 1 pm"
+                ]
+            ],
+            "note": "Closed on Sundays and holidays."
+        }
+    ]
+}

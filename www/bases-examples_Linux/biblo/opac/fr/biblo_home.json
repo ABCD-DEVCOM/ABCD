@@ -1,0 +1,37 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Documents institutionnels : plans stratégiques, rapports du recteur, publications et images de l'université.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Derniers documents",
+            "source": "range",
+            "count": 4,
+            "display": "grid",
+            "from": 1,
+            "to": 4
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horaires de la bibliothèque",
+            "rows": [
+                [
+                    "Du lundi au vendredi",
+                    "8 h à 20 h"
+                ],
+                [
+                    "Samedi",
+                    "9 h à 13 h"
+                ]
+            ],
+            "note": "Fermée le dimanche et les jours fériés."
+        }
+    ]
+}

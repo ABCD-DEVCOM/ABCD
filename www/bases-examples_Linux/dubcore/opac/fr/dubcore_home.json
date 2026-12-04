@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/repository-train.jpg",
+                    "heading": "Dépôt numérique",
+                    "text": "Photos, documents et fichiers PDF décrits en Dublin Core.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Dépôt numérique avec photos, documents et fichiers PDF décrits en Dublin Core.</p>"
+        }
+    ]
+}

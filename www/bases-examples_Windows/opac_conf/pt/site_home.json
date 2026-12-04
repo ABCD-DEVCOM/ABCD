@@ -1,0 +1,63 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "slides",
+            "enabled": true,
+            "title": "",
+            "interval": 6,
+            "height": 380,
+            "rows": [
+                {
+                    "image": "assets/images/examples/museum-quartz.jpg",
+                    "heading": "Acervo do museu",
+                    "text": "Minerais e rochas, com fotos e etiquetas dos objetos.",
+                    "link": "index.php?base=spectrum&lang=pt"
+                },
+                {
+                    "image": "assets/images/examples/repository-train.jpg",
+                    "heading": "Repositório digital",
+                    "text": "Fotos, documentos e arquivos PDF descritos em Dublin Core.",
+                    "link": "index.php?base=dubcore&lang=pt"
+                },
+                {
+                    "image": "assets/images/examples/museum-amphibolite.jpg",
+                    "heading": "Visitas guiadas",
+                    "text": "O museu recebe grupos escolares de terça a sexta. Agende sua visita por e-mail.",
+                    "link": ""
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "Bem-vindo",
+            "html": "<p>Este OPAC mostra as bases de exemplo do ABCD, cada uma com a apresentação do seu tipo de acervo:</p><ul><li><a href=\"index.php?base=marc&amp;lang=pt\">livros</a> e <a href=\"index.php?base=biblo&amp;lang=pt\">documentos institucionais</a> da biblioteca;</li><li>o <a href=\"index.php?base=spectrum&amp;lang=pt\">acervo do museu</a> (Spectrum);</li><li>o <a href=\"index.php?base=isadg&amp;lang=pt\">arquivo histórico</a> (ISAD(G));</li><li>o <a href=\"index.php?base=dubcore&amp;lang=pt\">repositório digital</a> (Dublin Core).</li></ul><p>Use a caixa de busca para pesquisar em todas ao mesmo tempo, ou abra um acervo para pesquisar só nele.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Do museu",
+            "source": "latest",
+            "count": 8,
+            "display": "carousel",
+            "base": "spectrum"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horário da biblioteca",
+            "rows": [
+                [
+                    "Segunda a sexta",
+                    "8h às 20h"
+                ],
+                [
+                    "Sábado",
+                    "9h às 13h"
+                ]
+            ],
+            "note": "Fechada aos domingos e feriados."
+        }
+    ]
+}

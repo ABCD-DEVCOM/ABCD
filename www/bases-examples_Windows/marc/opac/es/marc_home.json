@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Libros de la colección de la biblioteca, descritos en MARC 21. Use las facetas a la izquierda de los resultados para filtrar por autor, materia o año.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Libros nuevos",
+            "source": "latest",
+            "count": 3,
+            "display": "grid"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Horario de la biblioteca",
+            "rows": [
+                [
+                    "Lunes a viernes",
+                    "8:00 a 20:00"
+                ],
+                [
+                    "Sábado",
+                    "9:00 a 13:00"
+                ]
+            ],
+            "note": "Cerrado domingos y feriados."
+        }
+    ]
+}

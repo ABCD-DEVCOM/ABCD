@@ -1,0 +1,31 @@
+{
+    "version": 1,
+    "sections": [
+        {
+            "type": "text",
+            "enabled": true,
+            "title": "",
+            "html": "<p>Ejemplo de descripción archivística (ISAD(G)): el fondo del Archivo Histórico Municipal de Ciudad Rodrigo, con sus series y documentos de 1255 a 1996. Abra un registro para recorrer los niveles de la descripción.</p>"
+        },
+        {
+            "type": "records",
+            "enabled": true,
+            "title": "Descripciones",
+            "source": "latest",
+            "count": 5,
+            "display": "grid"
+        },
+        {
+            "type": "hours",
+            "enabled": true,
+            "title": "Sala de consulta",
+            "rows": [
+                [
+                    "Lunes a jueves",
+                    "9:00 a 16:00"
+                ]
+            ],
+            "note": "Consulta con cita previa. Los documentos originales solo se consultan en la sala."
+        }
+    ]
+}
