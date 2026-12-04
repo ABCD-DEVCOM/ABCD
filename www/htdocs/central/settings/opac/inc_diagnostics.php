@@ -12,6 +12,7 @@
 *
 * CHANGE LOG:
 * 2026-12-03 rogercgui Moved from diagnostico.php (dashboard of the settings)
+* 2026-12-03 rogercgui Warning when config.php still takes db_path from the request
 */
 
 // ---------------------------------------------------------------------------
@@ -64,6 +65,10 @@ $sections = [];
 $s = [];
 $cfg = dirname(__DIR__, 2) . "/config_opac.php";
 dx_item($s, is_file($cfg) ? "ok" : "error", "config_opac.php", dx_t("dx_config_opac"), $cfg);
+// config.php older than config.php.template of 2026-12 (db_path taken from the request unchecked)
+if (!defined('ABCD_DB_PATH_CHECKED')) {
+	dx_item($s, "warn", dx_t("dx_config_dbpath"), dx_t("dx_config_dbpath_help"), dirname(__DIR__, 2) . "/config.php");
+}
 dx_item($s, is_dir($opac_conf) ? "ok" : "error", "opac_conf", dx_t("dx_opac_conf"), $opac_conf);
 $opac_def = $opac_conf . "opac.def";
 dx_item($s, is_file($opac_def) ? "ok" : "error", "opac.def", dx_t("dx_opac_def"), $opac_def, ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/parametros.php')"]);

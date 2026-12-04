@@ -10,12 +10,14 @@
  *              - the db_path of config.php (or the one already in the session)
  *              - the folders listed in htdocs/dbpath.dat (login screen)
  *              - the folders of the OPAC contexts ($opac_context_map)
- *            Any other value is ignored, so a request cannot point the OPAC
- *            or its settings to another folder of the server.
+ *            Any other value is ignored, so a request cannot point Central,
+ *            the OPAC or its settings to another folder of the server.
+ *            config.php calls abcd_db_path_select() for Central pages.
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-03 rogercgui Created (OPAC settings access fix)
+ *  2026-12-03 rogercgui abcd_db_path_select() for config.php
  * -------------------------------------------------------------------------
  */
 
@@ -82,4 +84,40 @@ function abcd_db_path_is_allowed(?string $path, array $allowed): bool
         return false;
     }
     return in_array(abcd_db_path_normalize($path), $allowed, true);
+}
+
+/**
+ * db_path for config.php (Central pages and OPAC).
+ *
+ * Order: the folder already chosen in this session (set only by the server:
+ * login, OPAC context), then a db_path asked in the request when it is one of
+ * the configured folders (config.php or dbpath.dat), else the folder of
+ * config.php. A folder that is not accepted is ignored.
+ *
+ * @param string $configured db_path written in config.php
+ */
+function abcd_db_path_select(string $configured): string
+{
+    if (!defined('ABCD_DB_PATH_CHECKED')) {
+        define('ABCD_DB_PATH_CHECKED', true);
+    }
+    $db_path = $configured;
+    $session_on = session_status() === PHP_SESSION_ACTIVE;
+    if ($session_on && !empty($_SESSION['db_path']) && is_string($_SESSION['db_path'])) {
+        $db_path = $_SESSION['db_path'];
+    }
+    $asked = abcd_db_path_take_request();
+    if ($asked !== null) {
+        $allowed = abcd_db_path_allowed_list($configured);
+        $allowed[] = abcd_db_path_normalize($db_path);
+        if (abcd_db_path_is_allowed($asked, $allowed)) {
+            $db_path = abcd_db_path_normalize($asked);
+            // Pages that read $_REQUEST["db_path"] get the checked folder
+            $_REQUEST['db_path'] = $db_path;
+            if ($session_on) {
+                $_SESSION['db_path'] = $db_path;
+            }
+        }
+    }
+    return $db_path;
 }
