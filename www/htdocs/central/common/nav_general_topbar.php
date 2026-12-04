@@ -10,6 +10,7 @@
  * 20260906 rogercgui - Added support for user dropdown with profile and logout options
  * 20260907 rogercgui - Added Priority+ overflow handling for module buttons
  * 20261117 fho4abcd  - Correct html for lists + target=_top for logout button (does not work with href=#)
+ * 20261204 fho4abcd  - Translated PT-BR comments utf-8 to English to avoid inspector warnings
  */
 
 
@@ -78,7 +79,7 @@ foreach (array_keys($module_registry) as $registered_slug) {
 ?>
 
 <nav class="heading-nav" id="heading-nav">
-    <!-- 1. CONTAINER DOS MÓDULOS (Flexível) -->
+    <!-- 1. MODULE CONTAINER (Flexível) -->
     <div class="nav-modules-wrapper" id="nav-modules-wrapper">
         <ul class="nav-modules" id="nav-modules-list">
             <?php
@@ -105,7 +106,7 @@ foreach (array_keys($module_registry) as $registered_slug) {
         </ul>
     </div>
 
-    <!-- 2. BOTÃO "MODS" E DROPDOWN (Overflow) -->
+    <!-- 2. "MODS" BUTTON AND DROPDOWN (Overflow) -->
     <div class="dropdown-container" id="nav-mods-dropdown" style="visibility: hidden; width: 0;">
         <button class="bt-mod bt-mods-toggle" id="bt-mods-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mods-dropdown-list">
             <i class="fas fa-th"></i>
@@ -113,11 +114,11 @@ foreach (array_keys($module_registry) as $registered_slug) {
             <i class="fas fa-chevron-down bt-mods-chevron" style="font-size: 0.7em; margin-left: 6px;"></i>
         </button>
         <ul class="mods-dropdown-menu" id="mods-dropdown-list" role="menu" aria-label="Mods">
-            <!-- Itens excedentes serão movidos para cá pelo JS -->
+            <!-- Excess items will be moved here by JS. -->
         </ul>
     </div>
 
-    <!-- 3. UTILITÁRIOS (Fixos à direita) -->
+    <!-- 3. UTILITY VEHICLES (Fixed on the right) -->
     <ul class="nav-utilities">
         <?php
         $show_opac_btn = $def["SHOW_OPAC_BUTTON"] ?? "Y";
@@ -160,16 +161,16 @@ foreach (array_keys($module_registry) as $registered_slug) {
         const modsDropdown = document.getElementById("nav-mods-dropdown");
         const toggleBtn = document.getElementById("bt-mods-toggle");
 
-        // Elementos do Dropdown de Usuário
+        // User Dropdown Elements
         const userToggleBtn = document.getElementById("bt-user-toggle");
         const userDropdownList = document.getElementById("user-dropdown-list");
         const userDropdownContainer = document.getElementById("user-dropdown-container");
 
         // ------------------------------------------------------------------
         // This topbar usually runs INSIDE a <iframe> (e.g., the iframe
-        // “header” from inicio_main.php). An iframe crops its content to the
-        // height of the box itself: no z-index can fix this, because it’s not
-        // a stacking conflict—it’s the physical boundary of the iframe. Since the
+        // "header" from inicio_main.php). An iframe crops its content to the
+        // height of the box itself: no z-index can fix this, because it is not
+        // a stacking conflict-it is the physical boundary of the iframe. Since the
         // iframe is same-origin, we increase the height of the <iframe> ITSELF (via
         // window.frameElement, viewed from the outside) only while the dropdown
         // is open, and we return it to normal when it closes. No changes to
@@ -205,9 +206,9 @@ foreach (array_keys($module_registry) as $registered_slug) {
             syncHostIframeForDropdown(isOpen ? overflowList : null);
         }
 
-        // Abre/fecha dropdown do Usuário
+        // Open/close User dropdown
         function setUserDropdownOpen(isOpen) {
-            if (isOpen) setModsDropdownOpen(false); // Fecha o Mods se abrir o usuário
+            if (isOpen) setModsDropdownOpen(false); // Close the Mods window if the user opens it.
             userDropdownList.classList.toggle('show-dropdown', isOpen);
             userToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
             userToggleBtn.classList.toggle('dropdown-open', isOpen);
@@ -245,7 +246,7 @@ foreach (array_keys($module_registry) as $registered_slug) {
             }
         });
 
-        // Lógica Matemática do Priority+
+        // Mathematical Logic of Priority+
         function adjustNav() {
             if (!wrapper || !primaryList || !overflowList || !modsDropdown) return;
 

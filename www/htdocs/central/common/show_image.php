@@ -10,6 +10,7 @@ Modifications:
 	2026-03-08 fho4abcd Better filename checks, improved comments and messages
 	2026-03-24 fho4abcd Clear output buffer before sending image data
 	2026-06-27 rogercgui Added permission to space in the filename, to allow for filenames with spaces. This is important for compatibility with Windows systems and user-friendly file naming.
+	2026-12-01 fho4abcd Use inc_check_referrer.php.
 
 Function:
 	Display media in a safe way, controlled by the application.
@@ -48,42 +49,13 @@ include("../common/get_post.php");
 include("../config.php");
 include ("../lang/admin.php");
 include ("../lang/dbadmin.php");
+require ("../common/inc_check_referrer.php");
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 //foreach ($_SERVER as $var=>$value)  echo "$var=$value<br>";// for HTTP_REFERER
 //foreach ($_SESSION as $var=>$value)  echo "$var=$value<br>";
 //die;
 $err_pref="<p style='color:red'>*** ";
 $conf_pref="<p style='color:red'>*** Configuration error: ";
-/*
-** Deny access if HTTP_REFERER is not set
-** This is the case when the user types the URL in the browser
-** Denying this makes the test for being logged in less important.
-*/
-if ( !isset($_SERVER["HTTP_REFERER"]) ) {
-	echo $err_pref."Direct attempts forbidden. Launch only by ABCD/OPAC";
-	die;
-}
-/*
-** Check referer
-** It is assumed that this file is launched from a limited number of root URL's
-*/
-$http_host=$_SERVER["HTTP_HOST"];
-$http_referrer=$_SERVER["HTTP_REFERER"];
-$refer_is_central=strstr($http_referrer,$http_host."/central/");
-$refer_is_opac=strstr($http_referrer,$http_host."/opac/");
-if ( $refer_is_central === false && $refer_is_opac === false ) {
-	echo $err_pref."Unknown referer: ". $http_referrer."</p>";
-	die;
-}
-/*
-** Check that user is logged in
-** The check tests the existence of a filled captcha and profile name.
-** COMPAC does not login, so this test is skipped for COMPAC
-*/
-if ($refer_is_opac===false && (!isset($_SESSION["permiso"]) || !isset($_SESSION["profile"]))){
-	header("Location: ../common/error_page.php") ;
-	die;
-}
 /*
 ** Check url parameter "base"
 */
@@ -239,7 +211,9 @@ if (!file_exists($full_imagefilename)) {
 $base_dir = realpath($image_path);
 $requested_path = $image_path . $imagefilename;
 $real_requested_path = realpath($requested_path);
+
 // SECURITY: We verify that the actual path still begins with the base directory.
+// Blocks if the actual path is not within the base folder
 if ($real_requested_path === false || strpos($real_requested_path, $base_dir) !== 0) {
 	die($err_pref."Access denied: Path Traversal attempt detected."."</p>");
 }
@@ -252,7 +226,8 @@ if ($real_requested_path === false || strpos($real_requested_path, $base_dir) !=
 ob_end_clean();
 /*
 ** Display the file
-*/header("Content-type: $cont_type");
+*/
+header("Content-type: $cont_type");
 header('Content-Disposition: inline; filename="'.$full_imagefilename.'"');
 header("Content-Length: " . filesize($full_imagefilename));
 header("Cache-Control: private, max-age=0"); // Prevent public caching
