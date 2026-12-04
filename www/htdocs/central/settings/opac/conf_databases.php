@@ -14,6 +14,7 @@
 * 2023-09-14 Fixes bugs related to file overwriting, incorrect format, and .lang file logic.
 * 2025-09-01 rogercgui Added functionality to update .par files when configuring a database for the first time.
 * 2026-12-03 rogercgui The description is saved every time (it was saved only
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      when <base>.def did not exist yet); alphabets sent as
 *                      langdb[<base>][] (names with "_" were lost).
 */
@@ -177,7 +178,7 @@ include "../../common/inc_div-helper.php";
             // Record the updated data in the Opac Bases.dat file
             file_put_contents($file_conf_opac, implode(PHP_EOL, $updatedDbopacData));
 
-            echo '<div class="alert success">' . $msgstr["updated"] . '<pre>' . $file_conf_opac . '</pre></div>';
+            echo opac_cfg_message("success", $msgstr["updated"], $file_conf_opac);
 
             // Recharge the data from dbopac.dat after updating
             $dbopacData = file_exists($file_conf_opac) ? file($file_conf_opac, FILE_IGNORE_NEW_LINES) : [];

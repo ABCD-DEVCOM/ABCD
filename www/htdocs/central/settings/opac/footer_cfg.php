@@ -11,6 +11,7 @@
 *              Files in opac_conf/<lang>/.
 * CHANGE LOG:
 * 2026-12-03 rogercgui The columns of links (former sidebar_menu.php) are edited
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      here; links and social networks in editable tables
 *                      (order, copy, delete, add line); more networks.
 */
@@ -89,9 +90,9 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	$ok = (file_put_contents($sidebar_file, $out) !== false) && $ok;
 
 	if ($ok) {
-		$update_message = "<div class=\"alert success\">opac_conf/" . htmlspecialchars($lang) . "/footer.info, side_bar.info " . $msgstr["updated"] . "</div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], "opac_conf/" . $lang . "/footer.info, side_bar.info");
 	} else {
-		$update_message = "<div class=\"alert error\">" . htmlspecialchars($footer_file . " / " . $sidebar_file) . "</div>";
+		$update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $footer_file . " / " . $sidebar_file);
 	}
 }
 

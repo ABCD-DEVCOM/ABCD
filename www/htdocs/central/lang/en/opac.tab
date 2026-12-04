@@ -695,6 +695,7 @@ sh_help=The home page of the OPAC is made of the sections below, in this order. 
 sh_old_info=The OPAC shows the older home page (site.info), loaded below as a section. When you save, the sections are used.
 sh_empty=No sections: the OPAC shows the older home page (site.info), if there is one.
 cfg_not_saved_token=Not saved: the form did not come from this session. Open the page again and repeat the change.
+cfg_not_saved=Not saved: the file could not be written. Check the permissions of the folder.
 cfg_invalid_name=Invalid file or language name: nothing was read or saved.
 cfg_move_up=Move up
 cfg_move_down=Move down

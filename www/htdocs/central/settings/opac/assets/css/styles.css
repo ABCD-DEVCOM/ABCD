@@ -168,3 +168,43 @@
     border-left: 4px solid var(--abcd-blue);
     padding-left: 5px;
 }
+
+/* Messages of the settings pages (opac_cfg_message() in opac_functions.php) */
+.opac-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border-left: 4px solid;
+    font-weight: normal;
+}
+
+.opac-msg > span {
+    flex: 1;
+}
+
+.opac-msg code {
+    flex-basis: 100%;
+    font-size: 12px;
+    word-break: break-all;
+    background: transparent;
+    color: inherit;
+}
+
+.opac-msg-success { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+.opac-msg-error   { background: #fdecea; border-color: #c62828; color: #8e1c1c; }
+.opac-msg-warning { background: #fff8e1; border-color: #f9a825; color: #6d4c00; }
+.opac-msg-info    { background: #e8f1fb; border-color: #1565c0; color: #0d3c75; }
+
+/* List of checks (opac_cfg_check() in opac_functions.php) */
+.opac-checks { list-style: none; padding: 0; margin: 10px 0 20px; }
+.opac-check { padding: 6px 0; border-bottom: 1px solid #eee; }
+.opac-check i { width: 18px; }
+.opac-check code { font-size: 12px; word-break: break-all; }
+.opac-check-ok i { color: #2e7d32; }
+.opac-check-error i { color: #c62828; }
+.opac-check-warning i { color: #f9a825; }
+.opac-check-info i { color: #1565c0; }

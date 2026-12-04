@@ -4,10 +4,11 @@
 2021-02-03 guilda execute in  opac/config  the option Statment, renovation and reserve -> Web renovation.
 2021-02-03 guilda Check the url and paths are OK, $CentralHttp defined in central/config_opac.php specifies the url to be used to access the ABCD central/circulation module.
 2021-02-03 guilda In this way the same scripts used in central are used in the opac
+2026-12-04 rogercgui Checks shown as a list; help on the documentation site
 */
 
 include ("conf_opac_top.php");
-$wiki_help="OPAC-ABCD_Circulacion_y_pr%C3%A9stamos";
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/circulation";
 include "../../common/inc_div-helper.php";
 
 ?>
@@ -24,8 +25,7 @@ var idPage="loan_conf";
 	<h3><?php echo $msgstr["cfg_WEBRESERVATION"];?></h3>
 
 <form name="reserva" method="post">
-<input type="hidden" name="db_path" value="<?php echo $db_path;?>">
-<input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"];?>">
+<input type="hidden" name="lang" value="<?php echo opac_cfg_out($lang);?>">
 
     <?php
 
@@ -55,33 +55,15 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 	die;
 }
 */
-$fp=file($db_path."/par/syspar.par");
-foreach ($fp as $value){
-	$value=trim($value);
-	if ($value!=""){
-		$x=explode('=',$value);
-		$syspar_array[$x[0]]=$x[1];
-	}
-}
-echo "<p>".$msgstr["cfg_ONLINESTATMENT"];
-if (!isset($opac_gdef['ONLINESTATMENT']) or $opac_gdef['ONLINESTATMENT']!="Y")
-	echo ": <font color=darkblue><strong>".$msgstr["is_not_set"]."</strong></font>";
-else
-    echo ": <font color=darkblue><strong>".$msgstr["is_set"]."</strong></font>";
-
-echo "<p>".$msgstr["cfg_WEBRESERVATION"];
-if (!isset($opac_gdef['WEBRESERVATION']) or $opac_gdef['WEBRESERVATION']!="Y")
-	echo ": <font color=darkblue><strong>".$msgstr["is_not_set"]."</strong></font>";
-else
-    echo ": <font color=darkblue><strong>".$msgstr["is_set"]."</strong></font>";
-
-echo "<H3><font color=red>".$msgstr["ols_required"]."</font></h3><p>";
-
-if (!is_dir($db_path."reserve"))
-	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["reservations_db"]." (reserve)</font>";
-if (!file_exists(abcd_par_path("reserve"))){
-	echo "<br><font color=red>".$msgstr["missing"]." "."reserve.par</font>";
-}
+$checks = [];
+$online = (($opac_gdef['ONLINESTATMENT'] ?? "") == "Y");
+$checks[] = opac_cfg_check($online ? "ok" : "warning", $msgstr["cfg_ONLINESTATMENT"] . ": " . ($online ? $msgstr["is_set"] : $msgstr["is_not_set"]));
+$reserve = (($opac_gdef['WEBRESERVATION'] ?? "") == "Y");
+$checks[] = opac_cfg_check($reserve ? "ok" : "info", $msgstr["cfg_WEBRESERVATION"] . ": " . ($reserve ? $msgstr["is_set"] : $msgstr["is_not_set"]));
+$checks[] = opac_cfg_check(is_dir($db_path . "reserve") ? "ok" : "error", $msgstr["reserve_db"] . " (reserve)", $db_path . "reserve");
+$checks[] = opac_cfg_check(file_exists(abcd_par_path("reserve")) ? "ok" : "error", "reserve.par", abcd_par_path("reserve"));
+echo opac_cfg_message("info", strip_tags($msgstr["ols_required"]));
+echo "<ul class=\"opac-checks\">" . implode("\n", $checks) . "</ul>";
 /*echo "<p><h3>".$msgstr["pft_res"]." (reserve database)</h3>";
 if (!is_dir($db_path."reserve/pfts/".$_REQUEST["lang"])){
 	echo "<font color=red><strong>",$msgstr["miss_folder"]." ".$db_path."reserve/pfts/".$_REQUEST["lang"];
@@ -118,10 +100,7 @@ if (is_dir($db_path."reserve/pfts/".$_REQUEST["lang"])){
 */
 ?>
 
-<h4>
-	<?php echo $msgstr["minf_reservations"];?>
-	<a href="https://abcd-community.github.io/wiki/docs/es/6-opac/opac-circulation" target=_blank>Wiki</a>
-</h4>
+</form>
 
 
 

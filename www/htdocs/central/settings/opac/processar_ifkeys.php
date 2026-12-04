@@ -8,6 +8,7 @@
 *   
 * CHANGE LOG:
 * 2025-10-05 rogercgui Added a direct link to view_dic.php after successful generation of the .dic file.
+* 2026-12-04 rogercgui Messages with opac_cfg_message()
 */
 
 include("conf_opac_top.php");
@@ -85,17 +86,15 @@ $dic_final_path = $db_path . $base . "/opac/" . $base . ".dic";
 
             $erros = [];
             if (!is_executable($ifkeys_path)) {
-                $erros[] = $msgstr["error"] . ": The ifkeys utility was not found or is not executable in: <strong>$ifkeys_path</strong>";
+                $erros[] = opac_cfg_message("error", "ifkeys: " . $msgstr["missing"], $ifkeys_path);
             }
             if (!file_exists($base_path . ".mst")) {
-                $erros[] = $msgstr["error"] . ": The main database file (.mst) was not found in: <strong>$base_path.mst</strong>";
+                $erros[] = opac_cfg_message("error", $msgstr["missing"], $base_path . ".mst");
             }
 
             if (!empty($erros)) {
-                echo "<h4><font color='red'>" . $msgstr["process_failed"] . "</font></h4>";
-                foreach ($erros as $erro) {
-                    echo "<div class='alert error'>$erro</div>";
-                }
+                echo "<h4>" . $msgstr["process_failed"] . "</h4>";
+                echo implode("\n", $erros);
             } else {
                 $strINV = "\"$ifkeys_path\" $base_path > \"$temp_output_file\"";
                 echo "<p><strong>" . $msgstr["command_executing"] . ":</strong></p>";
@@ -105,8 +104,8 @@ $dic_final_path = $db_path . $base . "/opac/" . $base . ".dic";
                 exec($strINV, $output, $status);
 
                 if (!file_exists($temp_output_file) || filesize($temp_output_file) === 0) {
-                    echo "<h4><font color='red'>" . $msgstr["process_failed"] . "</font></h4>";
-                    echo "<div class='alert error'>" . $msgstr["dict_error_temp"] . " (pode ser um erro de permissão ou o comando `ifkeys` falhou silenciosamente).</div>";
+                    echo "<h4>" . $msgstr["process_failed"] . "</h4>";
+                    echo opac_cfg_message("error", $msgstr["dict_error_temp"], $temp_output_file);
                 } else {
                     echo "<h4>" . $msgstr["dict_cleaning_file"] . "</h4>";
 
@@ -131,16 +130,10 @@ $dic_final_path = $db_path . $base . "/opac/" . $base . ".dic";
                     $final_content = implode("\n", array_keys($termosUnicos));
 
                     if (file_put_contents($dic_final_path, $final_content) === false) {
-                        echo "<div class='alert error'>" . $msgstr["error"] . ": The final file could not be saved. Check the write permissions.</div>";
+                        echo opac_cfg_message("error", $msgstr["cfg_not_saved"], $dic_final_path);
                     } else {
-                        echo "<div class='alert success'>";
-                        echo "<h3><i class='fas fa-check-circle'></i> <strong>" . $msgstr["process_completed"] . "</strong></h3>";
-                        echo $msgstr["dict_lines_read"] . ": " . $totalLinhas . "<br>";
-                        echo $msgstr["dict_unique_terms"] . ": " . count($termosUnicos) . "<br>";
-                        echo $msgstr["file_saved_at"] . ": " . htmlspecialchars($dic_final_path);
-                        echo "</div>";
-
-                        echo '<br><a href="view_dic.php?base='.$base.'&lang='.$lang.'" class="bt bt-blue">'.$msgstr["adm_list"].'</a>';
+                        echo opac_cfg_message("success", $msgstr["process_completed"] . " " . $msgstr["dict_lines_read"] . ": " . $totalLinhas . ", " . $msgstr["dict_unique_terms"] . ": " . count($termosUnicos), $dic_final_path);
+                        echo '<br><a href="view_dic.php?base=' . urlencode($base) . '&lang=' . urlencode($lang) . '" class="bt bt-blue">' . $msgstr["adm_list"] . '</a>';
                     }
                     @unlink($temp_output_file);
                 }

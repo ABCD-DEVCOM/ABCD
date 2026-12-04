@@ -5,6 +5,7 @@
 *              One line per link: Label|URL|Y (Y = open in a new window).
 * CHANGE LOG:
 * 2026-12-03 rogercgui Editable table of the settings (order, copy, delete,
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      add line); the form stays open after saving.
 */
 include("conf_opac_top.php");
@@ -31,9 +32,9 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 		$out .= $name . "|" . $url . "|" . ((($l["nw"] ?? "") == "Y") ? "Y" : "") . "\n";
 	}
 	if (file_put_contents($path_file, $out) !== false) {
-		$update_message = "<div class=\"alert success\">opac_conf/" . htmlspecialchars($lang . "/" . $file) . " " . $msgstr["updated"] . "</div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], "opac_conf/" . $lang . "/" . $file);
 	} else {
-		$update_message = "<div class=\"alert error\">" . htmlspecialchars($path_file) . "</div>";
+		$update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $path_file);
 	}
 }
 

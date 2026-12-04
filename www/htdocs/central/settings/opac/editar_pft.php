@@ -10,6 +10,7 @@
 *                      saves only the .pft of the selected database and format
 *                      (it used to write any file named in the request).
 * 2026-12-03 rogercgui Token of the session in the form (inc_security.php)
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 session_start();
 if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
@@ -23,6 +24,8 @@ include "../../lang/opac.php";
 include "../../lang/admin.php";
 include_once "../../common/inc_par_path.php";
 include_once "inc_security.php";
+include_once "opac_functions.php";
+echo "<link rel=\"stylesheet\" href=\"/assets/css/all.min.css\"><link rel=\"stylesheet\" href=\"assets/css/styles.css\">\n";
 
 function pft_out($text){
 	return htmlspecialchars((string)$text, ENT_QUOTES);
@@ -67,13 +70,13 @@ if (substr($archivo, -4) != ".pft" or $real_db === false or $real_file === false
 
 if (isset($_POST["Opcion"]) and $_POST["Opcion"] == "Guardar") {
 	if (!opac_cfg_csrf_ok()) {
-		echo "<h2>Error: " . pft_out($msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session.") . "</h2>";
+		echo opac_cfg_message("error", $msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session.");
 		die;
 	}
 	if (file_put_contents($real_file, (string)($_POST["Formato"] ?? "")) === false) {
-		echo "<h2>Error: " . pft_out($archivo) . "</h2>";
+		echo opac_cfg_message("error", $msgstr["cfg_not_saved"], $archivo);
 	} else {
-		echo "<h2>" . pft_out($archivo) . " Updated!!</h2>";
+		echo opac_cfg_message("success", $msgstr["updated"], $archivo);
 	}
 	die;
 }
@@ -81,7 +84,7 @@ if (isset($_POST["Opcion"]) and $_POST["Opcion"] == "Guardar") {
 echo "Base: " . pft_out($base) . "<br>";
 echo "Pft: " . pft_out($Pft) . "<br>";
 echo "Lang: " . pft_out($lang) . "<br>";
-if (!isset($par_array[$Pft])) echo "<font color=red>Missing in " . pft_out($base) . ".par</font><br>";
+if (!isset($par_array[$Pft])) echo opac_cfg_message("warning", $msgstr["missing"], $base . ".par");
 echo pft_out($archivo) . "<p>";
 $texto = file_get_contents($real_file);
 echo "<form name=forma1 method=post>\n";

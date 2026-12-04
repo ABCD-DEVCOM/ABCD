@@ -35,7 +35,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 	fclose($fout);
 ?>
 
-<p class="color-green"><strong><?php echo $archivo." ".$msgstr["updated"];?></strong></p>
+<?php echo opac_cfg_message("success", $msgstr["updated"], $archivo); ?>
 
 <?php
     die;
@@ -47,8 +47,8 @@ if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"]!="Guardar"){
 	echo "<h4>".$msgstr["db"]." ".$_REQUEST["base"]."<p>";
 	echo "<strong>".$msgstr["xml_step2"]."</strong></h4>";
 	echo "<form name=marcxml method=post id=marcxml>\n";
-	echo "<input type=hidden name=base value=".$_REQUEST["base"].">\n";
-	echo "<input type=hidden name=db_path value=".$_REQUEST["db_path"].">\n";
+	echo "<input type=hidden name=base value=\"".opac_cfg_out($_REQUEST["base"])."\">\n";
+	echo "<input type=hidden name=db_path value=\"".opac_cfg_out($_REQUEST["db_path"])."\">\n";
 	echo "<input type=hidden name=cookie>\n";
 	echo "<input type=hidden name=marc_sch value=\"Y\">\n";
 	echo "<input type=hidden name=Opcion value=Guardar>";

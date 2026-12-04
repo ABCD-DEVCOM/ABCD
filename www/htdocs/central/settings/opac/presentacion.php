@@ -204,8 +204,8 @@ include "../../common/inc_div-helper.php";
             $fp = fopen($file_update, "w");
 
         ?>
-            <div class="alert success">
-                <?php echo $msgstr["updated"]; ?>
+            <?php echo opac_cfg_message("success", $msgstr["updated"], $file_update); ?>
+            <div>
                 <script>
                     setTimeout(function() {
                         // Pega o idioma atual do PHP
@@ -362,7 +362,7 @@ include "../../common/inc_div-helper.php";
 
         <form name="parametros" method="post">
             <input type="hidden" name="db_path" value="<?php echo $db_path; ?>">
-            <input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"]; ?>">
+            <input type="hidden" name="lang" value="<?php echo opac_cfg_out($_REQUEST["lang"]); ?>">
             <input type="hidden" name="Opcion" value="Guardar">
 
             <div class="settings-container">

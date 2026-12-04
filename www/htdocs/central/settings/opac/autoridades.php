@@ -35,14 +35,14 @@ include "../../common/inc_div-helper.php";
 						// Salva o conteúdo exatamente como veio do textarea
 						fwrite($fout, $value . "\n");
 						fclose($fout);
-						$update_message = "<p><br><font color=red>" . $_REQUEST["base"] . "/pfts/" . $_REQUEST["file"] . " " . $msgstr["updated"] . "</font><p>";
+						$update_message = opac_cfg_message("success", $msgstr["updated"], $_REQUEST["base"] . "/pfts/" . $_REQUEST["file"]);
 					}
 				}
 			}
 			echo $update_message; // Exibe a mensagem de sucesso
 
 			echo "<p><h3>" . $msgstr["add_topar"] . "<br>";
-			echo "<strong><font face=courier size=4>autoridades_opac.pft=%path_database%" . $_REQUEST["base"] . "/pfts/autoridades_opac.pft</font></strong><br>";
+			echo "<code>autoridades_opac.pft=%path_database%" . opac_cfg_out($_REQUEST["base"]) . "/pfts/autoridades_opac.pft</code><br>";
 		} else {
 			$base = $_REQUEST["base"];
 			$archivo = $db_path . "opac_conf/" . $_REQUEST["lang"] . "/bases.dat";
@@ -275,7 +275,7 @@ include "../../common/inc_div-helper.php";
 					}
 					echo "</tbody></table>";
 				} else {
-					echo "<font color=red>" . $msgstr["missing"] . " $ar_ix_path_display</font><p>";
+					echo opac_cfg_message("warning", $msgstr["missing"], $ar_ix_path_display);
 				}
 
 				if ($has_fst) {

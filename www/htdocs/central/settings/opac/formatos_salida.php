@@ -9,6 +9,7 @@
 * 2026-08-29 Refactored to remove hidden rows and use DOM-based dynamic table management
 * 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
 * 2026-12-03 rogercgui The table form is no longer inside the form "indices" (a form inside a form is ignored by the browser, so the rows were not renumbered when saved)
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 
@@ -45,7 +46,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 			fwrite($fout, $value . "|" . $name_val . "|" . $is_consolida . "|" . $is_detalhado . "\n");
 		}
 		fclose($fout);
-		$update_message = "<div class=\"alert success\"><strong>" . $archivo_conf . " " . $msgstr["updated"] . "</strong></div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], $archivo_conf);
 	}
 }
 
@@ -70,7 +71,7 @@ include "../../common/inc_div-helper.php";
 		if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "copiarde") {
 			$archivo_conf = $db_path . $base . "/opac/" . $_REQUEST["lang_copiar"] . "/" . $_REQUEST["archivo"];
 			copy($archivo_conf, $db_path . $base . "/opac/" . $_REQUEST["lang"] . "/" . $_REQUEST["archivo"]);
-			echo "<p><font color=red>" . $db_path . $base . "/opac/$lang/" . $_REQUEST["archivo"] . " " . $msgstr["copiado"] . "</font></p>";
+			echo opac_cfg_message("success", $msgstr["copiado"], $db_path . $base . "/opac/$lang/" . $_REQUEST["archivo"]);
 		}
 		?>
 
@@ -98,7 +99,7 @@ include "../../common/inc_div-helper.php";
 			<input type="hidden" name="archivo">
 			<input type="hidden" name="Opcion" value="copiarde">
 			<input type="hidden" name="lang_copiar">
-			<input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"] ?>">
+			<input type="hidden" name="lang" value="<?php echo opac_cfg_out($_REQUEST["lang"]); ?>">
 		</form>
 	</div>
 </div>

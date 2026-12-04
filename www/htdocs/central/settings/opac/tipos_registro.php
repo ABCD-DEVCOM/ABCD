@@ -9,6 +9,7 @@
 * 2026-08-29 Refactored to remove hidden rows and use DOM-based dynamic table management
 * 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
 * 2026-12-03 rogercgui The table form is no longer inside the form "indices" (a form inside a form is ignored by the browser, so the rows were not renumbered when saved)
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/record-types";
@@ -49,7 +50,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 			fwrite($fout, $value . "|" . $name_val . "|" . $pref_val . "\n");
 		}
 		fclose($fout);
-		$update_message = "<div class=\"alert success\"><strong>" . $archivo_conf . " " . $msgstr["updated"] . "</strong></div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], $archivo_conf);
 	}
 }
 ?>
@@ -200,7 +201,7 @@ function Entrada($iD, $name, $lang, $file, $base)
 						</tbody>
 					</table>
 				<?php } else {
-					echo "<strong><font color=red>" . $msgstr["missing"] . " $fst_file_path</font></strong>";
+					echo opac_cfg_message("warning", $msgstr["missing"], $fst_file_path);
 				} ?>
 			</div>
 		</div>

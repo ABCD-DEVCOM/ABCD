@@ -8,6 +8,7 @@
 * CHANGE LOG:
 * 2023-03-05 rogercgui - Created the file and implemented get_available_alphabets() and get_dictionary_characters() functions.
 * 2026-12-03 rogercgui - opac_cfg_row_buttons(), opac_cfg_add_row_button() and opac_cfg_clean_value() for the editable tables.
+* 2026-12-04 rogercgui - opac_cfg_message() and opac_cfg_out(): one way to show messages in every page.
 */
 
 
@@ -185,4 +186,51 @@ function opac_cfg_def_set(string $file, array $values): bool
 		if ($value !== "") $out[] = $key . "=" . $value;
 	}
 	return file_put_contents($file, implode("\n", $out) . "\n") !== false;
+}
+
+/**
+ * Text from the request or from a file, ready to be printed in HTML.
+ */
+function opac_cfg_out($value): string
+{
+	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+/**
+ * Message box of the settings pages (assets/css/styles.css, .opac-msg).
+ *
+ * @param string $type   success | error | warning | info
+ * @param string $text   message (plain text, escaped here)
+ * @param string $detail optional detail shown below, e.g. the file saved
+ * @return string HTML
+ */
+function opac_cfg_message(string $type, string $text, string $detail = ""): string
+{
+	$icons = [
+		'success' => 'fa-check-circle',
+		'error'   => 'fa-times-circle',
+		'warning' => 'fa-exclamation-triangle',
+		'info'    => 'fa-info-circle',
+	];
+	if (!isset($icons[$type])) $type = 'info';
+	$html = '<div class="opac-msg opac-msg-' . $type . '" role="' . ($type === 'error' ? 'alert' : 'status') . '">'
+		. '<i class="fas ' . $icons[$type] . '"></i> <span>' . opac_cfg_out($text) . '</span>';
+	if ($detail !== "") $html .= '<code>' . opac_cfg_out($detail) . '</code>';
+	return $html . '</div>';
+}
+
+/**
+ * One line of a list of checks (<ul class="opac-checks">).
+ *
+ * @param string $status ok | error | warning | info
+ * @param string $text   what was checked (plain text, tags removed)
+ * @param string $detail optional path or value
+ */
+function opac_cfg_check(string $status, string $text, string $detail = ""): string
+{
+	$icons = ['ok' => 'fa-check-circle', 'error' => 'fa-times-circle', 'warning' => 'fa-exclamation-triangle', 'info' => 'fa-info-circle'];
+	if (!isset($icons[$status])) $status = 'info';
+	$html = '<li class="opac-check opac-check-' . $status . '"><i class="fas ' . $icons[$status] . '"></i> ' . opac_cfg_out(strip_tags($text));
+	if ($detail !== "") $html .= ' <code>' . opac_cfg_out($detail) . '</code>';
+	return $html . '</li>';
 }

@@ -21,21 +21,6 @@ function getActiveClass($script, $base = '', $o_conf = '')
 }
 ?>
 
-<script>
-	function EnviarCopia() {
-		if (document.copiar_a.lang_to.options[document.copiar_a.lang_to.selectedIndex].value == "<?php echo $lang; ?>") {
-			alert("<?php echo $msgstr["sel_o_l"] ?>")
-			return false
-		}
-		if (document.copiar_a.replace_a[0].checked || document.copiar_a.replace_a[1].checked) {
-			document.copiar_a.submit()
-		} else {
-			alert("<?php echo $msgstr["font_missing"] . " " . $msgstr["sustituir_archivos"]; ?>")
-			return false
-		}
-	}
-</script>
-
 <h4 class="px-3"><?php echo $msgstr["general"] ?></h4>
 <button class="button_def <?php echo getActiveClass('index.php'); ?>" onclick="javascript:EnviarForma('/central/settings/opac')">
 	<i class="fa fa-home"></i> <?php echo $msgstr["inicio"]; ?>
@@ -67,7 +52,7 @@ function getActiveClass($script, $base = '', $o_conf = '')
 			<li class="<?php echo getActiveClass('conf_databases.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/conf_databases.php')"><?php echo $msgstr["databases"]; ?></a></li>
 			<?php
 			if (!file_exists($db_path . "opac_conf/" . $lang . "/bases.dat")) {
-				echo "<font color=red>" . $msgstr["missing"] . "opac_conf/" . $lang . "/bases.dat";
+				echo opac_cfg_message("error", $msgstr["missing"], "opac_conf/" . $lang . "/bases.dat");
 			} else {
 				$fp = file($db_path . "opac_conf/" . $lang . "/bases.dat");
 				$cuenta = 0;
@@ -152,12 +137,12 @@ function getActiveClass($script, $base = '', $o_conf = '')
 
 <form name="opciones_menu" method="post">
 	<?php if (isset($_REQUEST["conf_level"])) { ?>
-		<input type="hidden" name="conf_level" value="<?php echo $_REQUEST["conf_level"]; ?>">
+		<input type="hidden" name="conf_level" value="<?php echo opac_cfg_out($_REQUEST["conf_level"]); ?>">
 	<?php } ?>
 	<input type="hidden" name="base">
 	<input type="hidden" name="lang" value="<?php echo $lang; ?>">
 	<input type="hidden" name="o_conf">
-	<input type="hidden" name="db_path" value="<?php if (isset($_REQUEST["db_path"])) echo $_REQUEST["db_path"] ?>">
+	<input type="hidden" name="db_path" value="<?php if (isset($_REQUEST["db_path"])) echo opac_cfg_out($_REQUEST["db_path"]); ?>">
 </form>
 
 <script>

@@ -6,10 +6,11 @@
 *              code=Name.
 * CHANGE LOG:
 * 2026-12-03 rogercgui Editable table of the settings (order, delete, add
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      line); codes that are not language codes are not saved.
 */
 include("conf_opac_top.php");
-$wiki_help = "OPAC-ABCD_configuraci%C3%B3n#Idiomas_disponibles";
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
 include "../../common/inc_div-helper.php";
 
 $lang_tab = $db_path . "opac_conf/" . $lang . "/lang.tab";
@@ -39,12 +40,12 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Actualizar") {
 	// lang.tab is UTF-8 (a page in ISO-8859-1 sends ISO-8859-1)
 	if (!mb_check_encoding($out, "UTF-8")) $out = mb_convert_encoding($out, "UTF-8", "ISO-8859-1");
 	if (file_put_contents($lang_tab, $out) !== false) {
-		$update_message = "<div class=\"alert success\">opac_conf/" . htmlspecialchars($lang) . "/lang.tab " . $msgstr["updated"] . "</div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], "opac_conf/" . $lang . "/lang.tab");
 	} else {
-		$update_message = "<div class=\"alert error\">" . htmlspecialchars($lang_tab) . "</div>";
+		$update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $lang_tab);
 	}
 	if (!empty($invalid)) {
-		$update_message .= "<div class=\"alert error\">" . $msgstr["cfg_lang_invalid_code"] . " " . htmlspecialchars(implode(", ", $invalid)) . "</div>";
+		$update_message .= opac_cfg_message("error", $msgstr["cfg_lang_invalid_code"], implode(", ", $invalid));
 	}
 }
 

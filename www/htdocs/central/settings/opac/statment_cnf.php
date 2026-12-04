@@ -1,129 +1,68 @@
 <?php
-include ("conf_opac_top.php");
-$wiki_help="OPAC-ABCD_Circulacion_y_pr%C3%A9stamos";
+/*
+* @file        statment_cnf.php
+* @description Online statement of the user account (ONLINESTATMENT): checks
+*              of what the OPAC needs to show it. Nothing is saved here; the
+*              option is turned on in Parameters.
+* CHANGE LOG:
+* 2026-12-04 rogercgui Checks shown as a list; Web_Dir checked as a folder
+*                      (it was always "Wrong folder"); help on the documentation site
+*/
+include("conf_opac_top.php");
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/circulation";
 include "../../common/inc_div-helper.php";
 
+$checks = [];
+$online = (($opac_gdef['ONLINESTATMENT'] ?? "") == "Y");
+$checks[] = opac_cfg_check($online ? "ok" : "info", $msgstr["cfg_ONLINESTATMENT"] . ": " . ($online ? $msgstr["is_set"] : $msgstr["is_not_set"]));
+$web_dir = $Web_Dir ?? "";
+$checks[] = opac_cfg_check(($web_dir !== "" and is_dir($web_dir)) ? "ok" : "error", $msgstr["cfg_Web_Dir"], $web_dir);
+$checks[] = opac_cfg_check(is_dir($db_path . "circulation") ? "ok" : "error", "circulation", $db_path . "circulation");
+foreach (["trans" => "trans_db", "suspml" => "suspml_db", "users" => "users_db"] as $db => $label) {
+	$checks[] = opac_cfg_check(is_dir($db_path . $db) ? "ok" : "error", $msgstr[$label] . " (" . $db . ")", $db_path . $db);
+	$checks[] = opac_cfg_check(file_exists(abcd_par_path($db)) ? "ok" : "error", $db . ".par", abcd_par_path($db));
+}
+
+// Databases of the OPAC configured in the loans system (<base>/loans/<lang>/)
+$db_checks = [];
+$bases_dat = $db_path . "opac_conf/" . $lang . "/bases.dat";
+if (!is_file($bases_dat)) {
+	$db_checks[] = opac_cfg_check("error", $msgstr["missing"], "opac_conf/" . $lang . "/bases.dat");
+} else {
+	foreach (file($bases_dat, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+		$key = trim(explode('|', $line)[0]);
+		if ($key === "") continue;
+		$dir = $db_path . $key . "/loans/" . $lang;
+		$has_files = is_dir($dir) && count(array_filter(scandir($dir), function ($f) use ($dir) {
+			return $f[0] != "." && is_file($dir . "/" . $f);
+		})) > 0;
+		$db_checks[] = opac_cfg_check($has_files ? "ok" : "warning", $key . ": " . ($has_files ? $msgstr["cf_loans"] : $msgstr["ncf_loans"]), $dir);
+	}
+}
 ?>
 
 <script>
-var idPage="loan_conf";
+	var idPage = "loan_conf";
 </script>
-
 
 <div class="middle form row m-0">
 	<div class="formContent col-2 m-2 p-0">
-			<?php include("conf_opac_menu.php");?>
+		<?php include("conf_opac_menu.php"); ?>
 	</div>
 	<div class="formContent col-9 m-2">
-	<h3><?php echo $msgstr["cfg_ONLINESTATMENT"]?></h3>
+		<h3><?php echo $msgstr["cfg_ONLINESTATMENT"]; ?></h3>
+		<p><?php echo $msgstr["onlinestatment_isset"]; ?></p>
+		<?php echo opac_cfg_message("info", strip_tags($msgstr["parm_cnf_menu"])); ?>
 
-<?php
+		<ul class="opac-checks"><?php echo implode("\n", $checks); ?></ul>
 
-if (isset($Web_Dir)) {
-	$Web_Dir = '<p style="color:darkblue;"><b>'.$Web_Dir.'</b></p>';
-} else {
-	$Web_Dir = '<p style="color:red;"><b>Web_Dir parameter missing</b></p>';
-}
+		<h4><?php echo $msgstr["check_conf"]; ?></h4>
+		<ul class="opac-checks"><?php echo implode("\n", $db_checks); ?></ul>
 
-
-if (isset($OpacHttp)) {
-	$OpacHttp = $OpacHttp;
-} else {
-	$OpacHttp = '';
-}
-
-?>
-<form name=parametros method=post>
-<input type=hidden name=db_path value=<?php echo $db_path;?>>
-<input type=hidden name=lang value=<?php echo $_REQUEST["lang"];?>>
-
-    <?php
-
-$fp=file($db_path."/par/syspar.par");
-foreach ($fp as $value){
-	$value=trim($value);
-	if ($value!=""){
-		$x=explode('=',$value);
-		$syspar_array[$x[0]]=$x[1];
-	}
-}
-echo "<p>".$msgstr["cfg_ONLINESTATMENT"];
-if (!isset($opac_gdef['ONLINESTATMENT']) or $opac_gdef['ONLINESTATMENT']!="Y")
-	echo ": <font color=darkblue><strong>".$msgstr["is_not_set"]."</strong></font>";
-else
-    echo ": <font color=darkblue><strong>".$msgstr["is_set"]."</strong></font>";
-echo "<br>".$msgstr["onlinestatment_isset"]."</p>";
-
-echo "<p>".$msgstr["cfg_Web_Dir"];
-echo ": $Web_Dir";
-echo "<br>Result: ";
-if (!is_dir($Web_Dir))
-   echo " Wrong folder";
-else
-	echo " OK";
-echo "</p>";
-echo "<p>".$msgstr["chk_opachttp"]." <font color=darkblue><strong><a href=$OpacHttp target =_blank>$OpacHttp</a></strong></font><br>";
-Echo "<font color=darkblue><strong>".$msgstr["parm_cnf_menu"]."</strong></font><br>";
-if (!is_dir($db_path."circulation"))
-	echo "<br><font color=red>".$msgstr["missing_folder"]." "."<strong>$db_path"."/circulation</strong> (".$msgstr["ver"]." <a href=http://wiki.abcdonline.info/Configuraci%C3%B3n_del_sistema_de_pr%C3%A9stamos target=_blank>"."Configuración de préstamos"."</a>)</font>";
-if (!is_dir($db_path."trans"))
-	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["trans_db"]." (trans)</font>";
-if (!file_exists(abcd_par_path("trans"))){
-	echo "<br><font color=red>".$msgstr["missing"]." "."trans.par</font>";
-}
-if (!is_dir($db_path."suspml"))
-	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["suspml_db"]." (suspml)</font>";
-if (!file_exists(abcd_par_path("suspml"))){
-	echo "<br><font color=red>".$msgstr["missing"]." "."suspml.par</font>";
-}
-if (!is_dir($db_path."users"))
-	echo "<br><font color=red>".$msgstr["missing"]." ".$msgstr["users_db"]." (users)</font>";
-if (!file_exists(abcd_par_path("users"))){
-	echo "<br><font color=red>".$msgstr["missing"]." "."users.par</font>";
-}
-if (file_exists($db_path."opac_conf/".$_REQUEST["lang"]."/bases.dat")){
-	$fp=file($db_path."opac_conf/".$_REQUEST["lang"]."/bases.dat");
-	foreach ($fp as $value){
-		$value=trim($value);
-		if ($value!=""){
-			$b=explode('|',$value);
-			$base_array[$b[0]]=$value;
-		}
-	}
-}else{
-	echo "<p><font color=red size=2>".$msgstr["missing"]." opac_conf/".$_REQUEST["lang"]."/bases.dat</font>";
-	die;
-}
-foreach ($base_array as $key=>$value){
-	echo "<p>".$msgstr["check_conf"].": <strong><font style=\"size:14px;color:darkblue\">".$key."</strong></font>";
-	if (!is_dir($db_path.$key."/loans/".$_REQUEST["lang"]) ) {
-		echo  "<br>".$msgstr["missing"]." /loans folder";
-		echo "<br>this database is not configured in the loans system";
-		// Set the current working directory
-	}else{
-		$dir = $db_path.$key."/loans/".$_REQUEST["lang"];
-		$i = 0;
-		if( $handle = opendir($dir) ) {
-    		while( ($file = readdir($handle)) !== false ) {
-        		if( !in_array($file, array('.', '..')) && !is_dir($dir.$file))
-            		$i++;
-    		}
-		}
-		if ($i==0){
-			echo "<br><font color=red>".$msgstr["ncf_loans"]."</font><br>";
-		}else{
-			echo "<br>".$msgstr["cf_loans"]."<br>";
-		}
-	}
-}
-
-echo "<h4>".$msgstr["minf_loans"]." <a href=http://wiki.abcdonline.info/Configuraci%C3%B3n_del_sistema_de_pr%C3%A9stamos target=_blank><font color=blue>Loans configuration</font></a> in wiki.abcdonline.info</h4>";
-
-?>
-
-
-</div>
-</div>
+		<?php if (!empty($OpacHttp)) { ?>
+			<p><?php echo $msgstr["chk_opachttp"]; ?> <a href="<?php echo opac_cfg_out($OpacHttp); ?>" target="_blank"><?php echo opac_cfg_out($OpacHttp); ?></a></p>
+		<?php } ?>
+	</div>
 </div>
 
-<?php include ("../../common/footer.php"); ?>
+<?php include("../../common/footer.php"); ?>

@@ -4,6 +4,7 @@
  * 20230305 rogercgui Fixes bug in the absence of .fdt file in the language in use;
  * 20251109 rogercgui Standardizes help table inside an accordion
  * 20251109 rogercgui Replaces file() with file_get_contents_utf8() and removes manual encoding conversion
+ * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
  */
 
 include("conf_opac_top.php");
@@ -109,10 +110,10 @@ include "../../common/inc_div-helper.php";
 				$formato = "\n$formato'</record>'/";
 				fclose($fout);
 		?>
-				<h2 class="color-green"><?php echo $archivo . " " . $msgstr["updated"]; ?></h2>
+				<?php echo opac_cfg_message("success", $msgstr["updated"], $archivo); ?>
 				<?php
-				echo "<p>" . $msgstr["dc_step3"] . " (" . $_REQUEST["base"] . "/pfts/dcxml.pft)<br>";
-				echo "<textarea name=Pft xcols=80 rows=20 style='width:80%'>$formato</textarea>";
+				echo "<p>" . $msgstr["dc_step3"] . " (" . opac_cfg_out($_REQUEST["base"]) . "/pfts/dcxml.pft)<br>";
+				echo "<textarea name=Pft xcols=80 rows=20 style='width:80%'>" . opac_cfg_out($formato) . "</textarea>";
 				echo "<input type=hidden name=Opcion value=\"GuardarPft\">\n";
 				echo "<p>";
 				echo $msgstr["try_mfn"] . " <input type=text name=mfn size=5 id=mfn>";
@@ -130,7 +131,7 @@ include "../../common/inc_div-helper.php";
 					fwrite($fout, $_REQUEST["Pft"]);
 					fclose($fout);
 				?>
-					<h2 class="color-green"><?php echo $archivo . " " . $msgstr["updated"]; ?></h2>
+					<?php echo opac_cfg_message("success", $msgstr["updated"], $archivo); ?>
 			<?php
 				}
 			}
