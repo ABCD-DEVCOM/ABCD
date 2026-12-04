@@ -14,6 +14,7 @@
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Created (OPAC themes, part 7b: theme per database)
  *  2026-12-03 rogercgui Disabled themes (THEMES_DISABLED) are not offered
+ *  2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
  * -------------------------------------------------------------------------
  */
 
@@ -52,7 +53,7 @@ function edit_theme_read(string $file): string
 if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save" && $base != "" && is_dir($db_path . $base)) {
     $theme = isset($_REQUEST["theme"]) ? strtolower(trim($_REQUEST["theme"])) : "";
     if ($theme !== "" && (!isset($opac_themes[$theme]) || in_array($theme, $disabled_themes, true))) {
-        $update_message = "<div class='alert alert-danger'>" . htmlspecialchars($theme) . ": " . $msgstr["missing"] . "</div>";
+        $update_message = opac_cfg_message("error", $msgstr["missing"], $theme);
     } else {
         if (!is_dir($db_path . $base . "/opac")) {
             @mkdir($db_path . $base . "/opac", 0775, true);
@@ -61,9 +62,9 @@ if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save" && $base != "" &
             . "# Empty: the theme of the OPAC (OPAC_THEME in opac_conf/opac.def).\n"
             . "OPAC_THEME=" . $theme . "\n";
         if (file_put_contents($theme_file, $content) === false) {
-            $update_message = "<div class='alert alert-danger'>Error saving the file: " . htmlspecialchars($theme_file) . "</div>";
+            $update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $theme_file);
         } else {
-            $update_message = "<div class='alert alert-success'>" . htmlspecialchars($base . "/opac/theme.def") . " " . $msgstr["updated"] . "</div>";
+            $update_message = opac_cfg_message("success", $msgstr["updated"], $base . "/opac/theme.def");
         }
     }
 }
@@ -89,7 +90,7 @@ foreach ($disabled_themes as $theme_off) {
         <?php if (!empty($update_message)) echo $update_message; ?>
 
         <?php if ($base == "") : ?>
-            <div class="alert alert-info">Please select a database from the sidebar to begin.</div>
+            <?php echo opac_cfg_message("info", $msgstr["cfg_db_select_db_to_start"]); ?>
         <?php else : ?>
             <form name="edit_theme" method="post">
                 <input type="hidden" name="base" value="<?php echo htmlspecialchars($base); ?>">

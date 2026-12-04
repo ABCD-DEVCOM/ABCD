@@ -9,6 +9,7 @@
 * 2026-08-29 - Massive performance optimization: Streaming read (fopen), 
 *              bounded array retention for UI, and lazy geocoding (Top 10 only) to prevent server crashes.
 *              Adjusted UI grid for optimal visualization inside ABCD layout.
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 
 include("conf_opac_top.php");
@@ -257,9 +258,7 @@ arsort($top_cidades);
             <?php endif; ?>
 
         <?php else: ?>
-            <div class="alert info" style="background-color: var(--abcd-blue); color: white; padding: 15px; border-radius: 4px;">
-                <i class="fas fa-info-circle"></i> <?php echo empty($log_files) ? ($msgstr['cfg_no_logs_found_msg'] ?? 'Nenhum arquivo de log disponível.') : ($msgstr['cfg_log_empty_msg'] ?? 'O log selecionado está vazio.'); ?>
-            </div>
+            <?php echo opac_cfg_message("info", empty($log_files) ? ($msgstr['cfg_no_logs_found_msg'] ?? 'No log files.') : ($msgstr['cfg_log_empty_msg'] ?? 'The selected log is empty.')); ?>
         <?php endif; ?>
 
     </div>

@@ -8,9 +8,10 @@
 * CHANGE LOG:
 * 2026-08-29 Fixes file path for colecciones.tab, refactored to DOM-based table.
 * 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
-$wiki_help = "index.php?desde=help&title=OPAC-ABCD_configuraci%C3%B3n_avanzada#B.C3.BAsqueda_avanzada_-_Tipos_de_registro";
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/search-forms";
 include "../../common/inc_div-helper.php";
 ?>
 <script>
@@ -57,7 +58,7 @@ include "../../common/inc_div-helper.php";
 					fwrite($fout, $value . "|" . $name_val . "\n");
 				}
 				fclose($fout);
-				$update_message = "<div class=\"alert success\"><strong>" . $archivo_conf . " " . $msgstr["updated"] . "</strong></div>";
+				$update_message = opac_cfg_message("success", $msgstr["updated"], $archivo_conf);
 			}
 		}
 
@@ -75,8 +76,7 @@ include "../../common/inc_div-helper.php";
 					$colecciones_file = $db_path . $base . "/opac/$lang/" . $base . "_colecciones.tab";
 
 					if (!file_exists($colecciones_file)) {
-						echo "<div class=\"alert alert-warning\"><h4>" . $msgstr["nrt_defined"] . " " . $base . "</h4>";
-						echo "<small>O arquivo esperado não foi encontrado em: <code>" . $colecciones_file . "</code></small></div>";
+						echo opac_cfg_message("warning", $msgstr["nrt_defined"] . " " . $base, $colecciones_file);
 						continue;
 					}
 

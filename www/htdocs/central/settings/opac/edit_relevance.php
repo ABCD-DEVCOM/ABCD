@@ -6,6 +6,7 @@ VERSION: 4.1 (Fixes clobbering bug and alert position)
 *
 * CHANGE LOG:
 * 2025-11-09 rogercgui - Correção do bug de sobrescrita (clobbering).
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 * - Script agora lê o relevance.def existente antes de salvar.
 * - Preserva seções não relacionadas (ex: [restriction]).
 * - Mensagem de sucesso movida para dentro do layout ($update_message).
@@ -159,9 +160,9 @@ if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save") {
 
     // 5. Salva o arquivo e define a mensagem de update
     if (file_put_contents($relevance_path, $ini_content) === false) {
-        $update_message = "<div class='alert alert-danger'>Error saving the file: $relevance_path</div>";
+        $update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $relevance_path);
     } else {
-        $update_message = "<div class='alert alert-success'>File saved successfully: $relevance_path</div>";
+        $update_message = opac_cfg_message("success", $msgstr["updated"], $relevance_path);
     }
 }
 // =================================================================
@@ -202,11 +203,9 @@ if ($base != "") {
         ?>
 
         <?php if ($base == ""): ?>
-            <div class="alert alert-info">Please select a database from the sidebar to begin.</div>
+            <?php echo opac_cfg_message("info", $msgstr["cfg_db_select_db_to_start"]); ?>
         <?php elseif (empty($fdt_fields)): ?>
-            <div class="alert alert-danger">
-                FDT file not found or is empty. Searched for: <strong><?php echo $base . ".fdt"; ?></strong>
-            </div>
+            <?php echo opac_cfg_message("error", $msgstr["fdt_not_found_or_empty"], $base . ".fdt"); ?>
         <?php else: ?>
             <form name="edit_relevance" method="post">
                 <input type="hidden" name="base" value="<?php echo $base; ?>">

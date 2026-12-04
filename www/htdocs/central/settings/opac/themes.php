@@ -10,6 +10,7 @@
 *              saved in THEMES_DISABLED (opac.def).
 * CHANGE LOG:
 * 2026-12-03 rogercgui Created (theme manager)
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/appearance/themes";
@@ -132,7 +133,7 @@ if ($action === "install") {
 		opac_cfg_def_set($opac_def, ["THEMES_DISABLED" => implode(",", array_unique($disabled))]);
 		$opac_gdef["THEMES_DISABLED"] = implode(",", array_unique($disabled));
 	}
-	$message = "<div class='alert " . ($result["ok"] ? "alert-success" : "alert-danger") . "'>" . htmlspecialchars(thm_t($result["msg"], $result["vars"])) . "</div>";
+	$message = opac_cfg_message($result["ok"] ? "success" : "error", thm_t($result["msg"], $result["vars"]));
 	$themes = opac_list_themes($templates_dir);
 	$action = "";
 }
@@ -156,10 +157,10 @@ if ($action === "remove" && isset($themes[$target])) {
 		$disabled = array_values(array_diff($disabled, [$target]));
 		opac_cfg_def_set($opac_def, ["THEMES_DISABLED" => implode(",", $disabled)]);
 		$opac_gdef["THEMES_DISABLED"] = implode(",", $disabled);
-		$message = "<div class='alert alert-success'>" . htmlspecialchars(thm_t("thm_removed", ["name" => $target])) . "</div>";
+		$message = opac_cfg_message("success", thm_t("thm_removed", ["name" => $target]));
 		$themes = opac_list_themes($templates_dir);
 	} else {
-		$message = "<div class='alert alert-danger'>" . htmlspecialchars($error) . "</div>";
+		$message = opac_cfg_message("error", $error);
 	}
 	$action = "";
 }
@@ -188,10 +189,10 @@ if ($action !== "" && isset($themes[$target])) {
 		}
 	}
 	if ($error !== "") {
-		$message = "<div class='alert alert-danger'>" . htmlspecialchars($error) . "</div>";
+		$message = opac_cfg_message("error", $error);
 	} elseif (!empty($values)) {
 		if (opac_cfg_def_set($opac_def, $values)) {
-			$message = "<div class='alert alert-success'>" . htmlspecialchars(thm_t("thm_saved")) . "</div>";
+			$message = opac_cfg_message("success", thm_t("thm_saved"));
 			if (isset($values["OPAC_THEME"])) {
 				$site_theme = $values["OPAC_THEME"];
 				$opac_gdef["OPAC_THEME"] = $site_theme;
@@ -199,7 +200,7 @@ if ($action !== "" && isset($themes[$target])) {
 			if (isset($values["THEMES_DISABLED"])) $opac_gdef["THEMES_DISABLED"] = $values["THEMES_DISABLED"];
 			$disabled = opac_disabled_themes($opac_gdef);
 		} else {
-			$message = "<div class='alert alert-danger'>" . htmlspecialchars(thm_t("thm_save_error", ["file" => $opac_def])) . "</div>";
+			$message = opac_cfg_message("error", thm_t("thm_save_error", ["file" => $opac_def]));
 		}
 	}
 }
@@ -358,7 +359,7 @@ function thm_preview_url(string $opac_url, string $theme, string $lang, string $
 					<button type="submit" class="bt bt-blue"><i class="fas fa-upload"></i> <?php echo thm_t("thm_install_button"); ?></button>
 				</form>
 			<?php } else { ?>
-				<div class="alert alert-warning"><?php echo htmlspecialchars(class_exists("ZipArchive") ? thm_t("thm_err_write", ["dir" => $user_dir]) : thm_t("thm_err_nozip")); ?> <?php echo htmlspecialchars(thm_t("thm_install_manual", ["dir" => $user_dir])); ?></div>
+				<?php echo opac_cfg_message("warning", (class_exists("ZipArchive") ? thm_t("thm_err_write", ["dir" => $user_dir]) : thm_t("thm_err_nozip")) . " " . thm_t("thm_install_manual", ["dir" => $user_dir])); ?>
 			<?php } ?>
 		</div>
 

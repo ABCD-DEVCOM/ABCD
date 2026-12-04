@@ -9,9 +9,10 @@
 * 2026-12-03 rogercgui Sections editor (OPAC themes, part 9). Saving keeps the form open.
 *                      The file name comes from the database, no longer from the request.
 * 2026-12-03 rogercgui The editor moved to inc_home_sections.php (shared with pagina_inicio.php)
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include ("conf_opac_top.php");
-$wiki_help="OPAC-ABCD_configuraci%C3%B3n_avanzada#P.C3.A1gina_de_inicio_de_la_base_de_datos";
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/database-home";
 include "../../common/inc_div-helper.php";
 include_once($ABCD_scripts_path . $opac_path . "functions/base_home.php");
 include ("inc_home_sections.php");
@@ -33,7 +34,7 @@ include ("inc_home_sections.php");
 if (isset($_REQUEST["lang"])) $_SESSION["lang"]=$_REQUEST["lang"];
 
 if (!isset($_SESSION["permiso"])){
-	echo "<p class=\"color-red\">".$msgstr["invalidright"]."</p></div></div>";
+	echo opac_cfg_message("error", $msgstr["invalidright"])."</div></div>";
 	include ("../../common/footer.php");
 	die;
 }
@@ -51,7 +52,7 @@ if (file_exists($db_path."opac_conf/".$lang."/bases.dat")){
 		}
 	}
 }else{
-	echo "<p class=\"color-red\">".$msgstr["missing"]." opac_conf/".$lang."/bases.dat</p>";
+	echo opac_cfg_message("error", $msgstr["missing"], "opac_conf/".$lang."/bases.dat");
 }
 if ($base=="" or !opac_base_home_valid_name($base)){
 	echo "</div></div>";

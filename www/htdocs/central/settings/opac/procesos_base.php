@@ -5,6 +5,7 @@
  * 
  * CHANGE LOG:
  * 2026-12-03 rogercgui The save runs after conf_opac_top.php (it ran before the
+ * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
  *                      login check, with base and lang of the request).
  */
 
@@ -45,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_db_config']) && !
 	}
 	file_put_contents($db_opac_lang_path . $base . ".lang", implode("\n", $selected_alphabets));
 
-	$saved_message = '<div class="alert success">' . $msgstr["updated"] . '</div>';
+	$saved_message = opac_cfg_message("success", $msgstr["updated"]);
 }
 
 $base = isset($_REQUEST["base"]) ? $_REQUEST["base"] : null;
@@ -93,7 +94,7 @@ if ($base) {
 	$checklist['dictionary_date'] = $checklist['dictionary'] ? date("Y-m-d H:i:s", filemtime($dic_file)) : null;
 }
 
-$wiki_help = "OPAC-ABCD_Configuraci%C3%B3n_de_bases_de_datos";
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/database-config";
 include "../../common/inc_div-helper.php";
 ?>
 <script>
@@ -107,7 +108,7 @@ include "../../common/inc_div-helper.php";
 	<div class="formContent col-9 m-2">
 		<?php
 		if (!$base) {
-			echo "<div class='alert alert-info'>" . $msgstr['cfg_db_select_db_to_start'] . "</div>";
+			echo opac_cfg_message("info", $msgstr['cfg_db_select_db_to_start']);
 		} else {
 			include("menu_dbbar.php");
 		?>

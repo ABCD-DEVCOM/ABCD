@@ -695,6 +695,7 @@ sh_help=La página de inicio del OPAC se forma con las secciones de abajo, en es
 sh_old_info=El OPAC muestra la página de inicio anterior (site.info), cargada abajo como una sección. Al guardar, se usan las secciones.
 sh_empty=Ninguna sección: el OPAC muestra la página de inicio anterior (site.info), si existe.
 cfg_not_saved_token=No se guardó: el formulario no vino de esta sesión. Abra la página de nuevo y repita el cambio.
+cfg_not_saved=No guardado: no fue posible escribir el archivo. Verifique los permisos de la carpeta.
 cfg_invalid_name=Nombre de archivo o de idioma no válido: no se leyó ni se guardó nada.
 cfg_move_up=Subir
 cfg_move_down=Bajar

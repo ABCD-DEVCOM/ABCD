@@ -34,7 +34,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	}
 	fclose($fout);
 
-	$update_message = "<div class='alert success'>" . $archivo_conf . " " . $msgstr["updated"] . "</div>";
+	$update_message = opac_cfg_message("success", $msgstr["updated"], $archivo_conf);
 }
 
 if (isset($_REQUEST["base"]) && $_REQUEST["base"] == "META") {
@@ -183,7 +183,7 @@ if (isset($_REQUEST["base"]) && $_REQUEST["base"] == "META") {
 								}
 								echo "</tbody></table>";
 							} else {
-								echo "<strong><font color=red>" . $msgstr["missing"] . " $base/data/$base.fst</font></strong>";
+								echo opac_cfg_message("warning", $msgstr["missing"], "$base/data/$base.fst");
 							}
 						} else {
 							echo $msgstr["fst_not_applicable"];

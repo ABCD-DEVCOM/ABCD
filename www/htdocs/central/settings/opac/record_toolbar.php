@@ -7,6 +7,7 @@
 *              them in the order of the file.
 * CHANGE LOG:
 * 2026-12-03 rogercgui Order of the buttons (▲ ▼), saved in the file.
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/toolbar";
@@ -134,7 +135,7 @@ if (isset($_REQUEST["Opcion"]) && $_REQUEST["Opcion"] == "Guardar") {
 	// ===============================================
 	// CORREÇÃO: Define a variável da mensagem em vez de dar echo
 	// ===============================================
-	$update_message = "<div class='alert success'>" . ($msgstr["updated"] ?? "Atualizado com sucesso!") . "</div>";
+	$update_message = opac_cfg_message("success", $msgstr["updated"]);
 } // Fim do Opcion=Guardar
 
 
@@ -206,8 +207,8 @@ function ver_tabla_botones($archivo_tab)
 ?>
 	<form name="toolbarForm" method="post">
 		<input type="hidden" name="Opcion" value="Guardar">
-		<input type="hidden" name="base" value="<?php echo $_REQUEST["base"]; ?>">
-		<input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"]; ?>">
+		<input type="hidden" name="base" value="<?php echo opac_cfg_out($_REQUEST["base"]); ?>">
+		<input type="hidden" name="lang" value="<?php echo opac_cfg_out($_REQUEST["lang"]); ?>">
 
 		<table class="table table-striped table-bordered">
 			<thead class="thead-light">
@@ -276,7 +277,7 @@ function ver_tabla_botones($archivo_tab)
 			ver_tabla_botones($archivo_tab);
 		} else {
 			// Mensagem de erro se nenhuma base estiver selecionada
-			echo "<div class='alert alert-warning'>Por favor, selecione uma base de dados no menu acima primeiro.</div>";
+			echo opac_cfg_message("info", $msgstr["cfg_db_select_db_to_start"]);
 		}
 		?>
 	</div>

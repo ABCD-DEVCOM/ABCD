@@ -13,6 +13,7 @@
 * 2026-12-03 rogercgui Names used in file paths are checked and forms need the
 *                      token of the session (inc_security.php).
 * 2026-12-03 rogercgui Question of the delete button of the editable tables.
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 
 session_start();
@@ -81,11 +82,11 @@ $opac_cfg_not_saved = opac_cfg_csrf_guard();
 	</div>
 
 	<?php if ($opac_cfg_not_saved) {
-		echo "<div class=\"alert error\" style=\"margin:10px 20px\">" . ($msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session. Open the page again and repeat the change.") . "</div>\n";
+		echo "<div style=\"margin:10px 20px\">" . opac_cfg_message("error", $msgstr["cfg_not_saved_token"] ?? "Not saved: the form did not come from this session. Open the page again and repeat the change.") . "</div>\n";
 	}
 	if (!empty($opac_cfg_bad_names)) {
 		// A file or language name with characters not allowed: nothing is read or saved
-		echo "<div class=\"alert error\" style=\"margin:10px 20px\">" . ($msgstr["cfg_invalid_name"] ?? "Invalid file or language name.") . " (" . htmlspecialchars(implode(", ", $opac_cfg_bad_names)) . ")</div>\n";
+		echo "<div style=\"margin:10px 20px\">" . opac_cfg_message("error", $msgstr["cfg_invalid_name"] ?? "Invalid file or language name.", implode(", ", $opac_cfg_bad_names)) . "</div>\n";
 		include("../../common/footer.php");
 		exit;
 	}

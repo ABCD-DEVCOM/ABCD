@@ -6,6 +6,7 @@ DESCRIPTION: Configura o acesso restrito a registros no OPAC.
 *
 * CHANGE LOG:
 * 2025-11-09 rogercgui - Refatoração completa:
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 * - Lógica de salvamento movida para o topo (usa $update_message).
 * - Funções de leitura (parseFdtFile, getUserTypes) usam file_get_contents_utf8().
 * - Rótulos hard-coded substituídos por variáveis $msgstr.
@@ -160,9 +161,9 @@ if (isset($_REQUEST["action"]) && $_REQUEST["action"] == "save") {
 
     // Salva o arquivo
     if (file_put_contents($relevance_path, $ini_content) === false) {
-        $update_message = "<div class='alert alert-danger'>Error saving the file: $relevance_path</div>";
+        $update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $relevance_path);
     } else {
-        $update_message = "<div class='alert alert-success'>File saved successfully: $relevance_path</div>";
+        $update_message = opac_cfg_message("success", $msgstr["updated"], $relevance_path);
     }
 }
 
@@ -206,11 +207,9 @@ if ($base != "") {
         ?>
 
         <?php if ($base == ""): ?>
-            <div class="alert alert-info"><?php echo $msgstr["cfg_db_select_db_to_start"]; ?></div>
+            <?php echo opac_cfg_message("info", $msgstr["cfg_db_select_db_to_start"]); ?>
         <?php elseif (empty($fdt_fields)): ?>
-            <div class="alert alert-danger">
-                <?php echo $msgstr["fdt_not_found_or_empty"]; ?> <strong><?php echo $base . ".fdt"; ?></strong>
-            </div>
+            <?php echo opac_cfg_message("error", $msgstr["fdt_not_found_or_empty"], $base . ".fdt"); ?>
         <?php else: ?>
 
             <div style="display: flex;">
@@ -297,7 +296,7 @@ if ($base != "") {
                     <div class="panel p-0">
                         <div class="reference-box" style="max-height: 250px;">
                             <?php if (!empty($user_types)): ?>
-                                <div class="alert alert-secondary p-2">
+                                <div class="opac-msg opac-msg-info" style="display:block">
                                     <strong><?php echo $msgstr["available_categories"]; ?>:</strong><br>
                                     <small>
                                         <?php
@@ -310,10 +309,7 @@ if ($base != "") {
                                     </small>
                                 </div>
                             <?php else: ?>
-                                <div class="alert alert-warning p-2">
-                                    <small><?php echo $msgstr["users_types_not_found"]; // Você precisará adicionar esta msgstr 
-                                            ?></small>
-                                </div>
+                                <?php echo opac_cfg_message("warning", $msgstr["users_types_not_found"]); ?>
                             <?php endif; ?>
                         </div>
                     </div>

@@ -45,11 +45,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Actualizar") {
 	}
 
 	// Define a mensagem de sucesso
-	$update_message = "
-    <div class='alert success'>
-		" . $msgstr["updated"] . "
-	</div>
-	<pre><code>" . $saved_content . "</code></pre>";
+	$update_message = opac_cfg_message("success", $msgstr["updated"], trim($saved_content));
 
 	// NÃO usamos die; mais
 }
@@ -140,7 +136,7 @@ include "../../common/inc_div-helper.php";
 																																						?></button>
 			</div>
 
-			<input type="hidden" name="lang" value="<?php echo $_REQUEST["lang"]; ?>">
+			<input type="hidden" name="lang" value="<?php echo opac_cfg_out($_REQUEST["lang"]); ?>">
 			<input type="hidden" name="Opcion" value="Actualizar">
 
 			<button type="submit" class="bt-green m-2"><?php echo $msgstr["save"]; ?></button>

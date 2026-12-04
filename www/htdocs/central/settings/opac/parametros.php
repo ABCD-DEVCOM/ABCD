@@ -15,6 +15,7 @@
 * 2026-12-02 rogercgui Added SHOW_ALL_RECORDS (search with no term, "$")
 * 2026-12-02 rogercgui Added THEME_SWITCH and THEME_SWITCH_LIST (theme chosen by the visitor)
 * 2026-12-03 rogercgui Disabled themes are not offered; THEMES_DISABLED is kept on save
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -44,15 +45,15 @@ function processUpload($file_key, $new_base_name, $upload_dir_physical, $upload_
 	$file_extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
 	// Lista de tipos permitidos
-	$allowed_types = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'ico'];
+	$allowed_types = ['png', 'jpg', 'jpeg', 'gif', 'ico']; // no SVG: it can carry scripts and is served by the public OPAC
 
 	// Validações
 	if ($file['size'] > 5 * 1024 * 1024) { // 5MB
-		$update_message .= "<div class='alert error'>" . htmlspecialchars($file['name']) . ": " . $msgstr['upload_err_size'] . "</div>";
+		$update_message .= opac_cfg_message("error", $file['name'] . ": " . $msgstr['upload_err_size']);
 		return null;
 	}
 	if (!in_array($file_extension, $allowed_types)) {
-		$update_message .= "<div class='alert error'>" . htmlspecialchars($file['name']) . ": " . $msgstr['upload_err_type'] . "</div>";
+		$update_message .= opac_cfg_message("error", $file['name'] . ": " . $msgstr['upload_err_type']);
 		return null;
 	}
 
@@ -60,16 +61,14 @@ function processUpload($file_key, $new_base_name, $upload_dir_physical, $upload_
 	if (!is_dir($upload_dir_physical)) {
 		// Suprime o warning do PHP com '@', pois vamos tratar o erro
 		if (!@mkdir($upload_dir_physical, 0755, true)) {
-			$msg = str_replace('%dir%', "<strong>$upload_dir_physical</strong>", $msgstr['upload_err_mkdir_failed']);
-			$update_message .= "<div class='alert error'>$msg</div>";
+			$update_message .= opac_cfg_message("error", str_replace('%dir%', $upload_dir_physical, $msgstr['upload_err_mkdir_failed']));
 			return null;
 		}
 	}
 
 	// 2. Verifica se o diretório é gravável
 	if (!is_writable($upload_dir_physical)) {
-		$msg = str_replace('%dir%', "<strong>$upload_dir_physical</strong>", $msgstr['upload_err_not_writable']);
-		$update_message .= "<div class='alert error'>$msg</div>";
+		$update_message .= opac_cfg_message("error", str_replace('%dir%', $upload_dir_physical, $msgstr['upload_err_not_writable']));
 		return null;
 	}
 
@@ -81,7 +80,7 @@ function processUpload($file_key, $new_base_name, $upload_dir_physical, $upload_
 	if (move_uploaded_file($file['tmp_name'], $target_path)) {
 		return $upload_dir_relative_to_opac . $new_filename;
 	} else {
-		$update_message .= "<div class='alert error'>" . htmlspecialchars($file['name']) . ": " . $msgstr['upload_err_move'] . "</div>";
+		$update_message .= opac_cfg_message("error", $file['name'] . ": " . $msgstr['upload_err_move']);
 		return null;
 	}
 }
@@ -101,9 +100,9 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "LimparCache") {
 				}
 			}
 		}
-		$update_message = "<div class='alert success'>" . $msgstr["cache_cleared"] . " ($count " . $msgstr["files_deleted"] . " " . $msgstr["de"] . " <strong>" . $cache_dir_relative . "</strong>)</div>";
+		$update_message = opac_cfg_message("success", $msgstr["cache_cleared"] . " ($count " . $msgstr["files_deleted"] . ")", $cache_dir_relative);
 	} else {
-		$update_message = "<div class='alert error'>" . $msgstr["cache_dir_not_found"] . ": <strong>" . $cache_dir . "</strong></div>";
+		$update_message = opac_cfg_message("error", $msgstr["cache_dir_not_found"], $cache_dir);
 	}
 }
 
@@ -194,7 +193,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 
 	// Se já houver uma msg de erro de upload, concatena. Senão, cria a de sucesso.
 	if (empty($update_message)) {
-		$update_message = "<div class='alert success'>" . $msgstr["updated"] . "<pre>" . $file_update . "</pre></div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], $file_update);
 	}
 	$update_message .= "<pre><code>" . htmlspecialchars($saved_content) . "</code></pre>";
 
@@ -419,7 +418,7 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 					</div>
 
 					<label style="margin-top: 10px;"><?php echo $msgstr['cfg_logo_upload']; ?></label>
-					<input type="file" name="upload_logo" accept="image/*" onchange="previewImage(event, 'logo_preview'); document.getElementById('logo_preview_container').style.display='block';">
+					<input type="file" name="upload_logo" accept="image/png, image/jpeg, image/gif" onchange="previewImage(event, 'logo_preview'); document.getElementById('logo_preview_container').style.display='block';">
 					<small><?php echo $msgstr['cfg_logo_upload_help']; ?></small>
 				</div>
 				<div class="formRow">
@@ -447,7 +446,7 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 					</div>
 
 					<label style="margin-top: 10px;"><?php echo $msgstr['cfg_icon_upload']; ?></label>
-					<input type="file" name="upload_shortIcon" accept="image/x-icon, image/png, image/svg+xml, image/jpeg" onchange="previewImage(event, 'icon_preview'); document.getElementById('icon_preview_container').style.display='block';">
+					<input type="file" name="upload_shortIcon" accept="image/x-icon, image/png, image/jpeg, image/gif" onchange="previewImage(event, 'icon_preview'); document.getElementById('icon_preview_container').style.display='block';">
 					<small><?php echo $msgstr['cfg_icon_upload_help']; ?></small>
 				</div>
 				<div class="formRow">

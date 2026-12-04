@@ -9,6 +9,7 @@
 * 2026-08-29 Refactored table UI (no hidden rows, inline action buttons, DOM reindexing). 
 *            Added protection to disable row manipulation when configuring Free Search.
 * 2026-12-03 rogercgui moveRow/deleteRow/duplicateRow from assets/js/opac_config.js
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/search-forms";
@@ -79,9 +80,9 @@ if (isset($_REQUEST["base"]) && $_REQUEST["base"] === "META") {
 					fwrite($fout, $value . "|" . $name_val . "\n");
 				}
 				fclose($fout);
-				$update_message = "<div class=\"alert success\"><strong>" . $archivo_conf . " " . $msgstr["updated"] . "</strong></div>";
+				$update_message = opac_cfg_message("success", $msgstr["updated"], $archivo_conf);
 			} else {
-				$update_message = "<div class=\"alert error\"><strong>Error: Cannot open file for writing: " . $archivo_conf . "</strong></div>";
+				$update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $archivo_conf);
 			}
 		}
 

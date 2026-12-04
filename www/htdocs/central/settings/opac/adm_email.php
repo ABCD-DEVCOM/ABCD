@@ -5,6 +5,7 @@
 *              the selected records. See opac/functions/send_mails.php.
 * CHANGE LOG:
 * 2026-12-03 rogercgui Encryption (SECURE), test e-mail with the SMTP dialogue,
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      warning when TEST sends everything to one address,
 *                      password not shown, "=" kept in values, the form stays
 *                      open after saving.
@@ -41,10 +42,10 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 		if ($value !== "" and preg_match('/^[A-Z_]+$/', $key)) $out .= $key . "=" . $value . "\n";
 	}
 	if (file_put_contents($ini_file, $out) !== false) {
-		$update_message = "<div class=\"alert success\">opac_conf/correo.ini " . $msgstr["updated"] . "</div>";
+		$update_message = opac_cfg_message("success", $msgstr["updated"], "opac_conf/correo.ini");
 		$ini = opac_mail_config($db_path);
 	} else {
-		$update_message = "<div class=\"alert error\">" . htmlspecialchars($ini_file) . "</div>";
+		$update_message = opac_cfg_message("error", $msgstr["cfg_not_saved"], $ini_file);
 	}
 }
 
@@ -84,8 +85,8 @@ $sender = $ini["PHPMAILER"] ?? "";
 		<?php echo $update_message; ?>
 
 		<?php if (trim($ini["TEST"] ?? "") !== "") { ?>
-			<div class="alert">
-				<?php echo str_replace("{email}", "<strong>" . $v("TEST") . "</strong>", $msgstr["cfg_mail_test_mode"]); ?>
+			<div class="opac-msg opac-msg-warning">
+				<i class="fas fa-exclamation-triangle"></i> <span><?php echo str_replace("{email}", "<strong>" . $v("TEST") . "</strong>", $msgstr["cfg_mail_test_mode"]); ?></span>
 			</div>
 		<?php } ?>
 
@@ -161,9 +162,7 @@ $sender = $ini["PHPMAILER"] ?? "";
 		<h4><?php echo $msgstr["cfg_mail_test_title"]; ?></h4>
 		<p><small><?php echo $msgstr["cfg_mail_test_desc"]; ?></small></p>
 		<?php if ($test_result !== null) { ?>
-			<div class="alert <?php echo $test_result['ok'] ? "success" : "error"; ?>">
-				<?php echo $test_result['ok'] ? htmlspecialchars($msgstr["cfg_mail_test_ok"]) : htmlspecialchars($msgstr["mail_error"] . ": " . $test_result['error']); ?>
-			</div>
+			<?php echo $test_result['ok'] ? opac_cfg_message("success", $msgstr["cfg_mail_test_ok"]) : opac_cfg_message("error", $msgstr["mail_error"] . ": " . $test_result['error']); ?>
 			<?php if (!empty($test_log)) { ?>
 				<details <?php if (!$test_result['ok']) echo "open"; ?>>
 					<summary><?php echo $msgstr["cfg_mail_test_log"]; ?></summary>

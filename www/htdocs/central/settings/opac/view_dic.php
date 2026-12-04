@@ -11,6 +11,7 @@
 *
 * CHANGE LOG:
 * 2025-10-05 rogercgui Added AJAX batch processing for list generation to avoid timeouts and improve user feedback.
+* 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 // Starts the output buffer to control what is sent to the browser.
 ob_start();
@@ -134,7 +135,7 @@ if ($action === "baixar") {
         readfile($dic_file_path);
         exit;
     } else {
-        $_SESSION['dict_message'] = "<div class='alert error'>Arquivo não encontrado para download.</div>";
+        $_SESSION['dict_message'] = opac_cfg_message("error", $msgstr["missing"], $dic_file_path);
         header("Location: view_dic.php?base=$base&lang=$lang");
         exit;
     }
@@ -161,12 +162,12 @@ if (isset($_FILES['dic_file']) && $_FILES['dic_file']['error'] == 0) {
     $file_extension = pathinfo($_FILES['dic_file']['name'], PATHINFO_EXTENSION);
     if (in_array(strtolower($file_extension), $allowed_extensions)) {
         if (move_uploaded_file($_FILES['dic_file']['tmp_name'], $dic_file_path)) {
-            $mensagem = "<div class='alert success'>" . $msgstr["dict_uploaded"] . ": " . htmlspecialchars($dic_file_path) . "</div>";
+            $mensagem = opac_cfg_message("success", $msgstr["dict_uploaded"], $dic_file_path);
         } else {
-            $mensagem = "<div class='alert error'>" . $msgstr["dict_upload_error"] . "</div>";
+            $mensagem = opac_cfg_message("error", $msgstr["dict_upload_error"]);
         }
     } else {
-        $mensagem = "<div class='alert error'>" . $msgstr["dict_invalid_file"] . "</div>";
+        $mensagem = opac_cfg_message("error", $msgstr["dict_invalid_file"]);
     }
 }
 
@@ -174,7 +175,7 @@ if (isset($_FILES['dic_file']) && $_FILES['dic_file']['error'] == 0) {
 if ($action === "limpar") {
     if (file_exists($dic_file_path)) {
         unlink($dic_file_path);
-        $mensagem = "<div class='alert success'>" . $msgstr["dict_cleared"] . "</div>";
+        $mensagem = opac_cfg_message("success", $msgstr["dict_cleared"]);
     }
 }
 

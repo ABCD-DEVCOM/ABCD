@@ -2,6 +2,7 @@
 /****
  * 20230305 rogercgui Adds the variable $actparfolder;
  * 20261203 rogercgui Saves the .par of the selected database; the path is no longer taken from the form
+ * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
  * 
  */
 
@@ -33,7 +34,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 	// The .par of the database (never a path sent by the form)
 	$base=basename((string)($_REQUEST["base"] ?? ""));
 	if ($base=="" or !is_dir($db_path.$base)){
-		echo "<p class=\"color-red\">".$msgstr["seldb"]."</p></div></div>";
+		echo opac_cfg_message("error", $msgstr["seldb"])."</div></div>";
 		include ("../../common/footer.php");
 		die;
 	}
@@ -47,7 +48,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 				fwrite($fout,$value."\n");
 				fclose($fout);
 			?>
-				<p class="color-green"><strong><?php echo $archivo." ".$msgstr["updated"];?></strong></p>
+				<?php echo opac_cfg_message("success", $msgstr["updated"], $archivo); ?>
 			<?php
 			}
 		}
@@ -89,7 +90,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 					echo "<td>".$p[0].".pft - ".$p[1]."</td>";
 					$pft_name=$p[0];
 					if (!isset($par_array[$pft_name.".pft"])){
-						echo "<td><font color=red>Missing in $base.par</font>";
+						echo "<td>" . opac_cfg_message("error", $msgstr["missing"], "$base.par");
 						$pft_noinc[]=$pft_name;
 						if ($pft_name=="autoridades_opac"){
 							echo "<br>Is required in the advanced configuration";
@@ -110,7 +111,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
 
 					echo "<td>$path";
 					if (!file_exists($path)){
-						echo "<br><font color=red>Missing file $path</font>";
+						echo opac_cfg_message("error", $msgstr["missing"], $path);
         			}
 					echo "</td>";
 					echo "</tr>\n";
@@ -145,7 +146,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"]=="Guardar"){
     	echo "<input type=hidden name=file value=\"$file\">\n";
     	echo "<input type=hidden name=lang value=\"$lang\">\n";
     	if (isset($_REQUEST["conf_level"])){
-			echo "<input type=hidden name=conf_level value=".$_REQUEST["conf_level"].">\n";
+			echo "<input type=hidden name=conf_level value=\"".opac_cfg_out($_REQUEST["conf_level"])."\">\n";
 		}
 		echo "<textarea name=conf_dbnpar rows=20 cols=100>";
 		foreach ($par_array as $key=>$value){
