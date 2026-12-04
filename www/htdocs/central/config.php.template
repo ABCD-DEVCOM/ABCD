@@ -22,6 +22,7 @@
 2024-06-01 fho4abcd Add captcha
 2026-08-08 rogercgui Added plugin system bootstrap
 2026-09-28 fho4abcd Copied missing lines from config.php
+2026-12-03 rogercgui db_path from the request only when it is a configured folder (common/inc_db_path.php)
 */
 
 
@@ -60,15 +61,11 @@ if ( (substr($ABCD_path, strlen($ABCD_path)-1,1) <> "/") AND (substr($ABCD_path,
 
 $ABCD_scripts_path = $ABCD_path . "www/htdocs/";  //PATH
 
-//IF THERE ARE MULTIPLE BASES FOLDERS THE FOLDER SELECTED IS SET
-if (isset($_SESSION["db_path"]) and  $_SESSION["db_path"] != "")
-	$db_path = $_SESSION["db_path"];
-
-if (isset($_REQUEST["db_path"])) {    //PARA PERMITIR MANEJAR VARIAS CARPETAS BASES DESDE EL OPAC
-	$_REQUEST["db_path"] = urldecode($_REQUEST["db_path"]);
-	$db_path = $_REQUEST["db_path"];
-	if (isset($_SESSION)) $_SESSION["db_path"] = $db_path; //CUANDO VIENE DEL OPAC NO SE TRABAJA CON SESIONES
-}
+// Multiple databases folders: the folder chosen at login (htdocs/dbpath.dat)
+// or by the OPAC is used only when it is one of the configured folders.
+// A db_path sent in the request is never used as it comes.
+include_once __DIR__ . "/common/inc_db_path.php";
+$db_path = abcd_db_path_select($db_path);
 
 
 // *** NO CHANGES NEEDED BELOW HERE
