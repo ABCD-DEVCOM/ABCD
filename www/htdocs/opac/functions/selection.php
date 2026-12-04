@@ -17,28 +17,70 @@
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from includes/inc_selection.php, views/view_selection.php
  *                       and classes/SelectionButtons.php (OPAC themes, part 5)
+ *  2026-12-04 rogercgui opac_selection_items() keeps only databases of the OPAC
+ *                       and records the visitor may see (record restriction)
  * -------------------------------------------------------------------------
  */
 
 /**
  * Records of the selection, grouped by database, in the order they were selected.
+ * Only databases of the OPAC (opac_conf/<lang>/bases.dat) and records the
+ * visitor may see (restriction of <base>/opac/relevance.def) are kept, so the
+ * selection page, print, Word, e-mail, ISO and XML never show a record that
+ * the search hides.
  *
  * @return array [base => [mfn => mfn]]
  */
 function opac_selection_items(string $cookie): array
 {
     $selection = [];
+    $allowed = opac_selection_bases();
     foreach (explode('|', $cookie) as $value) {
         $value = trim($value);
         if ($value != "") {
             $x = explode('_=', $value);
-            if (!isset($x[2])) {
+            if (!isset($x[2]) or !isset($allowed[$x[1]]) or !ctype_digit(trim($x[2]))) {
                 continue;
             }
-            $selection[$x[1]][$x[2]] = $x[2];
+            $selection[$x[1]][trim($x[2])] = trim($x[2]);
         }
     }
+
+    // Restriction of each database (same check as the record page)
+    $base_before = $GLOBALS['base'] ?? null;
+    foreach ($selection as $base => $mfns) {
+        $GLOBALS['base'] = $base;
+        opac_load_restriction_settings();
+        foreach ($mfns as $mfn) {
+            if (opac_precheck_record($base, $mfn) !== 'show') {
+                unset($selection[$base][$mfn]);
+            }
+        }
+        if (empty($selection[$base])) unset($selection[$base]);
+    }
+    $GLOBALS['base'] = $base_before;
+    opac_load_restriction_settings();
+
     return $selection;
+}
+
+/**
+ * Databases of the OPAC: first column of opac_conf/<lang>/bases.dat.
+ *
+ * @return array [base => true]
+ */
+function opac_selection_bases(): array
+{
+    global $db_path, $lang;
+    $bases = [];
+    $file = $db_path . "opac_conf/" . $lang . "/bases.dat";
+    if (is_file($file)) {
+        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $name = trim(explode('|', $line)[0]);
+            if ($name !== "") $bases[$name] = true;
+        }
+    }
+    return $bases;
 }
 
 /**

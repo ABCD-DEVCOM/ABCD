@@ -3,6 +3,8 @@
 /**
  * OPAC Security - Input Validation
  * Implements Parameter Whitelisting and Malicious Pattern Detection
+ *
+ * 2026-12-04 rogercgui Fields of the e-mail form (nombre, email, comentario) allowed
  */
 
 // Obtain the customer's actual IP address
@@ -131,6 +133,11 @@ function validate_inputs($inputs, $source = 'INPUT')
         'Navegacion',
         'LastKey',
         'Seleccionados',
+
+        // E-mail of the selection (partials/selection/mail_form.php)
+        'nombre',
+        'email',
+        'comentario',
 
         // Session / Admin (if applicable)
         'sid',

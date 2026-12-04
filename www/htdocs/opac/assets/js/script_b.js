@@ -1,5 +1,6 @@
 /*
 20210604 gascensio Added CruzarABCD
+20261204 rogercgui Links javascript:CruzarABCD() with an apostrophe in the term work (click handler)
 20251210 rogercgui Reescreveu a função SendTo para melhorar a lógica de popup e submissão de formulários, além de adicionar suporte para seleção de formato no modal.
 */
 accion=""
@@ -861,6 +862,19 @@ function CruzarABCD(Termino, Prefijo) {
 	// 8. Dispara a pesquisa com uma URL limpa (o .htaccess assumirá o roteamento interno)
 	window.location.href = url.toString();
 }
+
+// Links written by the display formats as javascript:CruzarABCD('term','PREFIX_').
+// A term with an apostrophe (D'Avila, O'Brien) breaks that JavaScript, so the
+// link is read here before the browser runs it: everything between the first
+// and the last quote of the first argument is the term.
+document.addEventListener('click', function (e) {
+	var link = e.target.closest ? e.target.closest('a[href^="javascript:CruzarABCD"]') : null;
+	if (!link) return;
+	var m = /^javascript:CruzarABCD\(\s*'([\s\S]*)'\s*,\s*'([^']*)'\s*\)\s*;?\s*$/.exec(link.getAttribute('href'));
+	if (!m) return;
+	e.preventDefault();
+	CruzarABCD(m[1], m[2]);
+}, true);
 
 //BUSQUEDA AVANZADA
 
