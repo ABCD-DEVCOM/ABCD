@@ -2,6 +2,7 @@
 /**************** Modifications ****************
 
 2022-03-23 rogercgui change the folder /par to the variable $actparfolder
+2026-12-04 rogercgui Selection read with opac_selection_items(): only OPAC databases and records the visitor may see
 
 
 ***********************************************/
@@ -32,13 +33,8 @@ header("content-disposition: attachment;filename=$filename");
 $ix=0;
 $contador=0;
 $control_entrada=0;
-foreach ($list as $value){
-	$value=trim($value);
-	if ($value!="")	{
-		$x=explode('_=',$value);
-		$seleccion[$x[1]][]=$x[2];
-	}
-}
+// Only databases of the OPAC and records the visitor may see (functions/selection.php)
+$seleccion = opac_selection_items((string) $_REQUEST["cookie"]);
 
 foreach ($seleccion as $base=>$value){
 	

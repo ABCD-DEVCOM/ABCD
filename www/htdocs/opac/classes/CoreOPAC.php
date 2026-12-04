@@ -158,7 +158,7 @@ $TituloEncabezado = $configuracoes->getTituloEncabezado();
 $footer = $configuracoes->getFooter();
 $meta_encoding = $configuracoes->getCharset();
 $OnlineStatment = $configuracoes->getOnlineStatment();
-$WebReservation = $configuracoes->getWebRenovation();
+$WebReservation = $configuracoes->getWebReservation();
 $WebRenovation = $configuracoes->getWebRenovation();
 $showhide = $configuracoes->getShowHelp();
 
