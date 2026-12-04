@@ -2,7 +2,7 @@
 /*
 * @file        inc_home_sections.php
 * @description Editor of the sections of a home page of the OPAC (text,
-*              opening hours, records, external page), shared by the home
+*              opening hours, records, external page, featured slides), shared by the home
 *              page of a database (presentacion_base.php) and of the site
 *              (pagina_inicio.php). See opac/functions/base_home.php.
 *
@@ -13,7 +13,11 @@
 *
 * CHANGE LOG:
 * 2026-12-03 rogercgui Moved from presentacion_base.php; used also by pagina_inicio.php
+* 2026-12-04 rogercgui Featured slides section (image, heading, text, link; images
+*                      uploaded to content/opac/uploads/home/). Replaces slide_integrada.php
 */
+
+include_once($ABCD_scripts_path . $opac_path . "functions/theme.php");
 
 $page_charset=strtoupper($charset ?? "UTF-8");
 
@@ -38,14 +42,102 @@ function bh_msg($key,$default){
  */
 function bh_posted_sections(){
 	$sections=[];
-	foreach ((array)($_POST["sections"] ?? []) as $s){
+	foreach ((array)($_POST["sections"] ?? []) as $key=>$s){
 		if (!is_array($s)) continue;
 		array_walk_recursive($s,function(&$v){ $v=bh_to_utf8($v); });
 		$s["enabled"]=isset($s["enabled"]);
+		if (($s["type"] ?? "")=="slides" and isset($s["rows"]) and is_array($s["rows"])){
+			// An image sent with the slide replaces the address typed
+			foreach ($s["rows"] as $r=>$row){
+				$uploaded=bh_slide_upload((string)$key,(string)$r);
+				if ($uploaded!=="") $s["rows"][$r]["image"]=$uploaded;
+			}
+		}
 		if (isset($s["rows"]) and is_array($s["rows"])) $s["rows"]=array_values($s["rows"]);
 		$sections[]=$s;
 	}
 	return $sections;
+}
+
+// Messages of the image uploads (shown by the page after saving)
+$bh_upload_errors=[];
+
+/**
+ * Image of a slide sent in slide_upload[<section>][<row>]: saved in
+ * content/opac/uploads/home/ with a new name. Returns "uploads/home/slide_....jpg"
+ * (see opac_home_image_url()) or "" when nothing valid was sent.
+ */
+function bh_slide_upload($key,$row){
+	global $bh_upload_errors;
+	$f=$_FILES["slide_upload"] ?? null;
+	if (!$f or !isset($f["error"][$key][$row]) or $f["error"][$key][$row]==UPLOAD_ERR_NO_FILE) return "";
+	$name=(string)$f["name"][$key][$row];
+	if ($f["error"][$key][$row]!=UPLOAD_ERR_OK){
+		$bh_upload_errors[]=$name;
+		return "";
+	}
+	$ext=strtolower(pathinfo($name,PATHINFO_EXTENSION));
+	$tmp=$f["tmp_name"][$key][$row];
+	// Pictures only (no SVG: it can carry scripts)
+	if (!in_array($ext,["jpg","jpeg","png","gif","webp"],true) or @getimagesize($tmp)===false){
+		$bh_upload_errors[]=$name;
+		return "";
+	}
+	$dir=opac_user_content_dir("uploads/home");
+	if (!is_dir($dir)) @mkdir($dir,0755,true);
+	$new="slide_".date("Ymd_His")."_".bin2hex(random_bytes(4)).".".$ext;
+	if (!is_dir($dir) or !move_uploaded_file($tmp,$dir.$new)){
+		$bh_upload_errors[]=$name;
+		return "";
+	}
+	return "uploads/home/".$new;
+}
+
+/**
+ * Address of an image for the preview in Central (see opac_home_image_url()):
+ * a relative path is completed with the address of content/ or of the OPAC.
+ */
+function bh_image_src($image){
+	global $server_url,$opac_path;
+	return opac_home_image_url((string)$image,rtrim((string)$server_url,"/")."/".rtrim((string)$opac_path,"/")."/");
+}
+
+/**
+ * One slide of a "slides" section; $row "__ROW__" for the template.
+ */
+function bh_slide_form($name,$key,$r,$slide){
+	$image=(string)($slide["image"] ?? "");
+	ob_start();
+?>
+		<div class="bh-slide">
+			<div class="bh-slide-img"><?php if ($image!==""){ ?><img src="<?php echo bh_out(bh_image_src($image));?>" alt=""><?php } ?></div>
+			<div class="bh-slide-fields">
+				<div class="formRow">
+					<label><?php echo bh_msg("bh_slide_image","Image");?> <small><?php echo bh_msg("bh_slide_image_help","Send a file (JPG, PNG, GIF, WebP) or type an address");?></small></label>
+					<input type="file" name="slide_upload[<?php echo $key;?>][<?php echo $r;?>]" accept="image/jpeg,image/png,image/gif,image/webp">
+					<input type="text" name="<?php echo $name;?>[rows][<?php echo $r;?>][image]" value="<?php echo bh_out($image);?>" placeholder="uploads/home/... , https://...">
+				</div>
+				<div class="formRow">
+					<label><?php echo bh_msg("bh_slide_heading","Heading");?></label>
+					<input type="text" name="<?php echo $name;?>[rows][<?php echo $r;?>][heading]" value="<?php echo bh_out($slide["heading"] ?? "");?>">
+				</div>
+				<div class="formRow">
+					<label><?php echo bh_msg("bh_slide_text","Text");?></label>
+					<textarea name="<?php echo $name;?>[rows][<?php echo $r;?>][text]" rows="2"><?php echo bh_out($slide["text"] ?? "");?></textarea>
+				</div>
+				<div class="formRow">
+					<label><?php echo bh_msg("bh_slide_link","Link (optional)");?> <small>Ex: https://..., index.php?base=biblo</small></label>
+					<input type="text" name="<?php echo $name;?>[rows][<?php echo $r;?>][link]" value="<?php echo bh_out($slide["link"] ?? "");?>">
+				</div>
+			</div>
+			<div class="bh-slide-tools">
+				<button type="button" class="bt bt-gray" onclick="bhMoveSlide(this,-1)" title="<?php echo bh_msg("bh_up","Move up");?>">&#9650;</button>
+				<button type="button" class="bt bt-gray" onclick="bhMoveSlide(this,1)" title="<?php echo bh_msg("bh_down","Move down");?>">&#9660;</button>
+				<button type="button" class="bt bt-red" onclick="this.closest('.bh-slide').remove()" title="<?php echo bh_msg("bh_remove","Remove");?>">&#10005;</button>
+			</div>
+		</div>
+<?php
+	return ob_get_clean();
 }
 
 $bh_types=[
@@ -53,6 +145,7 @@ $bh_types=[
 	"hours"   => bh_msg("bh_type_hours","Opening hours"),
 	"records" => bh_msg("bh_type_records","Records"),
 	"link"    => bh_msg("bh_type_link","External page"),
+	"slides"  => bh_msg("bh_type_slides","Featured slides"),
 ];
 $bh_bases=[];
 
@@ -153,6 +246,23 @@ function bh_section_form($key,$s){
 		</div>
 <?php
 			break;
+		case "slides":
+			$slides=$s["rows"] ?? [];
+			if (empty($slides)) $slides=[[]];
+?>
+		<div class="bh-slides">
+			<?php foreach ($slides as $r=>$slide) echo bh_slide_form($name,$key,"r".$r,$slide); ?>
+		</div>
+		<template class="bh-slide-tpl"><?php echo bh_slide_form($name,$key,"__ROW__",[]);?></template>
+		<button type="button" class="bt bt-blue" onclick="bhAddSlide(this)"><?php echo bh_msg("bh_slide_add","Add slide");?></button>
+		<div class="bh-slide-opts">
+			<label><?php echo bh_msg("bh_slide_interval","Change every (seconds, 0 = only by the arrows)");?></label>
+			<input type="number" min="0" max="30" class="w-1" name="<?php echo $name;?>[interval]" value="<?php echo (int)($s["interval"] ?? 6);?>">
+			<label><?php echo bh_msg("bh_slide_height","Height in pixels");?></label>
+			<input type="number" min="150" max="800" class="w-1" name="<?php echo $name;?>[height]" value="<?php echo (int)($s["height"] ?? 380);?>">
+		</div>
+<?php
+			break;
 		case "link":
 ?>
 		<div class="formRow">
@@ -186,6 +296,19 @@ function bh_editor($sections,$action,$hidden,$bases,$empty_msg){
 	.bh-section[data-type="hours"] { border-left: 4px solid #198754; }
 	.bh-section[data-type="records"] { border-left: 4px solid #fd7e14; }
 	.bh-section[data-type="link"] { border-left: 4px solid #6f42c1; }
+	.bh-section[data-type="slides"] { border-left: 4px solid #d63384; }
+	.bh-slide { display: flex; gap: 12px; align-items: flex-start; border: 1px dashed #d0d7de; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+	.bh-slide-img { flex: 0 0 160px; height: 100px; background: #f3f4f6; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+	.bh-slide-img img { max-width: 100%; max-height: 100%; object-fit: cover; }
+	.bh-slide-fields { flex: 1; }
+	.bh-slide-fields .formRow { display: block; margin-bottom: 8px; }
+	.bh-slide-fields .formRow label { display: block; width: auto; margin-bottom: 2px; }
+	.bh-slide-fields .formRow label small { font-weight: normal; color: #555; }
+	.bh-slide-fields .formRow input[type=text], .bh-slide-fields .formRow textarea { width: 100%; }
+	.bh-slide-opts { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-top: 8px; }
+	.bh-slide-opts label { width: auto; margin: 0; }
+	.bh-slide-fields input[type=file] { margin-bottom: 4px; }
+	.bh-slide-tools { display: flex; flex-direction: column; gap: 4px; }
 	.bh-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
 	.bh-head .bh-type { font-size: 1.1em; }
 	.bh-head .bh-tools { margin-left: auto; }
@@ -200,7 +323,7 @@ function bh_editor($sections,$action,$hidden,$bases,$empty_msg){
 	.bh-msg.err { background: #f8d7da; color: #842029; }
 </style>
 
-<form name="homeFrm" method="post" action="<?php echo htmlspecialchars($action);?>">
+<form name="homeFrm" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($action);?>">
 	<input type="hidden" name="Opcion" value="Guardar">
 	<?php foreach ($hidden as $field=>$value) echo '<input type="hidden" name="'.htmlspecialchars($field).'" value="'.htmlspecialchars($value).'">';?>
 
@@ -281,6 +404,19 @@ function bhAddRow(btn) {
 		'<tr><td><input type="text" name="' + name + '[0]"></td>' +
 		'<td><input type="text" name="' + name + '[1]"></td>' +
 		'<td><button type="button" class="bt bt-gray" onclick="this.closest(\'tr\').remove()">&#10005;</button></td></tr>');
+}
+
+function bhAddSlide(btn) {
+	var section = btn.closest('.bh-section');
+	var html = section.querySelector('.bh-slide-tpl').innerHTML.split('__ROW__').join('r' + Date.now());
+	section.querySelector('.bh-slides').insertAdjacentHTML('beforeend', html);
+}
+
+function bhMoveSlide(btn, dir) {
+	var slide = btn.closest('.bh-slide');
+	var other = dir < 0 ? slide.previousElementSibling : slide.nextElementSibling;
+	if (!other) return;
+	if (dir < 0) other.before(slide); else other.after(slide);
 }
 
 function bhSource(radio) {

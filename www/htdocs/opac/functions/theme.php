@@ -39,6 +39,7 @@
  *  2026-12-03 rogercgui Disabled themes (THEMES_DISABLED in opac.def) and theme preview for
  *                       administrators (?preview_theme=<name>)
  *  2026-12-03 rogercgui Themes of the user in content/opac/themes/ (opac_theme_dir(), opac_theme_url())
+ *  2026-12-04 rogercgui opac_user_content_dir(), opac_user_content_url() for any folder of content/opac/
  * -------------------------------------------------------------------------
  */
 
@@ -56,32 +57,50 @@ function opac_templates_dir(): string
 }
 
 /**
- * Returns the absolute path of the folder of the themes of the user
- * (content/opac/themes/), with trailing slash.
+ * Returns the absolute path of a folder of the files of the user for the
+ * OPAC (content/opac/<sub>/), with trailing slash.
  */
-function opac_user_themes_dir(): string
+function opac_user_content_dir(string $sub): string
 {
     $content = defined('ABCD_CONTENT_PATH') ? (string) ABCD_CONTENT_PATH : dirname(rtrim(opac_templates_dir(), '/\\'), 2) . '/content';
-    return rtrim($content, '/\\') . '/opac/themes/';
+    return rtrim($content, '/\\') . '/opac/' . trim($sub, '/') . '/';
 }
 
 /**
- * URL of the folder of the themes of the user, with trailing slash.
+ * URL of a folder of the files of the user for the OPAC, with trailing slash.
  * ABCD_CONTENT_URL (config.php) sets the URL of content/; without it the
  * URL comes from OpacHttp ("/opac/" becomes "/content/").
  */
-function opac_user_themes_url(?string $opac_url = null): string
+function opac_user_content_url(string $sub, ?string $opac_url = null): string
 {
+    $sub = trim($sub, '/') . '/';
     if (defined('ABCD_CONTENT_URL')) {
-        return rtrim((string) ABCD_CONTENT_URL, '/') . '/opac/themes/';
+        return rtrim((string) ABCD_CONTENT_URL, '/') . '/opac/' . $sub;
     }
     $opac_url = $opac_url ?? (string) ($GLOBALS['OpacHttp'] ?? '');
     $opac_path = trim((string) ($GLOBALS['opac_path'] ?? 'opac/'), '/');
     $opac_url = rtrim($opac_url, '/');
     if ($opac_path !== '' && substr($opac_url, -strlen($opac_path) - 1) === '/' . $opac_path) {
-        return substr($opac_url, 0, -strlen($opac_path)) . 'content/opac/themes/';
+        return substr($opac_url, 0, -strlen($opac_path)) . 'content/opac/' . $sub;
     }
-    return '/content/opac/themes/';
+    return '/content/opac/' . $sub;
+}
+
+/**
+ * Returns the absolute path of the folder of the themes of the user
+ * (content/opac/themes/), with trailing slash.
+ */
+function opac_user_themes_dir(): string
+{
+    return opac_user_content_dir('themes');
+}
+
+/**
+ * URL of the folder of the themes of the user, with trailing slash.
+ */
+function opac_user_themes_url(?string $opac_url = null): string
+{
+    return opac_user_content_url('themes', $opac_url);
 }
 
 /**

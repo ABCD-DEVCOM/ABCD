@@ -77,6 +77,7 @@ $opac_url=rtrim($server_url,'/')."/".rtrim($opac_path,'/')."/?lang=".urlencode($
 <?php
 if ($saved===true) echo '<div class="bh-msg ok">'.bh_msg("bh_saved","Home page saved.").' <small>('.$base.'/opac/'.$lang.'/'.$base.'_home.json)</small></div>';
 if ($saved===false) echo '<div class="bh-msg err">'.bh_msg("bh_not_saved","The home page could not be saved. Check the permissions of the folder").' '.$base.'/opac/'.$lang.'</div>';
+if (!empty($bh_upload_errors)) echo opac_cfg_message("warning", bh_msg("bh_slide_upload_error", "Image not accepted (JPG, PNG, GIF or WebP up to the upload limit of PHP)"), implode(", ", $bh_upload_errors));
 if ($saved===null and $config["origin"]=="info") echo '<div class="bh-msg ok">'.bh_msg("bh_old_info","This database uses the older home page file (opac_conf/".$lang."/".$base."_home.info). When you save, it is kept in the new format.").'</div>';
 
 $hidden=["base"=>$base,"lang"=>$lang];

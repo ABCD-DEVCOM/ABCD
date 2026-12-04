@@ -9,6 +9,7 @@
 * 2023-03-05 rogercgui - Created the file and implemented get_available_alphabets() and get_dictionary_characters() functions.
 * 2026-12-03 rogercgui - opac_cfg_row_buttons(), opac_cfg_add_row_button() and opac_cfg_clean_value() for the editable tables.
 * 2026-12-04 rogercgui - opac_cfg_message() and opac_cfg_out(): one way to show messages in every page.
+* 2026-12-04 rogercgui - opac_cfg_out() keeps texts in ISO-8859-1 (they were printed empty).
 */
 
 
@@ -193,7 +194,9 @@ function opac_cfg_def_set(string $file, array $values): bool
  */
 function opac_cfg_out($value): string
 {
-	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+	$value = (string) $value;
+	// Pages in ISO-8859-1 have their messages in ISO-8859-1
+	return htmlspecialchars($value, ENT_QUOTES, mb_check_encoding($value, 'UTF-8') ? 'UTF-8' : 'ISO-8859-1');
 }
 
 /**

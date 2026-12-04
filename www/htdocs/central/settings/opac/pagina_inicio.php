@@ -58,6 +58,7 @@ $opac_url = rtrim($server_url, '/') . "/" . rtrim($opac_path, '/') . "/?lang=" .
 <?php
 if ($saved === true) echo '<div class="bh-msg ok">' . bh_msg("bh_saved", "Home page saved.") . ' <small>(opac_conf/' . $lang . '/site_home.json)</small></div>';
 if ($saved === false) echo '<div class="bh-msg err">' . bh_msg("bh_not_saved", "The home page could not be saved. Check the permissions of the folder") . ' opac_conf/' . $lang . '</div>';
+if (!empty($bh_upload_errors)) echo opac_cfg_message("warning", bh_msg("bh_slide_upload_error", "Image not accepted (JPG, PNG, GIF or WebP up to the upload limit of PHP)"), implode(", ", $bh_upload_errors));
 if ($saved === null and $config["origin"] == "info") echo '<div class="bh-msg ok">' . bh_msg("sh_old_info", "The OPAC shows the older home page (site.info), loaded below as a section. When you save, the sections are used.") . '</div>';
 
 bh_editor($config["sections"], "pagina_inicio.php", ["lang" => $lang], $bases, bh_msg("sh_empty", "No sections: the OPAC shows the older home page (site.info), if there is one."));
