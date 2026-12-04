@@ -20,6 +20,7 @@
 20251211 fho4abcd Resolve some html issue's
 20251223 fho4abcd Formatted code +HTML5
 20260602 rogercgui Added suppot for more fixed fields: Matrix (M) and LDR. For Matrix, both Edit and Add buttons are added if the field is repeatable in the FDT. For LDR, only the Edit button is added.
+20261204 rogercgui Tab styles/scripts printed by PrepararFormato(), not on include (page was in Quirks Mode)
 */
 require_once("combo_inc.php");
 require_once("../common/inc_calendar.php");
@@ -973,8 +974,16 @@ function PrepararFormato()
     </script>\n";
 
 	require_once("../dataentry/javascript_validation.php");
+	DibujarHojaEntradaEstilos();
 }
 
+/*
+** Styles and scripts for the tabs of the data entry form.
+** Printed by PrepararFormato() inside the page body. If printed when this file is
+** included (before header.php) the page loses its DOCTYPE and runs in Quirks Mode.
+*/
+function DibujarHojaEntradaEstilos()
+{
 ?>
 <style>
 	/* Navigation bar */
@@ -1097,3 +1106,5 @@ function PrepararFormato()
 	});
 </script>
 <script src="../dataentry/editor/js/clear_field.js"></script>
+<?php
+}

@@ -28,6 +28,8 @@
  * 2026-05-28 rogercgui Added a critical fix to the onButtonClick function to prevent unintended side effects when programmatically changing the "browseby" selection. This ensures that updates to the selection made by the system (e.g., after a search) do not trigger the user's click action, which could lead to confusion or errors in navigation. The function now updates the selection without calling onButtonClick recursively, maintaining the integrity of the user experience.
  * 2026-10-01 rogercgui Added a critical fix to the GenerarDespliegue() function to ensure that the correct context is maintained when updating the display format. The function now properly checks the current state of the application and only reloads the record if there is an active record (mfn > 0 or active search). This prevents unnecessary reloads and maintains the user's workflow, especially when switching formats in the middle of a session.
  * 2026-10-08 fho4abcd Popup window size equal to formulariodebusqueda.php
+ * 2026-12-04 rogercgui DOCTYPE and <html> restored: the toolbar was rendered in Quirks Mode.
+ *            Labels of the "no format" and "ALL" options as in inicio_base.php (they were swapped)
  */
 
 
@@ -180,8 +182,11 @@ if (file_exists($wksfile)) {
 	}
 }
 ?>
+<!DOCTYPE html>
+<html lang="<?php echo $_SESSION["lang"]; ?>">
 
 <head>
+	<meta charset="<?php echo $charset; ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet"
 		href="/assets/css/all.min.css"
@@ -691,8 +696,8 @@ if (file_exists($wksfile)) {
 							}
 						}
 						?>
-						<option value=""><?php echo $msgstr["all"] ?></option>
-						<option value="ALL"><?php echo $msgstr["noformat"] ?></option>
+						<option value=""><?php echo $msgstr["noformat"] ?></option>
+						<option value="ALL"><?php echo $msgstr["all"] ?></option>
 					</select>
 
 					<?php
