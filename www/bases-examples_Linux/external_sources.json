@@ -1,0 +1,22 @@
+{
+    "sources": {
+        "loc": { "enabled": true, "uses": ["catalog", "opac"] },
+        "dnb": { "enabled": true, "uses": ["catalog", "opac"] },
+        "bnf": { "enabled": true, "uses": ["opac"] },
+        "bne": { "enabled": true, "uses": ["catalog", "opac"] },
+        "unesp": { "enabled": true, "uses": ["catalog", "opac"] }
+    },
+    "custom": [],
+    "harvest": [
+        {
+            "id": "dnb-020",
+            "name": "DNB - Bibliothekswesen",
+            "url": "https://services.dnb.de/oai/repository",
+            "prefix": "MARC21-xml",
+            "set": "dnb:sg020",
+            "from": "2026-11-01",
+            "marc_format": "MARC21",
+            "enabled": false
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+[title]
+fields = "1"
+
+[author]
+fields = "2"
+
+[subject]
+fields = "3"
+
+[general]
+fields = "4, 5, 7, 8, 12"

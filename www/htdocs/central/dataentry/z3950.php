@@ -8,6 +8,7 @@
 20230418 fho4abcd Unicode improvements, improve second search field. Clean pop-up before search
 20230511 fho4abcd trim database values, improve form layout, add option to disable marc-8 and ignore entries
 20230705 fho4abcd added ignorefields table
+2026-12-04 rogercgui Z39.50 / SRU switch (import by SRU in sru.php)
 */
 /**
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
@@ -28,6 +29,7 @@ include ("../config.php");
 
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
+include_once("inc_sru.php");
 
 //foreach ($arrHttp as $var => $value) 	echo "$var = $value<br>";
 /*
@@ -100,6 +102,7 @@ include ("../common/inc_get-dbinfo.php");// sets MAXMFN
 
 <div class="middle form">
 <div class="formContent">
+<?php if (!isset($arrHttp["desde"])) sru_protocol_switch("z3950"); ?>
 <div align=center>
 <h4><?php
     if (isset($arrHttp["test"])) echo $msgstr["test"].": ";
@@ -116,6 +119,7 @@ if ( !file_exists($serversfolder)) {
 if (!extension_loaded('yaz') || !function_exists('yaz_connect')) {
     $error++;
     echo "<font color=red><b>".$msgstr["z3950_yaz_missing"]."</b></font><br>";
+    if (!isset($arrHttp["desde"])) echo "<p>".$msgstr["sru_use_instead"]."</p>";
 }
 
 // query for the hosts here so any error will be displayed

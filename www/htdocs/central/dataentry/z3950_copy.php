@@ -2,6 +2,7 @@
 /* Modifications
 20220711 fho4abcd Use $actparfolder as location for .par files
 20230705 fho4abcd Process ignore fields table.In case of wxis errors "die" to show the error
+2026-12-04 rogercgui Conversion and ignore tables only by file name (also used by the SRU import)
 */
 /**    modificado
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
@@ -39,6 +40,9 @@ include ("../config.php");
 include("../lang/dbadmin.php");
 
 include("../lang/soporte.php");
+// The tables are files of the def folder of the database: no other path
+if (isset($arrHttp["cnvtab"])) $arrHttp["cnvtab"]=basename($arrHttp["cnvtab"]);
+if (isset($arrHttp["igntab"])) $arrHttp["igntab"]=basename($arrHttp["igntab"]);
 //foreach($arrHttp as $var=>$value) echo "$var=$value<br>";
 $lang=$_SESSION["lang"];
 $Permiso=$_SESSION["permiso"];

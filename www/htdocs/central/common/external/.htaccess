@@ -1,0 +1,5 @@
+# Library used by Central and the OPAC to read external sources (SRU).
+# Its files only define functions and are included by other pages:
+# nothing here is opened by the browser.
+Options -Indexes
+Require all denied

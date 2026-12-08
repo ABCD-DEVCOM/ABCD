@@ -1,0 +1,16 @@
+1 0 mpu,'TI_',v1
+1 8 mpu,'/TW_/',v1
+2 0 mpu,('AU_'v2/)
+2 8 mpu,'/TW_/',(v2/)
+3 0 mpu,('SU_'v3/)
+3 8 mpu,'/TW_/',(v3/)
+4 8 mpu,'/TW_/',v4
+5 0 mpu,'PU_'v5
+5 8 mpu,'/TW_/',v5
+7 0 'DA_'v7
+8 0 mpu,'TY_'v8
+12 0 mpu,('LA_'v12/)
+20 0 mpu,('IS_'v20/),('IS_'v22/)
+24 0 mpu,('DOI_'v24/)
+900 0 mpu,'SRC_'v900
+901 0 mpu,'OAI_'v901

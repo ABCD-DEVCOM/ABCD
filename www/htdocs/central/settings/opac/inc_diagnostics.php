@@ -13,6 +13,8 @@
 * CHANGE LOG:
 * 2026-12-03 rogercgui Moved from diagnostico.php (dashboard of the settings)
 * 2026-12-03 rogercgui Warning when config.php still takes db_path from the request
+* 2026-12-04 rogercgui External sources (bases/external_sources.json)
+* 2026-12-05 rogercgui State of the OAI-PMH harvests (replica base extsrc)
 */
 
 // ---------------------------------------------------------------------------
@@ -145,6 +147,67 @@ foreach ($lang_dirs as $ld) {
 	);
 }
 $sections[] = ["id" => "dx_langs", "title" => dx_t("dx_sec_langs"), "items" => $s];
+
+// External sources (import by SRU in the cataloguing, other sources in the OPAC)
+$s = [];
+require_once dirname(__DIR__, 2) . "/common/external/sources.php";
+$ext_file = abcd_ext_local_file($db_path);
+$ext_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/external_sources.php')"];
+if (!is_file($ext_file)) {
+	dx_item($s, "info", dx_t("dx_ext_file"), dx_t("dx_ext_file_help"), $ext_file, ["label" => dx_t("cfg_create_now"), "href" => $ext_page["href"]]);
+} elseif (!is_array(json_decode((string) file_get_contents($ext_file), true))) {
+	dx_item($s, "error", dx_t("dx_ext_file"), dx_t("dx_ext_invalid"), $ext_file, $ext_page);
+} else {
+	dx_item($s, "ok", dx_t("dx_ext_file"), dx_t("dx_ext_file_help"), $ext_file, $ext_page);
+	$ext_names = [];
+	foreach (["catalog", "opac"] as $ext_use) {
+		$ext_names[$ext_use] = implode(", ", array_column(abcd_ext_sources_enabled($ext_use, $db_path), "name")) ?: dx_t("dx_none");
+	}
+	$ext_on = abcd_ext_sources_enabled(null, $db_path);
+	dx_item($s, $ext_on ? "ok" : "info", dx_t("dx_ext_on"), dx_t("dx_ext_on_help", $ext_names));
+	if ($ext_on) {
+		$ext_http = function_exists("curl_init") || filter_var(ini_get("allow_url_fopen"), FILTER_VALIDATE_BOOLEAN);
+		dx_item($s, $ext_http && extension_loaded("openssl") ? "ok" : ($ext_http ? "warn" : "error"), dx_t("dx_ext_http"), dx_t("dx_ext_http_help"));
+	}
+	// "Other sources" block of the OPAC results (EXTERNAL_SOURCES in opac.def)
+	$ext_block = strtoupper(trim((string) ($opac_gdef["EXTERNAL_SOURCES"] ?? "N"))) === "Y";
+	$ext_opac = abcd_ext_sources_enabled("opac", $db_path);
+	if ($ext_block) {
+		dx_item($s, $ext_opac ? "ok" : "warn", dx_t("dx_ext_block"), dx_t($ext_opac ? "dx_ext_block_on" : "dx_ext_block_empty"), $opac_def, $ext_page);
+	} else {
+		dx_item($s, "info", dx_t("dx_ext_block"), dx_t("dx_ext_block_off"), $opac_def, $ext_page);
+	}
+	// Turned on but waiting for the key of the contract
+	$ext_local = abcd_ext_local_config($db_path);
+	foreach (abcd_ext_sources_all($db_path) as $ext_id => $ext_source) {
+		if (!empty($ext_local["sources"][$ext_id]["enabled"]) && !empty($ext_source["requires_key"]) && $ext_source["key"] === "") {
+			dx_item($s, "warn", dx_t("dx_ext_key", ["name" => $ext_source["name"]]), dx_t("dx_ext_key_help"), "", $ext_page);
+		}
+	}
+	// Repositories harvested into the replica base extsrc (OAI-PMH)
+	$oai_list = $ext_local["harvest"] ?? [];
+	if ($oai_list) {
+		require_once dirname(__DIR__, 2) . "/common/external/harvest.php";
+		$oai_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/oai_harvest.php')"];
+		$oai_info = abcd_ext_replica_info($db_path);
+		$oai_state = abcd_ext_harvest_state($db_path);
+		if (!$oai_info["structure"]) dx_item($s, "error", dx_t("dx_oai"), dx_t("oai_base_missing"), $oai_info["dir"], $oai_page);
+		foreach (abcd_ext_harvest_list($db_path) as $oai_id => $oai) {
+			$st = $oai_state[$oai_id] ?? [];
+			$vars = ["name" => $oai["name"], "date" => $st["last_run"] ?? "", "until" => ($st["last_complete"] ?? "") ?: "-", "error" => $st["last_error"] ?? ""];
+			if (empty($st["last_run"])) {
+				dx_item($s, "info", dx_t("dx_oai_item", $vars), dx_t("dx_oai_never"), "", $oai_page);
+			} elseif (($st["last_error"] ?? "") !== "") {
+				dx_item($s, "error", dx_t("dx_oai_item", $vars), dx_t("dx_oai_fail", $vars), "", $oai_page);
+			} elseif (($st["token"] ?? "") !== "") {
+				dx_item($s, "warn", dx_t("dx_oai_item", $vars), dx_t("dx_oai_unfinished", $vars), "", $oai_page);
+			} else {
+				dx_item($s, "ok", dx_t("dx_oai_item", $vars), dx_t("dx_oai_ok", $vars), "", $oai_page);
+			}
+		}
+	}
+}
+$sections[] = ["id" => "dx_external", "title" => dx_t("dx_sec_ext"), "items" => $s];
 
 // 3. Databases of the current language
 $databases = [];

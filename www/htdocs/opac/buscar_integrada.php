@@ -28,6 +28,7 @@
  *  2026-11-29 rogercgui Performance: cards of each database fetched in one call (unique_list.xis).
  *  2026-11-30 rogercgui Results HTML moved to the theme (views/results.php, partials/results/).
  *  2026-12-02 rogercgui Search with no term ("$") only with SHOW_ALL_RECORDS=Y in opac.def.
+ *  2026-12-04 rogercgui "Other sources" block of the results (external sources, part 4)
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -370,6 +371,7 @@ render_template('views/results.php', [
 	'count'             => $count,
 	'desde'             => $desde,
 	'select_formato'    => $select_formato,
+	'external'          => opac_external_block_data(),
 	'form'              => [
 		'Campos'        => isset($_REQUEST["Campos"]) ? urldecode($_REQUEST["Campos"]) : '',
 		'Operadores'    => isset($_REQUEST["Operadores"]) ? urldecode($_REQUEST["Operadores"]) : '',

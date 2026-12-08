@@ -1,0 +1,19 @@
+/* Notice moissonnée (base extsrc, filled by the OAI-PMH harvest) */
+'<table class="table table-sm">'/
+if p(v1) then '<tr><th>Titre</th><td>'v1'</td></tr>' fi/
+if p(v2) then '<tr><th>Auteurs</th><td>'(v2+|; |)'</td></tr>' fi/
+if p(v3) then '<tr><th>Sujets</th><td>'(v3+|; |)'</td></tr>' fi/
+if p(v4) then '<tr><th>Résumé</th><td>'v4'</td></tr>' fi/
+if p(v5) then '<tr><th>Éditeur</th><td>'v5'</td></tr>' fi/
+if p(v7) then '<tr><th>Année</th><td>'v7'</td></tr>' fi/
+if p(v8) then '<tr><th>Type</th><td>'v8'</td></tr>' fi/
+if p(v12) then '<tr><th>Langue</th><td>'(v12+|; |)'</td></tr>' fi/
+if p(v20) then '<tr><th>ISBN</th><td>'(v20+|; |)'</td></tr>' fi/
+if p(v22) then '<tr><th>ISSN</th><td>'(v22+|; |)'</td></tr>' fi/
+if p(v24) then '<tr><th>DOI</th><td>'(v24+|; |)'</td></tr>' fi/
+if p(v98) then '<tr><th>Lien</th><td><a href="'v98'" target="_blank" rel="noopener">Ouvrir dans la source</a></td></tr>' fi/
+'<tr><th>Entrepôt</th><td>'if p(v907) then v907 else v900 fi,| (|v905|)|,'</td></tr>'/
+if p(v901) then '<tr><th>Identifiant OAI</th><td>'v901'</td></tr>' fi/
+if p(v902) then '<tr><th>Date dans la source</th><td>'v902'</td></tr>' fi/
+if p(v904) then '<tr><th>Moissonné le</th><td>'v904*0.4,'-',v904*4.2,'-',v904*6.2'</td></tr>' fi/
+'</table>'/
