@@ -8,6 +8,7 @@
 20230430 fho4abcd Add inframe for several URL's
 20230705 fho4abcd Add code to create/edit/delete an ignore file to specify fields to ignore
 20230705 fho4abcd cnvfile (file with table of actual filenames) by parameter
+2026-12-05 rogercgui SRU sources of the cataloguing (sru_conf.php); without yaz, SRU still works
 */
 
 /**
@@ -116,6 +117,7 @@ if ( !file_exists($serversfolder)) {
 if (!extension_loaded('yaz') || !function_exists('yaz_connect')) {
     $error++;
     echo "<font color=red><b>".$msgstr["z3950_yaz_missing"]."</b></font><br>\n";
+    echo "<p>".$msgstr["sru_conf_no_yaz"]."</p>\n";
 }
 
 ?>
@@ -123,6 +125,10 @@ if (!extension_loaded('yaz') || !function_exists('yaz_connect')) {
 <table>
     <tr><td>
         <a class="bt bt-blue" href='../dataentry/browse.php?base=servers&return=../dbadmin/z3950_conf.php|base=<?php echo $db?>'><?php echo $msgstr["z3950_servers"]?></a><br><br>
+    </td></tr>
+    <tr><td>
+        <a class="bt bt-blue" href='sru_conf.php?base=<?php echo urlencode($db)?>'><?php echo $msgstr["sru_conf"]?></a>
+        <br><small><?php echo $msgstr["sru_conf_help"]?></small><br><br>
     </td></tr>
     <tr><td>
         <h4><?php echo $msgstr["z3950_cnv"]?></h4>

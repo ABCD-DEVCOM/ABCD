@@ -85,6 +85,8 @@ function highlightSearchTerms(searchText, treatAsPhrase, warnOnFailure, highligh
   }
   searchArray=searchText.split('|')
   texto=document.getElementById('results');
+  // No results on the page (nothing found): nothing to highlight
+  if (!texto) return false;
 
   console.log('Termo do highlight: '+searchArray);
 

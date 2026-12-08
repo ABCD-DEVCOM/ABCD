@@ -1,0 +1,16 @@
+/* Dublin Core XML of a harvested record (base extsrc) */
+'<record>'/
+(if p(v1) then '<title>',replace(replace(replace(v1,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</title>'/ fi)
+(if p(v2) then '<creator>',replace(replace(replace(v2,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</creator>'/ fi)
+(if p(v3) then '<subject>',replace(replace(replace(v3,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</subject>'/ fi)
+(if p(v4) then '<description>',replace(replace(replace(v4,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</description>'/ fi)
+(if p(v5) then '<publisher>',replace(replace(replace(v5,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</publisher>'/ fi)
+(if p(v7) then '<date>',replace(replace(replace(v7,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</date>'/ fi)
+(if p(v8) then '<type>',replace(replace(replace(v8,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</type>'/ fi)
+(if p(v12) then '<language>',replace(replace(replace(v12,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</language>'/ fi)
+(if p(v20) then '<identifier>',replace(replace(replace(v20,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</identifier>'/ fi)
+(if p(v22) then '<identifier>',replace(replace(replace(v22,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</identifier>'/ fi)
+(if p(v24) then '<identifier>',replace(replace(replace(v24,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</identifier>'/ fi)
+(if p(v98) then '<identifier>',replace(replace(replace(v98,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</identifier>'/ fi)
+(if p(v901) then '<source>',replace(replace(replace(v901,'&','&amp;'),'<','&lt;'),'>','&gt;'),'</source>'/ fi)
+'</record>'/

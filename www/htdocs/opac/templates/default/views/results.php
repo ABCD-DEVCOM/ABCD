@@ -27,12 +27,14 @@
  *    $form              values of the "continuar" form (see buscar_integrada.php)
  *    $switching_mode    true when the visitor just switched to the advanced search
  *    $no_term           true when the search had no term ("$") and SHOW_ALL_RECORDS is not Y
+ *    $external          data of partials/results/external_sources.php, or null
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-30 rogercgui Moved from buscar_integrada.php (OPAC themes, part 3: results list)
  *  2026-12-01 rogercgui Each card with the theme of its database (OPAC themes, part 7b)
  *  2026-12-02 rogercgui Notice for a search with no term
+ *  2026-12-04 rogercgui "Other sources" block (external sources, part 4)
  * -------------------------------------------------------------------------
  */
 
@@ -126,7 +128,17 @@ if (!empty($no_term)) {
 		?>
 	</form>
 
+	<?php
+	// Other sources (EXTERNAL_SOURCES=Y in opac.def), below the records
+	if (!empty($external) && $total > 0) render_template('partials/results/external_sources.php', $external);
+	?>
+
 </div> <!-- FIM DO COLLAPSE DOS RESULTADOS -->
+
+<?php
+// Nothing found here: the other sources are shown next to the search form
+if (!empty($external) && $total == 0) render_template('partials/results/external_sources.php', $external);
+?>
 
 <script>
 	document.addEventListener('DOMContentLoaded', function() {

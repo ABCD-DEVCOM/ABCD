@@ -1,0 +1,8 @@
+/* Harvested record: results list (base extsrc) */
+'<div class="extsrc-record">'/
+if p(v98) then '<h5><a href="'v98'" target="_blank" rel="noopener">'v1'</a></h5>' else '<h5>'v1'</h5>' fi/
+if p(v2) then '<div>'(if iocc<=3 then if iocc>1 then '; ' fi,v2 fi),if nocc(v2)>3 then ' ...' fi,'</div>' fi/
+if p(v5) or p(v7) then '<div>'v5,| |v7,'</div>' fi/
+if p(v8) then '<div><small>'v8'</small></div>' fi/
+'<div><small>Harvested from: 'if p(v907) then v907 else v900 fi'</small></div>'/
+'</div>'/
