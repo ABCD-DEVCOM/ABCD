@@ -246,8 +246,10 @@ include "../common/header.php";
 				alert("<?php echo $msgstr["especificarvaln"] ?>")
 				return false
 			}
+			// Compare as numbers: "5000" > "28816" is true as text
+			xmfn = Number(xmfn)
 			if (browseby == "search") {
-				if (xmfn > Max_Search) {
+				if (xmfn > Number(Max_Search)) {
 					alert("<?php echo $msgstr["numfr"] ?>" + " (" + xmfn + ">" + Max_Search + ")")
 					return false
 				}
@@ -262,7 +264,7 @@ include "../common/header.php";
 					return false
 				}
 			} else {
-				if (xmfn > maxmfn) {
+				if (xmfn > Number(maxmfn)) {
 					alert("<?php echo $msgstr["numfr"] ?>" + " (" + xmfn + ">" + maxmfn + ")")
 					return false
 				}
@@ -284,7 +286,9 @@ include "../common/header.php";
 			SelLen = RegSel.length
 			if (RegSel.substr(SelLen - 1, 1) == "_") RegSel = RegSel.substr(0, SelLen - 1)
 			ss = RegSel.split("_")
-			ss.sort();
+			ss.sort(function(a, b) {
+				return a - b
+			});
 			RegistrosSeleccionados = "";
 			for (let i = 0; i < ss.length; i++) {
 				RegistrosSeleccionados += "_" + ss[i] + "_";

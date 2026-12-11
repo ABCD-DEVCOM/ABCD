@@ -85,7 +85,7 @@ function EnviarForma(){
 		return
 	}
 	if (document.tabla.nextrec.value!="") {
-		if (document.tabla.nextrec.value>top.maxmfn || document.tabla.nextrec.value<=0 ){
+		if (isNaN(Number(document.tabla.nextrec.value)) || Number(document.tabla.nextrec.value)>Number(top.maxmfn) || Number(document.tabla.nextrec.value)<=0 ){
 			alert("<?php echo $msgstr["numfr"]?>")
 			return
 		}

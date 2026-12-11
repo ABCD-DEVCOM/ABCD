@@ -10,6 +10,7 @@
 2026-11-17 fho4abcd Removed linebreak from MAXMFN
 2026-11-18 fho4abcd Linebreak removal moved to inc_get-dbinfo.php
 2026-12-04 rogercgui Toolbar update (formats, worksheets, record types) inside <script> again: it was printed as text
+2026-12-11 rogercgui top.maxmfn written as a number (as text, "Go to record" compared 5000 > 28816 as strings)
 */
 session_start();
 if (!isset($_SESSION["permiso"])) {
@@ -258,7 +259,7 @@ include("../common/header.php");
         </div>
         <!-- What is the function of next script? Was present in abcd1.4. Required for navigation-->
         <script>
-        top.maxmfn='<?php echo $LOC_MAXMFN;?>'
+        top.maxmfn=<?php echo (int)$LOC_MAXMFN;?>;
         top.mfn=0
         top.wks=''
         top.Formato=''

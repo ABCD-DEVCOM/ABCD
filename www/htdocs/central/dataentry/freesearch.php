@@ -90,8 +90,11 @@ function EnviarForma(){
 			alert(onemethod);
 			return
 		}
-		if (document.forma1.to.value>top.maxmfn || document.forma1.from.value>top.maxmfn || document.forma1.to.value<=0
-		    || document.forma1.from.value<=0 ||  document.forma1.from.value>document.forma1.to.value ){
+		var rfrom=Number(document.forma1.from.value)
+		var rto=Number(document.forma1.to.value)
+		var rmax=Number(top.maxmfn)
+		if (isNaN(rfrom) || isNaN(rto) || rto>rmax || rfrom>rmax || rto<=0
+		    || rfrom<=0 || rfrom>rto ){
 			alert("<?php echo $msgstr["cg_rango"].": ".$msgstr["numfr"]?>");
 			return
 		}
