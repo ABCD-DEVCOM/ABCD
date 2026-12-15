@@ -4,6 +4,9 @@
  * Author: Roger Craveiro Guilherme
  * Description: This script provides an interface for managing backups of the ABCD database. It allows users with the appropriate permissions to create new backups (full with or without media, or single database), list existing backup files, download them, and delete them. The script also detects the operating system to prefix backup filenames accordingly.
  * Date: 2026-03-05
+ * 20261207 fho4abcd  Added inc_check_referrer.php + removed superfluous tags after footer+translate text+
+ *                    Moved translations to soporte.tab
+ *                    Warnings for wrong expectations in Full Backup options
  * 
  */
 
@@ -23,6 +26,8 @@ include("../config.php");
 include("../common/inc_nodb_lang.php");
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
+include("../lang/soporte.php");
+include("../common/inc_check_referrer.php");
 
 // Define the backup path
 $backup_path = $db_path . "wrk/backups/";
@@ -63,8 +68,8 @@ if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'download') {
     }
 }
 
-    // --- LOGIC OF EXCLUSION ---
-    if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'delete') {
+// --- LOGIC OF DELETION ---
+if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'delete') {
     $file = basename($_REQUEST['archivo']);
     $filepath = $backup_path . $file;
     if (file_exists($filepath)) {
@@ -73,8 +78,8 @@ if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'download') {
     }
 }
 
-    // --- BACKUP CREATION LOGIC ---
-    if (isset($_POST['accion']) && $_POST['accion'] == 'backup') {
+// --- BACKUP CREATION LOGIC ---
+if (isset($_POST['accion']) && $_POST['accion'] == 'backup') {
     $tipo = $_POST['tipo_backup'];
     $zip = new ZipArchive();
 
@@ -99,7 +104,7 @@ if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'download') {
                 new RecursiveDirectoryIterator($db_path, RecursiveDirectoryIterator::SKIP_DOTS),
                 RecursiveIteratorIterator::SELF_FIRST
             );
-
+            $drpath_checked="no";
             foreach ($files as $file) {
                 $filePath = str_replace('\\', '/', $file);
                 $rootPath = str_replace('\\', '/', $db_path);
@@ -116,9 +121,44 @@ if (isset($_REQUEST['accion']) && $_REQUEST['accion'] == 'download') {
                     }
                 } elseif ($tipo == 'single') {
                     $base_folder = $rootPath . $base_sel . "/";
+                    if ($drpath_checked=="no") {
+                        if (file_exists($base_folder."/dr_path.def")){
+                            $def = parse_ini_file($base_folder."/dr_path.def");
+                            if (isset($def["ROOT"]) ) {
+                                // Cleanup root
+                                $dr_root=$def["ROOT"];
+                                // Replace %path_database% by real path
+                                $dr_root=str_replace("%path_database%",$rootPath,$dr_root);
+                                // Continue if the full root is inside the basefolder
+                                if ( str_contains( $dr_root, $base_folder)==true) {
+                                    // Remove the basefolder from full root
+                                    $dr_root=str_replace($base_folder,"",$dr_root);
+                                    // select only the first part (=name of top folder)
+                                    $dr_root=strtok($dr_root,"/\\");
+                                }
+                            }
+                             if (isset($def["COLLECTION"]) ) {
+                                // Cleanup collection
+                                $dr_coll=$def["COLLECTION"];
+                                // Replace %path_database% by real path
+                                $dr_coll=str_replace("%path_database%",$rootPath,$dr_coll);
+                                // Continue if the full collection is inside the basefolder
+                                if ( str_contains( $dr_coll, $base_folder)==true) {
+                                    // Remove the basefolder from full collection
+                                    $dr_coll=str_replace($base_folder,"",$dr_coll);
+                                    // select only the first part (=name of top folder)
+                                    $dr_coll=strtok($dr_coll,"/\\");
+                                }
+                            }
+                       } else {
+                            echo "nodr_pathin ".$base_folder."<br>";
+                        }
+                        $drpath_checked="yes";
+                    }
                     if (strpos($filePath, $base_folder) === 0) {
-                        if (strpos($filePath, '/collection') === false) {
-                            $add = true;
+                        if ( ( !isset($dr_root) || strpos($filePath, '/'.$dr_root) === false) &&
+                             ( !isset($dr_coll) || strpos($filePath, '/'.$dr_coll) === false)    ) {
+                                $add = true;
                         }
                     }
                 }
@@ -208,6 +248,7 @@ if (file_exists($db_path . "bases.dat")) {
             <?php
             $backtoscript = "conf_abcd.php";
             include "../common/inc_back.php"; 
+            include "../common/inc_home.php"; 
             ?>
         </div>
         <div class="spacer">&#160;</div>
@@ -228,19 +269,21 @@ if (file_exists($db_path . "bases.dat")) {
                         <h3><?php echo $msgstr["backup_create_title"]; ?> <span style="font-size:0.7em; color:#666; float:right;"><?php echo $msgstr["backup_detected_os"]; ?>: <?php echo ($os_prefix == 'Win' ? 'Windows' : 'Linux/Unix'); ?></span></h3>
 
                         <div style="margin-bottom: 10px;">
-                            <input type="radio" id="full_nomedia" name="tipo_backup" value="full_nomedia" checked>
+                            <input type="radio" id="full_nomedia" name="tipo_backup" value="full_nomedia" >
                             <label for="full_nomedia"><strong><?php echo $msgstr["backup_type_full_nomedia"]; ?></strong><br>
-                                <small style="margin-left: 20px;"><?php echo $msgstr["backup_desc_full_nomedia"]; ?></small></label>
+                                <small style="margin-left: 20px;"><?php echo $msgstr["backup_desc_full_nomedia"]; ?></small><br>
+                                <small style="margin-left: 20px;color:red"><?php echo $msgstr["backup_desc_full_nomediawarn"]; ?></small>
+                            </label>
                         </div>
 
                         <div style="margin-bottom: 10px;">
                             <input type="radio" id="full_media" name="tipo_backup" value="full_media">
                             <label for="full_media"><strong><?php echo $msgstr["backup_type_full_media"]; ?></strong><br>
-                                <small style="margin-left: 20px;"><?php echo $msgstr["backup_desc_full_media"]; ?></small></label>
+                                 <small style="margin-left: 20px;"><?php echo $msgstr["backup_desc_full_media"]; ?></small></label>
                         </div>
 
                         <div style="margin-bottom: 15px;">
-                            <input type="radio" id="single" name="tipo_backup" value="single">
+                            <input type="radio" id="single" name="tipo_backup" value="single" checked>
                             <label for="single"><strong><?php echo $msgstr["backup_type_single"]; ?></strong></label>
                             <select name="base_sel" id="base_sel" style="margin-left: 10px;">
                                 <option value=""><?php echo $msgstr["backup_select_base_option"]; ?></option>
@@ -306,11 +349,11 @@ if (file_exists($db_path . "bases.dat")) {
                                     <td><?php echo $data; ?></td>
                                     <td><?php echo $tamanho; ?></td>
                                     <td style="text-align: center;">
-                                        <a href="javascript:Download('<?php echo $nome_arq; ?>')" class="bt bt-blue" title="Download">
+                                        <a href="javascript:Download('<?php echo $nome_arq; ?>')" class="bt bt-blue" title="<?php echo $msgstr["download"];?>">
                                             <i class="fas fa-download"></i>
                                         </a>
                                         &nbsp;
-                                        <a href="javascript:Excluir('<?php echo $nome_arq; ?>')" class="bt bt-red" title="Excluir">
+                                        <a href="javascript:Excluir('<?php echo $nome_arq; ?>')" class="bt bt-red" title="<?php echo $msgstr["eliminar"];?>">
                                             <i class="fas fa-trash-alt"></i>
                                         </a>
                                     </td>
@@ -329,6 +372,3 @@ if (file_exists($db_path . "bases.dat")) {
     </div>
 
     <?php include("../common/footer.php"); ?>
-</body>
-
-</html>

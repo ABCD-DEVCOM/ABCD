@@ -4,6 +4,7 @@
 20220929 fho4abcd Remove encabezado in return (is sometimes undefined)
 20230210 fho4abcd Improve pop-up for new record icon
 20260906 rogercgui Overall robustness, security and readability improvements without changing intended functionality.
+20261207 fho4abcd  Added inc_check_referrer.php (protect also user administration)+ added missing body tag
 */
 error_reporting(E_ALL);
 session_start();
@@ -21,6 +22,7 @@ include("../lang/dbadmin.php");
 include("../lang/admin.php");
 include("../lang/prestamo.php");
 include("../lang/profile.php");
+include("../common/inc_check_referrer.php");
 
 //Fields
 $ABCD_lang = $_SESSION["lang"];
@@ -346,6 +348,7 @@ function display_sort($db_path,$ABCD_base,$ABCD_lang) {
 
 
 include("../common/header.php");
+echo "<body>\n";
 include("../common/institutional_info.php"); 
 
 $mode = 0;
