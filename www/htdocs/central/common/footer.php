@@ -11,6 +11,7 @@
 20250902 rogercgui Removal of the version number from the htdocs/version.php file
 20251223 fho4abcd Remove inclusion of css (done by includer)
 20260325 rogercgui Place the language selector in the centre of the footer. The selector is hidden on subpages due to the current structure of ABCD; changing languages is not possible on all pages.
+20261215 rogercgui Check for updates only when the user is logged in
 */
 
 require_once(dirname(__FILE__) . "/../config.php");
@@ -20,8 +21,8 @@ require_once(__DIR__ . '/../../version.php');
 
 require_once 'version_checker.php';
 
-// Call the function to check for updates
-$update_info = checkForABCDUpdate(ABCD_VERSION);
+// Check for updates only for logged in users (the bar below is only shown to them)
+$update_info = isset($_SESSION["permiso"]) ? checkForABCDUpdate(ABCD_VERSION) : ['update_available' => false, 'new_version' => ''];
 
 // --- Lógica para o seletor de idiomas ---
 if (isset($_REQUEST['base'])) {
