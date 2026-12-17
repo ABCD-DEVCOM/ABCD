@@ -18,11 +18,15 @@
  * 2026-09-29 rogercgui Added a hook for additional action buttons if the function exists.
  * 2026-12-01 rogercgui Formats, content and toolbar moved to functions/record_details.php;
  *                      HTML moved to templates/default/partials/record/* (OPAC themes, part 5)
+ * 2026-12-17 rogercgui X-Robots-Tag: noindex (the answer is part of the permalink page, not a page)
  * -------------------------------------------------------------------------
  */
 
 
 // --- Essential Configuration and Includes ---
+
+// Search engines may read this answer to show the permalink page, but must not list it
+header('X-Robots-Tag: noindex');
 
 include("../central/config_opac.php");
 include("functions.php");

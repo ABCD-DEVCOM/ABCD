@@ -22,6 +22,7 @@
  * 2026-09-29 rogercgui Added a hook for additional head content if the function exists.
  * 2026-11-29 rogercgui Loads the active theme stylesheet (theme_asset_url).
  * 2026-11-29 rogercgui HTML moved to the theme (layout/html_head.php, layout/page_start.php).
+ * 2026-12-17 rogercgui Permalink looked up before the <head>: 404 and noindex when not found or restricted.
  * -------------------------------------------------------------------------
  */
 
@@ -60,6 +61,25 @@ $ActualDir = getcwd();
 
 // Restricted OPAC: redirect to login.php before any output.
 opac_require_login_if_restricted();
+
+// Permalink (index.php?base=X&k=KEY): the record is looked up here, before the
+// <head>, so that a key that does not exist answers 404 and a hidden or
+// restricted record is not indexed. components/permalink.php uses the result.
+$opac_permalink = null;
+if (basename($_SERVER['PHP_SELF']) === 'index.php' && !isset($_REQUEST['cookie']) && isset($_REQUEST['k'], $_REQUEST['base'])
+    && is_string($_REQUEST['k']) && is_string($_REQUEST['base'])) {
+    $opac_permalink = opac_permalink_record(trim($_REQUEST['base']), trim($_REQUEST['k']));
+    if (empty($opac_permalink['mfn'])) {
+        http_response_code(404);
+        $opac_robots = 'noindex, follow';
+    } else {
+        $GLOBALS['base'] = trim($_REQUEST['base']);
+        opac_load_restriction_settings();
+        if (opac_precheck_record($GLOBALS['base'], $opac_permalink['mfn']) !== 'show') {
+            $opac_robots = 'noindex, follow';
+        }
+    }
+}
 
 // Layout data used by the theme (templates/<theme>/layout/page_start.php).
 // The sidebar holds the facets/filters, so it is only shown on the search page.

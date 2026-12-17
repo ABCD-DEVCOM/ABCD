@@ -16,6 +16,7 @@
 * 2026-12-02 rogercgui Added THEME_SWITCH and THEME_SWITCH_LIST (theme chosen by the visitor)
 * 2026-12-03 rogercgui Disabled themes are not offered; THEMES_DISABLED is kept on save
 * 2026-12-04 rogercgui EXTERNAL_SOURCES is kept on save (external sources, part 4)
+* 2026-12-17 rogercgui The keys of OPAC settings > Robots and indexing are kept on save
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
@@ -159,10 +160,11 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 
 	$saved_content = "";
 	// Keys saved by other pages are kept (THEMES_DISABLED: OPAC settings > Themes;
-	// EXTERNAL_SOURCES: OPAC settings > External sources)
+	// EXTERNAL_SOURCES: OPAC settings > External sources; ROBOTS_*, SITEMAP and
+	// OPAC_URL: OPAC settings > Robots and indexing)
 	if (file_exists($file_update)) {
 		$old_def = parse_ini_file($file_update, false, INI_SCANNER_RAW) ?: [];
-		foreach (["THEMES_DISABLED", "EXTERNAL_SOURCES"] as $old_key) {
+		foreach (["THEMES_DISABLED", "EXTERNAL_SOURCES", "ROBOTS_INDEX", "SITEMAP", "OPAC_URL", "ROBOTS_TXT", "ROBOTS_BLOCK_AI", "ROBOTS_BLOCK_SEO", "ROBOTS_CRAWL_DELAY"] as $old_key) {
 			if (isset($old_def[$old_key]) && !isset($_REQUEST["conf_" . $old_key])) {
 				$_REQUEST["conf_" . $old_key] = $old_def[$old_key];
 			}

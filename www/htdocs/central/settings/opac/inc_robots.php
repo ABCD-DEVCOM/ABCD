@@ -1,0 +1,118 @@
+<?php
+/*
+* @file        inc_robots.php
+* @description Settings of robots.txt, robots meta tag and sitemap of the OPAC,
+*              used by robots.php and by the diagnostics (inc_diagnostics.php).
+*              Kept in opac.def:
+*                ROBOTS_INDEX        Y | N   search engines may index the OPAC
+*                SITEMAP             Y | N   opac/sitemap.php answers
+*                OPAC_URL            public address of the OPAC (optional)
+*                ROBOTS_TXT          recommended | allow_all | block_all
+*                ROBOTS_BLOCK_AI     Y | N   block the AI crawlers
+*                ROBOTS_BLOCK_SEO    Y | N   block the SEO crawlers
+*                ROBOTS_CRAWL_DELAY  seconds asked to the other crawlers
+*              Lines added by the institution: opac_conf/robots_extra.txt.
+*              The text itself comes from opac/functions/robots.php.
+* CHANGE LOG:
+* 2026-12-17 rogercgui Created (protection against crawlers, part 1)
+*/
+
+require_once dirname(__DIR__, 3) . "/opac/functions/robots.php";
+
+const OPAC_CFG_ROBOTS_KEYS = ["ROBOTS_INDEX", "SITEMAP", "OPAC_URL", "ROBOTS_TXT", "ROBOTS_BLOCK_AI", "ROBOTS_BLOCK_SEO", "ROBOTS_CRAWL_DELAY"];
+
+/**
+ * Settings from the values of opac.def, with the defaults of the package
+ * (the same that produced the robots.txt of the package).
+ */
+function opac_cfg_robots_settings(array $def): array
+{
+	$yes = static fn(string $key, string $default): bool => strtoupper(trim((string) ($def[$key] ?? $default))) !== "N";
+	$mode = trim((string) ($def["ROBOTS_TXT"] ?? "recommended"));
+	$url = trim((string) ($def["OPAC_URL"] ?? ""));
+	return [
+		"index"       => $yes("ROBOTS_INDEX", "Y"),
+		"sitemap"     => strtoupper(trim((string) ($def["SITEMAP"] ?? "N"))) === "Y",
+		"opac_url"    => opac_cfg_robots_valid_url($url) ? $url : "",
+		"mode"        => in_array($mode, ["recommended", "allow_all", "block_all"], true) ? $mode : "recommended",
+		"block_ai"    => $yes("ROBOTS_BLOCK_AI", "Y"),
+		"block_seo"   => $yes("ROBOTS_BLOCK_SEO", "Y"),
+		"crawl_delay" => max(0, min(60, (int) ($def["ROBOTS_CRAWL_DELAY"] ?? 5))),
+	];
+}
+
+/** http(s) address with a host and no query */
+function opac_cfg_robots_valid_url(string $url): bool
+{
+	return (bool) preg_match('#^https?://[^\s/?\#]+(/[^\s?\#]*)?$#i', $url);
+}
+
+/** File with the lines added by the institution */
+function opac_cfg_robots_extra_file(string $db_path): string
+{
+	return $db_path . "opac_conf/robots_extra.txt";
+}
+
+/**
+ * Path of Central in the site ("/central/"), from the address of this page.
+ */
+function opac_cfg_robots_central_path(): string
+{
+	$self = str_replace("\\", "/", (string) ($_SERVER["SCRIPT_NAME"] ?? ""));
+	$pos = strpos($self, "/central/");
+	return $pos === false ? "/central/" : substr($self, 0, $pos) . "/central/";
+}
+
+/**
+ * Text of the robots.txt for these settings. When the OPAC must not be
+ * indexed, every crawler is asked to stay out.
+ */
+function opac_cfg_robots_text(array $set, string $db_path, string $opac_http): string
+{
+	$text = opac_robots_txt([
+		"mode"         => $set["index"] ? $set["mode"] : "block_all",
+		"opac_path"    => $set["opac_url"] !== "" ? $set["opac_url"] : ($opac_http !== "" ? $opac_http : "/opac/"),
+		"central_path" => opac_cfg_robots_central_path(),
+		"block_ai"     => $set["block_ai"],
+		"block_seo"    => $set["block_seo"],
+		"crawl_delay"  => $set["crawl_delay"],
+		"sitemap"      => ($set["index"] && $set["sitemap"]) ? opac_public_url() . "sitemap.php" : "",
+	]);
+	$extra_file = opac_cfg_robots_extra_file($db_path);
+	$extra = is_file($extra_file) ? trim(str_replace("\r", "", (string) file_get_contents($extra_file))) : "";
+	if ($extra !== "" && $set["index"]) {
+		$text .= "\n# Rules of the institution\n" . $extra . "\n";
+	}
+	return $text;
+}
+
+/**
+ * Folders where robots.txt can be written: the root of the site of this
+ * address (DOCUMENT_ROOT) and the htdocs folder of ABCD, when they differ.
+ * Crawlers only read robots.txt at the root of the domain.
+ * @return array id => full path of robots.txt
+ */
+function opac_cfg_robots_targets(string $abcd_htdocs): array
+{
+	$targets = [];
+	$doc_root = realpath((string) ($_SERVER["DOCUMENT_ROOT"] ?? ""));
+	if ($doc_root !== false && is_dir($doc_root)) {
+		$targets["docroot"] = rtrim(str_replace("\\", "/", $doc_root), "/") . "/robots.txt";
+	}
+	$htdocs = realpath($abcd_htdocs);
+	if ($htdocs !== false && is_dir($htdocs)) {
+		$file = rtrim(str_replace("\\", "/", $htdocs), "/") . "/robots.txt";
+		if (!in_array($file, $targets, true)) {
+			$targets["htdocs"] = $file;
+		}
+	}
+	return $targets;
+}
+
+/** Same text, whatever the line endings */
+function opac_cfg_robots_same(string $file, string $text): bool
+{
+	if (!is_file($file)) return false;
+	$norm = static fn(string $s): string => trim(str_replace("\r", "", $s));
+	return $norm((string) file_get_contents($file)) === $norm($text);
+}

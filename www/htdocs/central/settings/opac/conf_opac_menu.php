@@ -32,6 +32,7 @@ function getActiveClass($script, $base = '', $o_conf = '')
 		<li class="<?php echo getActiveClass('parametros.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/parametros.php')"><?php echo $msgstr["parametros"]; ?></a></li>
 		<li class="<?php echo getActiveClass('adm_email.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/adm_email.php')"><?php echo $msgstr["cfg_email"]; ?></a></li>
 		<li class="<?php echo getActiveClass('external_sources.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/external_sources.php')"><?php echo $msgstr["ext_title"]; ?></a></li>
+		<li class="<?php echo getActiveClass('robots.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/robots.php')"><?php echo $msgstr["rbt_menu"]; ?></a></li>
 		<li class="<?php echo getActiveClass('oai_harvest.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/oai_harvest.php')"><?php echo $msgstr["oai_title"]; ?></a></li>
 		<li class="<?php echo getActiveClass('view_search.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/view_search.php')"><?php echo $msgstr["abcd_analytics"]; ?></a></li>
 		<li class="<?php echo getActiveClass('diagnostico.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/diagnostico.php')"><?php echo $msgstr["check_conf"]; ?></a></li>
