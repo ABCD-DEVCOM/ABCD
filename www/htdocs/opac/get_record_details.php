@@ -19,6 +19,8 @@
  * 2026-12-01 rogercgui Formats, content and toolbar moved to functions/record_details.php;
  *                      HTML moved to templates/default/partials/record/* (OPAC themes, part 5)
  * 2026-12-17 rogercgui X-Robots-Tag: noindex (the answer is part of the permalink page, not a page)
+ * 2026-12-17 rogercgui Only records anyone can see are cached: a restricted record opened
+ *                      by an authorised user was cached and then served to every visitor
  * -------------------------------------------------------------------------
  */
 
@@ -39,6 +41,8 @@ $requested_format = isset($_REQUEST['Formato']) ? trim(strip_tags($_REQUEST['For
 
 // --- START: CACHE CHECK ---
 // The theme is part of the key: without Formato, the format depends on the theme (RECORD_DETAIL_FORMAT)
+// The cache only holds records that are not restricted (see the end of the script),
+// so it can be read before the restriction check.
 $cache_key = "record_details_" . $base . "_" . $mfn . "_" . ($requested_format ?? 'full') . "_" . $lang . "_" . opac_active_theme();
 $cached_json = opac_cache_get($cache_key);
 
@@ -109,8 +113,10 @@ $GLOBALS['base'] = $base;
 opac_load_restriction_settings();
 global $OPAC_RESTRICTION, $msgstr;
 
-// 2. Call our new verification function (from Step 2)
-$permission = opac_precheck_record($base, $mfn);
+// 2. Value of the restriction field of the record and permission of this visitor
+$restriction_value = opac_record_restriction_value($base, $mfn);
+$record_restricted = opac_record_is_restricted($restriction_value);
+$permission = opac_check_restriction($restriction_value);
 
 // 3. Applies the decision
 if ($permission === 'hidden') {
@@ -170,8 +176,9 @@ header('Content-Type: application/json; charset=UTF-8');
 // Converte o array de resposta em JSON
 $json_response = json_encode($response);
 
-// (Não queremos cachear "Acesso Restrito" ou "Registro não encontrado")
-if (!isset($response['error'])) {
+// Not cached: errors ("Restricted access", "Record not found") and restricted
+// records, which this visitor may see but others may not
+if (!isset($response['error']) && !$record_restricted) {
     // Usa a mesma $cache_key definida no topo do script
     opac_cache_set($cache_key, $json_response);
     //error_log("get_record_details: SUCESSO. Gravando no cache com a chave: $cache_key");
