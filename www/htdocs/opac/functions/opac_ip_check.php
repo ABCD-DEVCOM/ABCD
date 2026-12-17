@@ -2,6 +2,10 @@
 /**
  * Checks whether the client's IP address is permitted to access a specific database
  * based on the VALID_IP parameter in dr_path.def.
+ *
+ * 2026-12-17 rogercgui Only the address of the connection (REMOTE_ADDR) is used:
+ *                      X-Forwarded-For is written by the client, so anyone could
+ *                      send an allowed address and pass the check.
  */
 
 
@@ -11,11 +15,8 @@ function opac_check_database_ip($base_name) {
     global $db_path, $msgstr;
 
     // 1. Retrieve the client's IP address (Simplified logic of inc_ip_check)
+    // (X-Forwarded-For is not used: any client can send it)
     $client_ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $lista_ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-        $client_ip = trim($lista_ips[0]); 
-    }
     if (empty($client_ip)) return true;
 
     // 2. Locates and reads the dr_path.def file from the database
