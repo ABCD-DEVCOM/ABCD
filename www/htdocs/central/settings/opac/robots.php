@@ -1,0 +1,187 @@
+<?php
+/*
+* @file        robots.php
+* @description Robots and indexing of the OPAC: what search engines may index,
+*              which crawlers are asked to stay out (robots.txt), the sitemap
+*              of the records and the public address of the OPAC.
+*              Settings in opac.def (see inc_robots.php), lines of the
+*              institution in opac_conf/robots_extra.txt. robots.txt is
+*              written at the root of the site when the server allows it;
+*              otherwise the page shows the text to copy there.
+* CHANGE LOG:
+* 2026-12-17 rogercgui Created (protection against crawlers, part 1)
+*/
+include("conf_opac_top.php");
+include_once("inc_robots.php");
+
+$n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/robots";
+include "../../common/inc_div-helper.php";
+
+$opac_def = $db_path . "opac_conf/opac.def";
+$extra_file = opac_cfg_robots_extra_file($db_path);
+$targets = opac_cfg_robots_targets($ABCD_scripts_path);
+$messages = [];
+
+$read_def = static function () use ($opac_def): array {
+	return is_file($opac_def) ? (parse_ini_file($opac_def, false, INI_SCANNER_RAW) ?: []) : [];
+};
+
+if (($_POST["Opcion"] ?? "") === "Guardar") {
+	$opac_url = trim((string) ($_POST["opac_url"] ?? ""));
+	if ($opac_url !== "" && !opac_cfg_robots_valid_url($opac_url)) {
+		$messages[] = opac_cfg_message("error", $msgstr["rbt_url_invalid"], $opac_url);
+		$opac_url = "";
+	}
+	$mode = (string) ($_POST["mode"] ?? "recommended");
+	$values = [
+		"ROBOTS_INDEX"       => !empty($_POST["index"]) ? "Y" : "N",
+		"SITEMAP"            => !empty($_POST["sitemap"]) ? "Y" : "N",
+		"OPAC_URL"           => $opac_url,
+		"ROBOTS_TXT"         => in_array($mode, ["recommended", "allow_all", "block_all"], true) ? $mode : "recommended",
+		"ROBOTS_BLOCK_AI"    => !empty($_POST["block_ai"]) ? "Y" : "N",
+		"ROBOTS_BLOCK_SEO"   => !empty($_POST["block_seo"]) ? "Y" : "N",
+		"ROBOTS_CRAWL_DELAY" => (string) max(0, min(60, (int) ($_POST["crawl_delay"] ?? 0))),
+	];
+	$extra = substr(trim(str_replace("\r", "", (string) ($_POST["extra"] ?? ""))), 0, 20000);
+
+	if (!opac_cfg_def_set($opac_def, $values)) {
+		$messages[] = opac_cfg_message("error", $msgstr["cfg_not_saved"], $opac_def);
+	} elseif (file_put_contents($extra_file, $extra === "" ? "" : $extra . "\n") === false) {
+		$messages[] = opac_cfg_message("error", $msgstr["cfg_not_saved"], $extra_file);
+	} else {
+		$messages[] = opac_cfg_message("success", $msgstr["updated"], "opac_conf/opac.def");
+		// The functions of the OPAC read opac.def from $opac_gdef
+		$opac_gdef = array_merge($opac_gdef ?? [], $values);
+		$GLOBALS["opac_gdef"] = $opac_gdef;
+
+		$target = (string) ($_POST["target"] ?? "");
+		if (isset($targets[$target])) {
+			$text = opac_cfg_robots_text(opac_cfg_robots_settings($read_def()), $db_path, (string) ($opac_gdef["OpacHttp"] ?? ""));
+			$file = $targets[$target];
+			if ((is_file($file) ? is_writable($file) : is_writable(dirname($file))) && file_put_contents($file, $text) !== false) {
+				$messages[] = opac_cfg_message("success", $msgstr["rbt_written"], $file);
+			} else {
+				$messages[] = opac_cfg_message("warning", $msgstr["rbt_not_written"], $file);
+			}
+		}
+	}
+}
+
+$def = $read_def();
+$set = opac_cfg_robots_settings($def);
+$opac_http = (string) ($def["OpacHttp"] ?? "");
+$text = opac_cfg_robots_text($set, $db_path, $opac_http);
+$extra = is_file($extra_file) ? (string) file_get_contents($extra_file) : "";
+$public_url = opac_public_url();
+$site_root = preg_replace('#^(https?://[^/]+).*$#i', '$1', $public_url);
+$cache_dir = $ABCD_scripts_path . $opac_path . "cache/";
+?>
+
+<script>
+	var idPage = "general";
+</script>
+
+<div class="middle form row m-0">
+	<div class="formContent col-2 m-2 p-0">
+		<?php include("conf_opac_menu.php"); ?>
+	</div>
+	<div class="formContent col-9 m-2">
+		<h3><?php echo $msgstr["rbt_title"]; ?></h3>
+		<p><?php echo $msgstr["rbt_intro"]; ?></p>
+		<?php echo implode("", $messages); ?>
+
+		<h4><?php echo $msgstr["rbt_status"]; ?></h4>
+		<ul class="opac-checks">
+			<?php
+			foreach ($targets as $id => $file) {
+				if (!is_file($file)) {
+					echo opac_cfg_check("warning", $msgstr["rbt_file_missing"], $file);
+				} elseif (opac_cfg_robots_same($file, $text)) {
+					echo opac_cfg_check("ok", $msgstr["rbt_file_ok"], $file);
+				} else {
+					echo opac_cfg_check("info", $msgstr["rbt_file_differs"], $file);
+				}
+			}
+			echo opac_cfg_check(is_dir($cache_dir) && is_writable($cache_dir) ? "ok" : "error", is_dir($cache_dir) && is_writable($cache_dir) ? $msgstr["rbt_cache_ok"] : $msgstr["rbt_cache_error"], $cache_dir);
+			if ($set["opac_url"] === "") {
+				echo opac_cfg_check("info", $msgstr["rbt_url_guess"], $public_url);
+			}
+			if (strtoupper(trim((string) ($def["RESTRICTED_OPAC"] ?? "N"))) === "Y") {
+				echo opac_cfg_check("info", $msgstr["rbt_restricted_opac"]);
+			}
+			?>
+		</ul>
+		<p>
+			<a href="<?php echo opac_cfg_out($site_root . "/robots.txt"); ?>" target="_blank" rel="noopener"><?php echo opac_cfg_out($site_root . "/robots.txt"); ?></a>
+			<?php if ($set["sitemap"] && $set["index"]) { ?>
+				&nbsp;|&nbsp; <a href="<?php echo opac_cfg_out($public_url . "sitemap.php"); ?>" target="_blank" rel="noopener"><?php echo opac_cfg_out($public_url . "sitemap.php"); ?></a>
+			<?php } ?>
+		</p>
+		<hr>
+
+		<form name="robots" method="post">
+			<input type="hidden" name="lang" value="<?php echo opac_cfg_out($lang); ?>">
+			<input type="hidden" name="Opcion" value="Guardar">
+
+			<table class="table striped">
+				<tr>
+					<td><?php echo $msgstr["rbt_index"]; ?></td>
+					<td>
+						<label><input type="checkbox" name="index" value="Y" <?php if ($set["index"]) echo "checked"; ?>> <?php echo $msgstr["rbt_index_label"]; ?></label>
+						<br><small><?php echo $msgstr["rbt_index_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["rbt_mode"]; ?></td>
+					<td>
+						<label><input type="radio" name="mode" value="recommended" <?php if ($set["mode"] === "recommended") echo "checked"; ?>> <?php echo $msgstr["rbt_mode_recommended"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="block_ai" value="Y" <?php if ($set["block_ai"]) echo "checked"; ?>> <?php echo $msgstr["rbt_block_ai"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="block_seo" value="Y" <?php if ($set["block_seo"]) echo "checked"; ?>> <?php echo $msgstr["rbt_block_seo"]; ?></label><br>
+						<label class="ms-4"><?php echo $msgstr["rbt_crawl_delay"]; ?> <input type="number" name="crawl_delay" min="0" max="60" style="width:5em" value="<?php echo (int) $set["crawl_delay"]; ?>"></label><br>
+						<label><input type="radio" name="mode" value="allow_all" <?php if ($set["mode"] === "allow_all") echo "checked"; ?>> <?php echo $msgstr["rbt_mode_allow_all"]; ?></label><br>
+						<label><input type="radio" name="mode" value="block_all" <?php if ($set["mode"] === "block_all") echo "checked"; ?>> <?php echo $msgstr["rbt_mode_block_all"]; ?></label>
+						<br><small><?php echo $msgstr["rbt_mode_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["rbt_extra"]; ?></td>
+					<td>
+						<textarea name="extra" rows="4" cols="70" spellcheck="false" placeholder="User-agent: ExampleBot&#10;Disallow: /"><?php echo opac_cfg_out($extra); ?></textarea>
+						<br><small><?php echo $msgstr["rbt_extra_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["rbt_sitemap"]; ?></td>
+					<td>
+						<label><input type="checkbox" name="sitemap" value="Y" <?php if ($set["sitemap"]) echo "checked"; ?>> <?php echo $msgstr["rbt_sitemap_label"]; ?></label>
+						<br><small><?php echo $msgstr["rbt_sitemap_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["rbt_opac_url"]; ?></td>
+					<td>
+						<input type="url" name="opac_url" size="60" value="<?php echo opac_cfg_out($set["opac_url"]); ?>" placeholder="https://library.example.org/opac/">
+						<br><small><?php echo $msgstr["rbt_opac_url_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["rbt_target"]; ?></td>
+					<td>
+						<?php foreach ($targets as $id => $file) { ?>
+							<label><input type="radio" name="target" value="<?php echo opac_cfg_out($id); ?>" <?php if ($id === array_key_first($targets)) echo "checked"; ?>> <code><?php echo opac_cfg_out($file); ?></code></label><br>
+						<?php } ?>
+						<label><input type="radio" name="target" value=""> <?php echo $msgstr["rbt_target_none"]; ?></label>
+						<br><small><?php echo $msgstr["rbt_target_help"]; ?></small>
+					</td>
+				</tr>
+			</table>
+			<button type="submit" class="bt bt-green"><i class="fas fa-save"></i> <?php echo $msgstr["save"]; ?></button>
+		</form>
+
+		<h4 class="mt-4"><?php echo $msgstr["rbt_preview"]; ?></h4>
+		<p><small><?php echo $msgstr["rbt_preview_help"]; ?></small></p>
+		<textarea rows="16" cols="90" readonly spellcheck="false" onclick="this.select()"><?php echo opac_cfg_out($text); ?></textarea>
+	</div>
+</div>
+
+<?php include("../../common/footer.php"); ?>

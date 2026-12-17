@@ -1,4 +1,6 @@
 <?php
+// Terms of the autocomplete: not a page for search engines
+header('X-Robots-Tag: noindex, nofollow');
 session_start();
 ini_set('error_reporting', E_ALL);
 include realpath(__DIR__ . '/../central/config.php');

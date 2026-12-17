@@ -1,0 +1,72 @@
+# robots.txt of ABCD (OPAC settings > Robots and indexing)
+
+# Crawlers that collect pages to train AI models
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: PerplexityBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: AI2Bot
+User-agent: Ai2Bot-Dolma
+User-agent: DeepSeekBot
+User-agent: ChatGLM-Spider
+User-agent: DoubaoBot
+User-agent: PanguBot
+User-agent: Kangaroo Bot
+User-agent: img2dataset
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: Timpibot
+User-agent: YouBot
+User-agent: Webzio-Extended
+User-agent: TikTokSpider
+User-agent: SBIntuitionsBot
+Disallow: /
+
+# Marketing and SEO crawlers
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: PetalBot
+User-agent: serpstatbot
+User-agent: Barkrowler
+User-agent: SeekportBot
+Disallow: /
+
+# Search engines and other crawlers
+User-agent: *
+Disallow: /central/
+Disallow: /upgrade/
+Disallow: /update_manager.php
+Disallow: /opac/buscar_integrada.php
+Disallow: /opac/avanzada.php
+Disallow: /opac/diccionario_integrado.php
+Disallow: /opac/external_count.php
+Disallow: /opac/json.php
+Disallow: /opac/login.php
+Disallow: /opac/myabcd/
+Disallow: /opac/*Expresion=
+Disallow: /opac/*Opcion=
+Disallow: /opac/*page=startsearch
+Disallow: /opac/*pagina=
+Disallow: /opac/*desde=
+Disallow: /opac/*integrada=
+Disallow: /opac/*indice=
+Disallow: /opac/*cookie=
+Disallow: /opac/*facetas=
+Disallow: /opac/*Formato=
+Disallow: /opac/*lista_bases=
+Crawl-delay: 5

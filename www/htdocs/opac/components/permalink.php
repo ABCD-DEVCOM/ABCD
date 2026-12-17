@@ -16,6 +16,7 @@
  * 2025-11-02 rogercgui - Read permalink prefix from relevance.def if exists
  * 2026-12-01 rogercgui - Search moved to opac_permalink_record() (functions/record_details.php),
  *                        HTML to templates/default/partials/record/permalink_*.php (OPAC themes, part 5)
+ * 2026-12-17 rogercgui - The record is looked up in head.php ($opac_permalink), before the <head>
  * -------------------------------------------------------------------------
  */
 
@@ -29,7 +30,8 @@ $base = $_GET['base'];
 $key_k = $_GET['k'];
 
 // MFN of the record with this key (prefix of [permalink] in opac/relevance.def)
-$permalink = opac_permalink_record($base, $key_k);
+// head.php has already looked up the record (404 and robots meta tag of the page)
+$permalink = $opac_permalink ?? opac_permalink_record($base, $key_k);
 $mfn = $permalink['mfn'];
 
 if ($mfn) {

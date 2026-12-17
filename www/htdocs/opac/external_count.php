@@ -24,6 +24,7 @@
  *  -----------------------------------------------------------------------
  *  2026-12-04 rogercgui Created (external sources, part 4)
  *  2026-12-05 rogercgui view=preview: first records of the source (part 5)
+ *  2026-12-17 rogercgui X-Robots-Tag: noindex
  * -------------------------------------------------------------------------
  */
 
@@ -37,6 +38,7 @@ session_write_close();
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
 
 function opac_external_answer(int $status, array $data): void
 {

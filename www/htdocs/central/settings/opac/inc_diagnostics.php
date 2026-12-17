@@ -15,6 +15,7 @@
 * 2026-12-03 rogercgui Warning when config.php still takes db_path from the request
 * 2026-12-04 rogercgui External sources (bases/external_sources.json)
 * 2026-12-05 rogercgui State of the OAI-PMH harvests (replica base extsrc)
+* 2026-12-17 rogercgui Robots and indexing: robots.txt, OPAC cache folder, sitemap
 */
 
 // ---------------------------------------------------------------------------
@@ -208,6 +209,31 @@ if (!is_file($ext_file)) {
 	}
 }
 $sections[] = ["id" => "dx_external", "title" => dx_t("dx_sec_ext"), "items" => $s];
+
+// Robots and indexing (robots.php)
+$s = [];
+require_once __DIR__ . "/inc_robots.php";
+$robots_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/robots.php')"];
+$robots_set = opac_cfg_robots_settings(dx_read_kv($opac_def));
+$robots_text = opac_cfg_robots_text($robots_set, $db_path, $opac_http);
+$robots_found = "";
+foreach (opac_cfg_robots_targets($ABCD_scripts_path) as $robots_file) {
+	if (is_file($robots_file)) {
+		$robots_found = $robots_file;
+		break;
+	}
+}
+if ($robots_found === "") {
+	dx_item($s, "warn", dx_t("dx_robots_file"), dx_t("dx_robots_file_help"), "", $robots_page, dx_t("rbt_file_missing"));
+} elseif (!opac_cfg_robots_same($robots_found, $robots_text)) {
+	dx_item($s, "info", dx_t("dx_robots_file"), dx_t("dx_robots_file_help"), $robots_found, $robots_page, dx_t("dx_robots_differs"));
+} else {
+	dx_item($s, "ok", dx_t("dx_robots_file"), dx_t("dx_robots_file_help"), $robots_found, $robots_page);
+}
+$cache_dir = $web_dir . "cache/";
+dx_item($s, (is_dir($cache_dir) && is_writable($cache_dir)) ? "ok" : "error", dx_t("dx_cache_dir"), dx_t("dx_cache_dir_help"), $cache_dir);
+dx_item($s, "info", dx_t("dx_sitemap"), dx_t("dx_sitemap_help"), ($robots_set["sitemap"] && $robots_set["index"]) ? opac_public_url() . "sitemap.php" : "", $robots_page, ($robots_set["sitemap"] && $robots_set["index"]) ? "" : "SITEMAP=N");
+$sections[] = ["id" => "dx_robots", "title" => dx_t("dx_sec_robots"), "items" => $s];
 
 // 3. Databases of the current language
 $databases = [];

@@ -1,0 +1,43 @@
+<IsisScript name=sitemap.xis>
+<!--
+    Runs a format on a range of records of one database (opac/sitemap.php:
+    key of the permalink and value of the restriction field of each record).
+    Deleted records are skipped.
+    from, to: first and last MFN of the range
+    Formato:  PFT run on each active record
+    2026-12-17 rogercgui Created (protection against crawlers, part 1: sitemap)
+-->
+    <section>
+        <field action=cgi tag=5001>base</field>
+        <field action=cgi tag=5015>cipar</field>
+        <field action=cgi tag=5016>syspar</field>
+        <field action=cgi tag=5017>lang</field>
+        <field action=cgi tag=2000>from</field>
+        <field action=cgi tag=2001>to</field>
+        <field action=cgi tag=3030>Formato</field>
+        <field action=cgi tag=9088>cttype</field>
+        <field action=cgi tag=1>path_db</field>
+        <display><pft>if p(v9088) then 'Content-type: text/html'/# fi</pft></display>
+
+        <trace>xOn</trace>
+        <parm name=cipar>
+            <pft>if p(v5016) then replace(s(cat(v5016)),'%path_database%',v1),fi,/if p(v5015) then replace(s(cat(v5015)),'%path_database%',v1)/ fi</pft>
+        </parm>
+        <parm name=actab><pft>cat('isisac.tab')</pft></parm>
+        <parm name=uctab><pft>cat('isisuc.tab')</pft></parm>
+
+        <do task=mfnrange>
+            <parm name=db><pft>v5001</pft></parm>
+            <parm name="buffersize">200000</parm>
+            <parm name=from><pft>v2000</pft></parm>
+            <parm name=to><pft>v2001</pft></parm>
+            <field action=define tag=1102>Isis_Status</field>
+            <loop>
+                <field action=import tag=3030>3030</field>
+                <flow action=skip><pft>if v1102 <> '0' then 'Next' fi</pft></flow>
+                <display><pft type=reload><pft>v3030</pft></pft></display>
+            </loop>
+        </do>
+        <flow action=exit>1</flow>
+    </section>
+</IsisScript>

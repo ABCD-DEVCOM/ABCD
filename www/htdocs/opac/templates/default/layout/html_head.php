@@ -14,6 +14,7 @@
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Moved from head.php (OPAC themes, part 2: page layout)
  *  2026-12-01 rogercgui records.css of the database themes (OPAC themes, part 7b)
+ *  2026-12-17 rogercgui Robots meta tag of the page and canonical link (functions/robots.php)
  * -------------------------------------------------------------------------
  */
 ?>
@@ -28,8 +29,15 @@
     <meta name="author" content="<?php echo htmlspecialchars($TituloEncabezado, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="language" content="<?php echo $lang; ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
+    <?php
+    // noindex on results, facets and browsing; index on the home pages and permalinks
+    $robots_meta = function_exists('opac_robots_meta') ? opac_robots_meta() : 'noindex, follow';
+    $canonical_url = function_exists('opac_canonical_url') ? opac_canonical_url() : '';
+    ?>
+    <meta name="robots" content="<?php echo htmlspecialchars($robots_meta, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php if ($canonical_url !== '') : ?>
+        <link rel="canonical" href="<?php echo htmlspecialchars($canonical_url, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php endif; ?>
 
     <?php foreach (["og", "twitter", "linkedin"] as $prefix) : ?>
         <meta property="<?php echo $prefix; ?>:title" content="<?php echo htmlspecialchars($TituloPagina, ENT_QUOTES, 'UTF-8'); ?>">

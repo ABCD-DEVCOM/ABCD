@@ -22,6 +22,7 @@
  * 2026-09-29 rogercgui Added a hook for additional head content if the function exists.
  * 2026-11-29 rogercgui Loads the active theme stylesheet (theme_asset_url).
  * 2026-11-29 rogercgui HTML moved to the theme (layout/html_head.php), shared with head.php.
+ * 2026-12-17 rogercgui The user area is never indexed (robots meta tag noindex, nofollow).
  * -------------------------------------------------------------------------
  */
 
@@ -51,6 +52,9 @@ $ActualDir = getcwd();
 
 // Restricted OPAC: redirect to login.php before any output.
 opac_require_login_if_restricted();
+
+// The user area is personal: never indexed, links not followed (functions/robots.php)
+$opac_robots = 'noindex, nofollow';
 
 // Page markup: <head> (with the Turnstile script when CAPTCHA is on) and the top bar.
 include get_template_file("layout/html_head.php");
