@@ -10,6 +10,8 @@
 *              otherwise the page shows the text to copy there.
 * CHANGE LOG:
 * 2026-12-17 rogercgui Created (protection against crawlers, part 1)
+* 2026-12-17 rogercgui Crawler check of the OPAC (opac_conf/bot_guard.json) and the
+*                      blocks of the day (part 2)
 */
 include("conf_opac_top.php");
 include_once("inc_robots.php");
@@ -67,8 +69,20 @@ if (($_POST["Opcion"] ?? "") === "Guardar") {
 	}
 }
 
+if (($_POST["Opcion"] ?? "") === "GuardarGuard") {
+	$saved = opac_cfg_bot_guard_save($db_path, $_POST);
+	$messages[] = $saved["ok"]
+		? opac_cfg_message("success", $msgstr["updated"], "opac_conf/bot_guard.json")
+		: opac_cfg_message("error", $msgstr["cfg_not_saved"], $saved["file"]);
+	if (!empty($saved["invalid"])) {
+		$messages[] = opac_cfg_message("warning", $msgstr["bg_proxy_invalid"], implode(", ", $saved["invalid"]));
+	}
+}
+
 $def = $read_def();
 $set = opac_cfg_robots_settings($def);
+$guard = opac_bot_guard_config($db_path);
+$blocks = opac_bot_log_summary($db_path);
 $opac_http = (string) ($def["OpacHttp"] ?? "");
 $text = opac_cfg_robots_text($set, $db_path, $opac_http);
 $extra = is_file($extra_file) ? (string) file_get_contents($extra_file) : "";
@@ -172,6 +186,72 @@ $cache_dir = $ABCD_scripts_path . $opac_path . "cache/";
 						<?php } ?>
 						<label><input type="radio" name="target" value=""> <?php echo $msgstr["rbt_target_none"]; ?></label>
 						<br><small><?php echo $msgstr["rbt_target_help"]; ?></small>
+					</td>
+				</tr>
+			</table>
+			<button type="submit" class="bt bt-green"><i class="fas fa-save"></i> <?php echo $msgstr["save"]; ?></button>
+		</form>
+
+		<h4 class="mt-4" id="bot_guard"><?php echo $msgstr["bg_title"]; ?></h4>
+		<p><?php echo $msgstr["bg_intro"]; ?></p>
+
+		<h5><?php echo $msgstr["bg_today"]; ?>: <?php echo (int) $blocks["total"]; ?></h5>
+		<?php if ($blocks["total"] > 0) { ?>
+			<table class="table striped">
+				<tr>
+					<th><?php echo $msgstr["bg_reasons"]; ?></th>
+					<th><?php echo $msgstr["bg_agents"]; ?></th>
+					<th><?php echo $msgstr["bg_ips"]; ?></th>
+				</tr>
+				<tr>
+					<?php foreach (["reasons", "agents", "ips"] as $col) { ?>
+						<td style="vertical-align:top">
+							<?php foreach ($blocks[$col] as $name => $count) { ?>
+								<div><strong><?php echo (int) $count; ?></strong> <small><?php echo opac_cfg_out($col === "reasons" ? ($msgstr["bg_reason_" . $name] ?? $name) : ($name === "" ? "-" : $name)); ?></small></div>
+							<?php } ?>
+						</td>
+					<?php } ?>
+				</tr>
+			</table>
+			<p><small><?php echo $msgstr["bg_log_file"]; ?> <code><?php echo opac_cfg_out($db_path . "opac_conf/logs/bots_" . date("Y-m-d") . ".log"); ?></code></small></p>
+		<?php } ?>
+
+		<form name="bot_guard" method="post" action="#bot_guard">
+			<input type="hidden" name="lang" value="<?php echo opac_cfg_out($lang); ?>">
+			<input type="hidden" name="Opcion" value="GuardarGuard">
+			<table class="table striped">
+				<tr>
+					<td><?php echo $msgstr["bg_block"]; ?></td>
+					<td>
+						<label><input type="checkbox" name="guard_enabled" value="1" <?php if ($guard["enabled"]) echo "checked"; ?>> <?php echo $msgstr["bg_enabled"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="guard_block_ai" value="1" <?php if ($guard["block_ai"]) echo "checked"; ?>> <?php echo $msgstr["rbt_block_ai"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="guard_block_seo" value="1" <?php if ($guard["block_seo"]) echo "checked"; ?>> <?php echo $msgstr["rbt_block_seo"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="guard_block_tools" value="1" <?php if ($guard["block_tools"]) echo "checked"; ?>> <?php echo $msgstr["bg_block_tools"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="guard_block_empty_ua" value="1" <?php if ($guard["block_empty_ua"]) echo "checked"; ?>> <?php echo $msgstr["bg_block_empty"]; ?></label><br>
+						<label class="ms-4"><input type="checkbox" name="guard_impossible_browsers" value="1" <?php if ($guard["impossible_browsers"]) echo "checked"; ?>> <?php echo $msgstr["bg_impossible"]; ?></label><br>
+						<label><input type="checkbox" name="guard_log" value="1" <?php if ($guard["log"]) echo "checked"; ?>> <?php echo $msgstr["bg_log"]; ?></label>
+						<br><small><?php echo $msgstr["bg_block_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_blocked"]; ?></td>
+					<td>
+						<textarea name="guard_blocked" rows="4" cols="60" spellcheck="false" placeholder="ExampleBot"><?php echo opac_cfg_out(implode("\n", $guard["blocked"])); ?></textarea>
+						<br><small><?php echo $msgstr["bg_list_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_allowed"]; ?></td>
+					<td>
+						<textarea name="guard_allowed" rows="3" cols="60" spellcheck="false" placeholder="MyMonitor"><?php echo opac_cfg_out(implode("\n", $guard["allowed"])); ?></textarea>
+						<br><small><?php echo $msgstr["bg_allowed_help"]; ?> <?php echo opac_cfg_out(implode(", ", opac_bot_allowed_agents())); ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_proxies"]; ?></td>
+					<td>
+						<textarea name="guard_trusted_proxies" rows="3" cols="60" spellcheck="false" placeholder="10.0.0.0/8"><?php echo opac_cfg_out(implode("\n", $guard["trusted_proxies"])); ?></textarea>
+						<br><small><?php echo $msgstr["bg_proxies_help"]; ?> <code><?php echo opac_cfg_out((string) ($_SERVER["REMOTE_ADDR"] ?? "")); ?></code></small>
 					</td>
 				</tr>
 			</table>

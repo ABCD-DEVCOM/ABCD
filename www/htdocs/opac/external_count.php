@@ -25,11 +25,13 @@
  *  2026-12-04 rogercgui Created (external sources, part 4)
  *  2026-12-05 rogercgui view=preview: first records of the source (part 5)
  *  2026-12-17 rogercgui X-Robots-Tag: noindex
+ *  2026-12-17 rogercgui No new session for a visitor without one; crawler check
  * -------------------------------------------------------------------------
  */
 
 // Blank lines printed by the included files would come before the JSON
 ob_start();
+$opac_session_optional = true; // no new session for a visitor without one
 include("../central/config_opac.php");
 include("functions.php");
 ob_end_clean();

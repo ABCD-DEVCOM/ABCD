@@ -18,6 +18,8 @@
 * 2026-03-04 rogercgui Added critical protections to prevent OPAC settings from breaking Central
 * 2026-11-28 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
 * 2026-12-03 rogercgui db_path from the request only when it is a configured folder (inc_db_path.php)
+* 2026-12-17 rogercgui Crawler check (opac/functions/bot_guard.php) before the session of a new
+*                      visitor; no session for crawlers
 * 
 */
 
@@ -28,8 +30,11 @@
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 ini_set('display_errors', 1);
 
-// Start session if not already active (Essential for context persistence)
-if (session_status() == PHP_SESSION_NONE) {
+// Start session if not already active (Essential for context persistence).
+// Here only for a visitor that already has one, so that config.php sees it as
+// before (db_path of the session). A new visitor gets it after the crawler
+// check below: crawlers and blocked requests do not create session files.
+if (session_status() == PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
 	session_start();
 }
 
@@ -48,6 +53,16 @@ if (!$is_central_context) {
 	// Só carrega configs centrais se estivermos rodando no OPAC "puro"
 	include realpath(__DIR__ . '/../central/config_inc_check.php');
 	include realpath(__DIR__ . '/../central/config.php');
+}
+
+if (!$is_central_context) {
+	// Crawlers: 403 for those that must stay out, no session for the others
+	// (opac_conf/bot_guard.json, OPAC settings > Robots and indexing)
+	include_once realpath(__DIR__ . '/../' . $opac_path . 'functions/bot_guard.php');
+	opac_bot_guard($db_path);
+}
+if (session_status() == PHP_SESSION_NONE && (!function_exists('opac_session_wanted') || opac_session_wanted())) {
+	session_start();
 }
 
 if (!$is_central_context) {

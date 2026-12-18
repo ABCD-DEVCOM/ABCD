@@ -8,6 +8,7 @@
 * CHANGE LOG:
 * 2025-10-06 rogercgui Added length limits for valid search terms.
 * 2025-12-11 rogercgui Added BOT detection and System/Hack filtering.
+* 2026-12-17 rogercgui IP from opac_client_ip() (X-Forwarded-For was logged as sent by anyone).
 */
 
 /**
@@ -97,11 +98,9 @@ function registrar_log_busca($termo)
         return;
     }
 
-    // Get the real IP (considering proxies if necessary)
-    $ip = $_SERVER['REMOTE_ADDR'];
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    }
+    // IP of the visitor (X-Forwarded-For only from trusted proxies, see client_ip.php).
+    // The header was written to the log as sent, so anyone could put any text there.
+    $ip = opac_client_ip();
 
     $data_hora = date("Y-m-d H:i:s");
 

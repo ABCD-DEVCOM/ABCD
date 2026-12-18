@@ -1,15 +1,24 @@
 <?php
 // Terms of the autocomplete: not a page for search engines
 header('X-Robots-Tag: noindex, nofollow');
-session_start();
+// The session is only read (db_path and language of the visitor): a visitor
+// without one, as a crawler, does not get a new session file.
+if (isset($_COOKIE[session_name()])) {
+    session_start();
+}
 ini_set('error_reporting', E_ALL);
 include realpath(__DIR__ . '/../central/config.php');
 include_once realpath(__DIR__ . '/../central/common/inc_par_path.php');
+// Crawlers that must stay out get a 403 (functions/bot_guard.php)
+include_once __DIR__ . '/functions/bot_guard.php';
+opac_bot_guard($db_path);
 
 // PERFORMANCE: this script only reads the session. Releasing the lock lets the
 // autocomplete run while a search is still being built (PHP locks the session
 // file for the whole request, so these requests used to wait for each other).
-session_write_close();
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
 
 $prefixo = "TW_";
 $letra = $_GET["letra"] ?? '';

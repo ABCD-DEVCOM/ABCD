@@ -22,6 +22,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-17 rogercgui Created (protection against crawlers, part 1)
+ *  2026-12-17 rogercgui No new session for a visitor without one (part 2)
  * -------------------------------------------------------------------------
  */
 
@@ -30,6 +31,7 @@ const OPAC_SITEMAP_TTL = 86400;
 
 // Blank lines printed by the included files would come before the XML
 ob_start();
+$opac_session_optional = true; // no new session for a visitor without one
 include("../central/config_opac.php");
 include("functions.php");
 include_once($Web_Dir . 'includes/leer_bases.php');

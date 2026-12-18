@@ -5,20 +5,15 @@
  * Implements Parameter Whitelisting and Malicious Pattern Detection
  *
  * 2026-12-04 rogercgui Fields of the e-mail form (nombre, email, comentario) allowed
+ * 2026-12-17 rogercgui get_client_ip() uses opac_client_ip(): proxy headers only from trusted proxies
  */
 
 // Obtain the customer's actual IP address
+// (Client-IP and X-Forwarded-For are written by the visitor; see client_ip.php)
 function get_client_ip()
 {
-    $keys = ['HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'];
-    foreach ($keys as $key) {
-        if (!empty($_SERVER[$key])) {
-            // In case of multiple IPs (proxies), take the first one
-            $ip_array = explode(',', $_SERVER[$key]);
-            return trim($ip_array[0]);
-        }
-    }
-    return 'IP_desconhecido';
+    $ip = opac_client_ip();
+    return $ip !== '' ? $ip : 'IP_desconhecido';
 }
 
 // Checks for dangerous patterns in VALUE (SQL Injection, XSS, Path Traversal)

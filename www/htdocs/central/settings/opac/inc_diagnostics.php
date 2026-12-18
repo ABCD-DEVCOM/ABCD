@@ -16,6 +16,7 @@
 * 2026-12-04 rogercgui External sources (bases/external_sources.json)
 * 2026-12-05 rogercgui State of the OAI-PMH harvests (replica base extsrc)
 * 2026-12-17 rogercgui Robots and indexing: robots.txt, OPAC cache folder, sitemap
+* 2026-12-17 rogercgui Crawler barrier: on/off and blocks of the day
 */
 
 // ---------------------------------------------------------------------------
@@ -233,6 +234,10 @@ if ($robots_found === "") {
 $cache_dir = $web_dir . "cache/";
 dx_item($s, (is_dir($cache_dir) && is_writable($cache_dir)) ? "ok" : "error", dx_t("dx_cache_dir"), dx_t("dx_cache_dir_help"), $cache_dir);
 dx_item($s, "info", dx_t("dx_sitemap"), dx_t("dx_sitemap_help"), ($robots_set["sitemap"] && $robots_set["index"]) ? opac_public_url() . "sitemap.php" : "", $robots_page, ($robots_set["sitemap"] && $robots_set["index"]) ? "" : "SITEMAP=N");
+$guard = opac_bot_guard_config($db_path);
+$guard_today = opac_bot_log_summary($db_path, null, 1);
+$guard_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/robots.php#bot_guard')"];
+dx_item($s, $guard["enabled"] ? "ok" : "warn", dx_t("bg_dash"), dx_t("bg_dash_help"), "", $guard_page, $guard["enabled"] ? (string) $guard_today["total"] : dx_t("bg_dash_off"));
 $sections[] = ["id" => "dx_robots", "title" => dx_t("dx_sec_robots"), "items" => $s];
 
 // 3. Databases of the current language
