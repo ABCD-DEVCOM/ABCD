@@ -15,9 +15,11 @@
 *              The text itself comes from opac/functions/robots.php.
 * CHANGE LOG:
 * 2026-12-17 rogercgui Created (protection against crawlers, part 1)
+* 2026-12-17 rogercgui Crawler check of the OPAC: opac_conf/bot_guard.json (part 2)
 */
 
 require_once dirname(__DIR__, 3) . "/opac/functions/robots.php";
+require_once dirname(__DIR__, 3) . "/opac/functions/bot_guard.php";
 
 const OPAC_CFG_ROBOTS_KEYS = ["ROBOTS_INDEX", "SITEMAP", "OPAC_URL", "ROBOTS_TXT", "ROBOTS_BLOCK_AI", "ROBOTS_BLOCK_SEO", "ROBOTS_CRAWL_DELAY"];
 
@@ -115,4 +117,48 @@ function opac_cfg_robots_same(string $file, string $text): bool
 	if (!is_file($file)) return false;
 	$norm = static fn(string $s): string => trim(str_replace("\r", "", $s));
 	return $norm((string) file_get_contents($file)) === $norm($text);
+}
+
+/**
+ * Saves the settings of the crawler check (opac_conf/bot_guard.json) from
+ * the form of robots.php. Lists come one item per line.
+ * @return array ['ok' => bool, 'file' => string, 'invalid' => list of proxy lines ignored]
+ */
+function opac_cfg_bot_guard_save(string $db_path, array $post): array
+{
+	$lines = static function (string $name) use ($post): array {
+		$text = str_replace("\r", "", (string) ($post[$name] ?? ""));
+		$out = [];
+		foreach (explode("\n", $text) as $line) {
+			$line = trim(str_replace(["\t", "|"], [" ", ""], $line));
+			if ($line !== "" && strlen($line) <= 200) $out[] = $line;
+		}
+		return array_values(array_unique(array_slice($out, 0, 500)));
+	};
+	$proxies = [];
+	$invalid = [];
+	foreach ($lines("guard_trusted_proxies") as $entry) {
+		[$ip, $bits] = array_pad(explode("/", $entry, 2), 2, null);
+		$bin = @inet_pton(trim($ip));
+		$max = $bin === false ? 0 : strlen($bin) * 8;
+		if ($bin !== false && ($bits === null || (ctype_digit($bits) && (int) $bits <= $max))) {
+			$proxies[] = $entry;
+		} else {
+			$invalid[] = $entry;
+		}
+	}
+	$config = [];
+	foreach (opac_bot_guard_defaults() as $key => $default) {
+		if (!is_array($default)) {
+			$config[$key] = !empty($post["guard_" . $key]);
+		}
+	}
+	$config["blocked"] = $lines("guard_blocked");
+	$config["allowed"] = $lines("guard_allowed");
+	$config["trusted_proxies"] = $proxies;
+
+	$file = opac_bot_guard_file($db_path);
+	$json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+	$ok = $json !== false && file_put_contents($file, $json . "\n") !== false;
+	return ["ok" => $ok, "file" => $file, "invalid" => $invalid];
 }

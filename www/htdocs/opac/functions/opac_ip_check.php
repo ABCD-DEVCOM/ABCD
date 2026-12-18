@@ -6,6 +6,7 @@
  * 2026-12-17 rogercgui Only the address of the connection (REMOTE_ADDR) is used:
  *                      X-Forwarded-For is written by the client, so anyone could
  *                      send an allowed address and pass the check.
+ * 2026-12-17 rogercgui opac_client_ip(): X-Forwarded-For only from trusted proxies (bot_guard.json)
  */
 
 
@@ -15,8 +16,8 @@ function opac_check_database_ip($base_name) {
     global $db_path, $msgstr;
 
     // 1. Retrieve the client's IP address (Simplified logic of inc_ip_check)
-    // (X-Forwarded-For is not used: any client can send it)
-    $client_ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    // (X-Forwarded-For only from the trusted proxies, see client_ip.php)
+    $client_ip = opac_client_ip();
     if (empty($client_ip)) return true;
 
     // 2. Locates and reads the dr_path.def file from the database

@@ -17,6 +17,7 @@
  *  2025-10-06 rogercgui Added Cloudflare Turnstile CAPTCHA validation function
  *  2025-11-18 rogercgui Added session management with inactivity timeout
  *  2026-11-29 rogercgui Theme engine moved to functions/theme.php (OPAC_THEME in opac.def)
+ *  2026-12-17 rogercgui No session for crawlers (bot_guard.php); functions/*.php with include_once
  * -------------------------------------------------------------------------
  */
 
@@ -25,7 +26,8 @@
 $session_timeout = 1200;
 
 // Only executes settings if the session is NOT yet active
-if (session_status() !== PHP_SESSION_ACTIVE) {
+// (and never for crawlers, see functions/bot_guard.php)
+if (session_status() !== PHP_SESSION_ACTIVE && (!function_exists('opac_session_wanted') || opac_session_wanted())) {
 
     // Unique name of the OPAC session
     session_name("OPAC_SESSION_ID");
@@ -75,8 +77,9 @@ foreach (glob($Web_Dir."includes/*.php") as $filename) {
     include $filename;
 }
 
+// include_once: config_opac.php loads bot_guard.php, client_ip.php and robots.php first
 foreach (glob($Web_Dir."functions/*.php") as $filename) {
-    include $filename;
+    include_once $filename;
 }
 
 

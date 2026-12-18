@@ -21,6 +21,7 @@
  * 2026-12-17 rogercgui X-Robots-Tag: noindex (the answer is part of the permalink page, not a page)
  * 2026-12-17 rogercgui Only records anyone can see are cached: a restricted record opened
  *                      by an authorised user was cached and then served to every visitor
+ * 2026-12-17 rogercgui No new session for a visitor without one (crawlers, part 2)
  * -------------------------------------------------------------------------
  */
 
@@ -30,6 +31,8 @@
 // Search engines may read this answer to show the permalink page, but must not list it
 header('X-Robots-Tag: noindex');
 
+// The session is only read here (restricted records): no new session for a visitor without one
+$opac_session_optional = true;
 include("../central/config_opac.php");
 include("functions.php");
 
