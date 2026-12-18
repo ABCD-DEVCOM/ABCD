@@ -219,7 +219,10 @@ $robots_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/
 $robots_set = opac_cfg_robots_settings(dx_read_kv($opac_def));
 $robots_text = opac_cfg_robots_text($robots_set, $db_path, $opac_http);
 $robots_found = "";
-foreach (opac_cfg_robots_targets($ABCD_scripts_path) as $robots_file) {
+// OPAC at the root of its domain: only the opac folder is seen by crawlers
+$robots_targets = opac_cfg_robots_targets($ABCD_scripts_path, opac_cfg_robots_opac_at_root($robots_set));
+if (opac_cfg_robots_opac_at_root($robots_set)) $robots_targets = array_slice($robots_targets, 0, 1);
+foreach ($robots_targets as $robots_file) {
 	if (is_file($robots_file)) {
 		$robots_found = $robots_file;
 		break;

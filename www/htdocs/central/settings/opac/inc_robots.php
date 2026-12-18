@@ -17,6 +17,7 @@
 * 2026-12-17 rogercgui Created (protection against crawlers)
 * 2026-12-17 rogercgui Crawler check of the OPAC: opac_conf/bot_guard.json
 * 2026-12-18 rogercgui Limits per address and pages at the same time
+* 2026-12-18 rogercgui robots.txt can be written in the opac folder (OPAC at the root of its domain)
 */
 
 require_once dirname(__DIR__, 3) . "/opac/functions/robots.php";
@@ -90,14 +91,32 @@ function opac_cfg_robots_text(array $set, string $db_path, string $opac_http): s
 }
 
 /**
+ * true when the public address of the OPAC is the root of a domain
+ * (https://library.example.org/): the site serves only the opac folder.
+ */
+function opac_cfg_robots_opac_at_root(array $set): bool
+{
+	if ($set["opac_url"] === "") return false;
+	$path = (string) parse_url($set["opac_url"], PHP_URL_PATH);
+	return $path === "" || $path === "/";
+}
+
+/**
  * Folders where robots.txt can be written: the root of the site of this
- * address (DOCUMENT_ROOT) and the htdocs folder of ABCD, when they differ.
- * Crawlers only read robots.txt at the root of the domain.
+ * address (DOCUMENT_ROOT), the htdocs folder of ABCD and the opac folder,
+ * when they differ. Crawlers only read robots.txt at the root of the
+ * domain: when the OPAC is at the root of its domain ($opac_at_root), the
+ * opac folder comes first, because that is where the domain points.
  * @return array id => full path of robots.txt
  */
-function opac_cfg_robots_targets(string $abcd_htdocs): array
+function opac_cfg_robots_targets(string $abcd_htdocs, bool $opac_at_root = false): array
 {
 	$targets = [];
+	$opac = realpath($abcd_htdocs . "opac");
+	$opac_file = $opac !== false && is_dir($opac) ? rtrim(str_replace("\\", "/", $opac), "/") . "/robots.txt" : "";
+	if ($opac_at_root && $opac_file !== "") {
+		$targets["opac"] = $opac_file;
+	}
 	$doc_root = realpath((string) ($_SERVER["DOCUMENT_ROOT"] ?? ""));
 	if ($doc_root !== false && is_dir($doc_root)) {
 		$targets["docroot"] = rtrim(str_replace("\\", "/", $doc_root), "/") . "/robots.txt";
@@ -108,6 +127,9 @@ function opac_cfg_robots_targets(string $abcd_htdocs): array
 		if (!in_array($file, $targets, true)) {
 			$targets["htdocs"] = $file;
 		}
+	}
+	if (!$opac_at_root && $opac_file !== "" && !in_array($opac_file, $targets, true)) {
+		$targets["opac"] = $opac_file;
 	}
 	return $targets;
 }

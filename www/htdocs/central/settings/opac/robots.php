@@ -9,10 +9,11 @@
 *              written at the root of the site when the server allows it;
 *              otherwise the page shows the text to copy there.
 * CHANGE LOG:
-* 2026-12-17 rogercgui Created (protection against crawlers, part 1)
+* 2026-12-17 rogercgui Created (protection against crawlers)
 * 2026-12-17 rogercgui Crawler check of the OPAC (opac_conf/bot_guard.json) and the
-*                      blocks of the day (part 2)
-* 2026-12-18 rogercgui Limits per address and pages at the same time (part 3)
+*                      blocks of the day
+* 2026-12-18 rogercgui Limits per address and pages at the same time
+* 2026-12-18 rogercgui robots.txt in the opac folder when the OPAC is at the root of its domain
 */
 include("conf_opac_top.php");
 include_once("inc_robots.php");
@@ -22,12 +23,16 @@ include "../../common/inc_div-helper.php";
 
 $opac_def = $db_path . "opac_conf/opac.def";
 $extra_file = opac_cfg_robots_extra_file($db_path);
-$targets = opac_cfg_robots_targets($ABCD_scripts_path);
 $messages = [];
 
 $read_def = static function () use ($opac_def): array {
 	return is_file($opac_def) ? (parse_ini_file($opac_def, false, INI_SCANNER_RAW) ?: []) : [];
 };
+// Folders for robots.txt: the opac folder first when the OPAC is at the root of its domain
+$targets_for = static function () use ($read_def, $ABCD_scripts_path): array {
+	return opac_cfg_robots_targets($ABCD_scripts_path, opac_cfg_robots_opac_at_root(opac_cfg_robots_settings($read_def())));
+};
+$targets = $targets_for();
 
 if (($_POST["Opcion"] ?? "") === "Guardar") {
 	$opac_url = trim((string) ($_POST["opac_url"] ?? ""));
@@ -57,6 +62,7 @@ if (($_POST["Opcion"] ?? "") === "Guardar") {
 		$opac_gdef = array_merge($opac_gdef ?? [], $values);
 		$GLOBALS["opac_gdef"] = $opac_gdef;
 
+		$targets = $targets_for();
 		$target = (string) ($_POST["target"] ?? "");
 		if (isset($targets[$target])) {
 			$text = opac_cfg_robots_text(opac_cfg_robots_settings($read_def()), $db_path, (string) ($opac_gdef["OpacHttp"] ?? ""));
