@@ -12,6 +12,7 @@
 * 2026-12-17 rogercgui Created (protection against crawlers, part 1)
 * 2026-12-17 rogercgui Crawler check of the OPAC (opac_conf/bot_guard.json) and the
 *                      blocks of the day (part 2)
+* 2026-12-18 rogercgui Limits per address and pages at the same time (part 3)
 */
 include("conf_opac_top.php");
 include_once("inc_robots.php");
@@ -83,6 +84,7 @@ $def = $read_def();
 $set = opac_cfg_robots_settings($def);
 $guard = opac_bot_guard_config($db_path);
 $blocks = opac_bot_log_summary($db_path);
+[$slots_taken, $slots_total] = opac_rate_slots_in_use($guard);
 $opac_http = (string) ($def["OpacHttp"] ?? "");
 $text = opac_cfg_robots_text($set, $db_path, $opac_http);
 $extra = is_file($extra_file) ? (string) file_get_contents($extra_file) : "";
@@ -252,6 +254,35 @@ $cache_dir = $ABCD_scripts_path . $opac_path . "cache/";
 					<td>
 						<textarea name="guard_trusted_proxies" rows="3" cols="60" spellcheck="false" placeholder="10.0.0.0/8"><?php echo opac_cfg_out(implode("\n", $guard["trusted_proxies"])); ?></textarea>
 						<br><small><?php echo $msgstr["bg_proxies_help"]; ?> <code><?php echo opac_cfg_out((string) ($_SERVER["REMOTE_ADDR"] ?? "")); ?></code></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_rate"]; ?></td>
+					<td>
+						<label><input type="checkbox" name="guard_rate_limit" value="1" <?php if ($guard["rate_limit"]) echo "checked"; ?>> <?php echo $msgstr["bg_rate_on"]; ?></label><br>
+						<label class="ms-4"><?php echo $msgstr["bg_ip_minute"]; ?>
+							<input type="number" name="guard_ip_per_minute" min="0" max="100000" style="width:7em" value="<?php echo (int) $guard["ip_per_minute"]; ?>"></label><br>
+						<label class="ms-4"><?php echo $msgstr["bg_subnet_minute"]; ?>
+							<input type="number" name="guard_subnet_per_minute" min="0" max="100000" style="width:7em" value="<?php echo (int) $guard["subnet_per_minute"]; ?>"></label>
+						<br><small><?php echo $msgstr["bg_rate_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_exempt"]; ?></td>
+					<td>
+						<textarea name="guard_rate_exempt" rows="3" cols="60" spellcheck="false" placeholder="192.168.0.0/16"><?php echo opac_cfg_out(implode("\n", $guard["rate_exempt"])); ?></textarea>
+						<br><small><?php echo $msgstr["bg_exempt_help"]; ?></small>
+					</td>
+				</tr>
+				<tr>
+					<td><?php echo $msgstr["bg_busy"]; ?></td>
+					<td>
+						<label><input type="checkbox" name="guard_busy_limit" value="1" <?php if ($guard["busy_limit"]) echo "checked"; ?>> <?php echo $msgstr["bg_busy_on"]; ?></label><br>
+						<label class="ms-4"><?php echo $msgstr["bg_slots"]; ?>
+							<input type="number" name="guard_slots" min="0" max="1000" style="width:7em" value="<?php echo (int) $guard["slots"]; ?>"></label>
+						<small><?php echo str_replace(["{auto}", "{cpus}"], [(string) min(64, max(4, 4 * opac_rate_cpus())), (string) opac_rate_cpus()], $msgstr["bg_slots_auto"]); ?></small>
+						<br><small><?php echo $msgstr["bg_busy_help"]; ?></small>
+						<br><small><?php echo str_replace(["{taken}", "{total}"], [(string) $slots_taken, (string) $slots_total], $msgstr["bg_slots_now"]); ?></small>
 					</td>
 				</tr>
 			</table>

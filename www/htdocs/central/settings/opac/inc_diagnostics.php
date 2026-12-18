@@ -17,6 +17,7 @@
 * 2026-12-05 rogercgui State of the OAI-PMH harvests (replica base extsrc)
 * 2026-12-17 rogercgui Robots and indexing: robots.txt, OPAC cache folder, sitemap
 * 2026-12-17 rogercgui Crawler barrier: on/off and blocks of the day
+* 2026-12-18 rogercgui Limits per minute and pages at the same time
 */
 
 // ---------------------------------------------------------------------------
@@ -238,6 +239,8 @@ $guard = opac_bot_guard_config($db_path);
 $guard_today = opac_bot_log_summary($db_path, null, 1);
 $guard_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/robots.php#bot_guard')"];
 dx_item($s, $guard["enabled"] ? "ok" : "warn", dx_t("bg_dash"), dx_t("bg_dash_help"), "", $guard_page, $guard["enabled"] ? (string) $guard_today["total"] : dx_t("bg_dash_off"));
+$guard_limits = ($guard["rate_limit"] ? $guard["ip_per_minute"] . "/min" : "-") . " | " . ($guard["busy_limit"] ? opac_rate_slots($guard) : "-");
+dx_item($s, ($guard["rate_limit"] && $guard["busy_limit"]) ? "ok" : "info", dx_t("bg_dash_limits"), dx_t("bg_dash_limits_help"), "", $guard_page, $guard_limits);
 $sections[] = ["id" => "dx_robots", "title" => dx_t("dx_sec_robots"), "items" => $s];
 
 // 3. Databases of the current language

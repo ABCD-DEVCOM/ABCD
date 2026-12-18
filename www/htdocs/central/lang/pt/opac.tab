@@ -1129,3 +1129,20 @@ bg_reason_impossible=Navegador impossível
 bg_dash=Robôs bloqueados hoje
 bg_dash_help=Pedidos recusados hoje pela barreira de robôs (opac_conf/bot_guard.json).
 bg_dash_off=Barreira de robôs desligada
+bg_rate=Limite por minuto
+bg_rate_on=Limitar as páginas por minuto de cada endereço
+bg_ip_minute=Por endereço IP:
+bg_subnet_minute=Por rede (IPv4 /24, IPv6 /48):
+bg_rate_help=Contam só as páginas do OPAC (não imagens, CSS ou scripts). Acima do limite, o visitante recebe uma resposta 429 curta até o fim do minuto. 0 = sem limite. Se os computadores da biblioteca saem para a internet por um único IP, coloque esse IP na lista abaixo.
+bg_exempt=Sem limite por minuto
+bg_exempt_help=Um IP ou faixa (CIDR) por linha: rede da biblioteca, laboratórios, monitoramento.
+bg_busy=Páginas ao mesmo tempo
+bg_busy_on=Limitar as páginas montadas ao mesmo tempo
+bg_slots=Vagas:
+bg_slots_auto=0 = automático ({auto}: 4 por processador, {cpus} processadores)
+bg_busy_help=Quando todas as vagas estão ocupadas, quem já tem sessão espera até 5 segundos, um visitante novo até 1,5 segundo, e os buscadores não esperam. Quem não consegue vaga recebe uma resposta 503 curta, pedindo para voltar em 10 segundos. Assim quem já está usando o OPAC continua atendido quando o servidor está sob pressão.
+bg_slots_now=Ocupadas agora: {taken} de {total}.
+bg_reason_rate=Limite por minuto
+bg_reason_busy=Servidor ocupado
+bg_dash_limits=Limites do OPAC (por minuto | vagas)
+bg_dash_limits_help=Páginas por minuto de cada endereço e páginas montadas ao mesmo tempo (opac_conf/bot_guard.json).
