@@ -21,16 +21,20 @@
  *            opac_conf/logs/bots_YYYY-MM-DD.log (kept for 14 days).
  *            A user agent can be faked: this check removes the crawlers
  *            that say who they are and the clumsy ones. Crawlers that
- *            pretend to be a common browser need limits on the server.
+ *            pretend to be a common browser are held by the limits of
+ *            rate_limit.php (requests per minute, pages at the same time).
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-17 rogercgui Created (protection against crawlers, part 2)
+ *  2026-12-18 rogercgui Limits per address and pages at the same time
+ *                       (rate_limit.php, part 3)
  * -------------------------------------------------------------------------
  */
 
 require_once __DIR__ . '/robots.php';
 require_once __DIR__ . '/client_ip.php';
+require_once __DIR__ . '/rate_limit.php';
 
 const OPAC_BOT_LOG_DAYS = 14;
 
@@ -54,9 +58,13 @@ function opac_bot_guard_config(?string $db_path = null): array
                 if (!array_key_exists($key, $saved)) {
                     continue;
                 }
-                $config[$key] = is_array($default)
-                    ? array_values(array_filter(array_map('trim', array_map('strval', (array) $saved[$key])), 'strlen'))
-                    : (bool) $saved[$key];
+                if (is_array($default)) {
+                    $config[$key] = array_values(array_filter(array_map('trim', array_map('strval', (array) $saved[$key])), 'strlen'));
+                } elseif (is_int($default)) {
+                    $config[$key] = max(0, (int) $saved[$key]);
+                } else {
+                    $config[$key] = (bool) $saved[$key];
+                }
             }
         }
     }
@@ -77,6 +85,13 @@ function opac_bot_guard_defaults(): array
         'blocked'             => [],     // more user agents to block (part of the text)
         'allowed'             => [],     // more user agents to serve as crawlers
         'trusted_proxies'     => [],     // proxies in front of the OPAC (see client_ip.php)
+        // Limits (rate_limit.php)
+        'rate_limit'          => true,   // requests per minute of one address and of its network
+        'ip_per_minute'       => 120,    // pages of the OPAC per minute and address (0 = no limit)
+        'subnet_per_minute'   => 600,    // the same for the network (IPv4 /24, IPv6 /48)
+        'rate_exempt'         => [],     // addresses or networks without limit per minute
+        'busy_limit'          => true,   // limit the pages built at the same time
+        'slots'               => 0,      // pages at the same time (0 = 4 per processor)
     ];
 }
 
@@ -210,6 +225,7 @@ function opac_bot_guard(string $db_path): void
         exit;
     }
     $GLOBALS['opac_is_crawler'] = ($verdict !== 'human');
+    opac_rate_guard($config, $GLOBALS['opac_is_crawler']);
 }
 
 /**

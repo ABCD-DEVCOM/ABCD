@@ -17,6 +17,7 @@
 * 2026-12-05 rogercgui State of the OAI-PMH harvests (replica base extsrc)
 * 2026-12-17 rogercgui Robots and indexing: robots.txt, OPAC cache folder, sitemap
 * 2026-12-17 rogercgui Crawler barrier: on/off and blocks of the day
+* 2026-12-18 rogercgui Limits per minute and pages at the same time
 */
 
 // ---------------------------------------------------------------------------
@@ -218,7 +219,10 @@ $robots_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/
 $robots_set = opac_cfg_robots_settings(dx_read_kv($opac_def));
 $robots_text = opac_cfg_robots_text($robots_set, $db_path, $opac_http);
 $robots_found = "";
-foreach (opac_cfg_robots_targets($ABCD_scripts_path) as $robots_file) {
+// OPAC at the root of its domain: only the opac folder is seen by crawlers
+$robots_targets = opac_cfg_robots_targets($ABCD_scripts_path, opac_cfg_robots_opac_at_root($robots_set));
+if (opac_cfg_robots_opac_at_root($robots_set)) $robots_targets = array_slice($robots_targets, 0, 1);
+foreach ($robots_targets as $robots_file) {
 	if (is_file($robots_file)) {
 		$robots_found = $robots_file;
 		break;
@@ -238,6 +242,8 @@ $guard = opac_bot_guard_config($db_path);
 $guard_today = opac_bot_log_summary($db_path, null, 1);
 $guard_page = ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/robots.php#bot_guard')"];
 dx_item($s, $guard["enabled"] ? "ok" : "warn", dx_t("bg_dash"), dx_t("bg_dash_help"), "", $guard_page, $guard["enabled"] ? (string) $guard_today["total"] : dx_t("bg_dash_off"));
+$guard_limits = ($guard["rate_limit"] ? $guard["ip_per_minute"] . "/min" : "-") . " | " . ($guard["busy_limit"] ? opac_rate_slots($guard) : "-");
+dx_item($s, ($guard["rate_limit"] && $guard["busy_limit"]) ? "ok" : "info", dx_t("bg_dash_limits"), dx_t("bg_dash_limits_help"), "", $guard_page, $guard_limits);
 $sections[] = ["id" => "dx_robots", "title" => dx_t("dx_sec_robots"), "items" => $s];
 
 // 3. Databases of the current language

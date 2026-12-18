@@ -20,6 +20,8 @@
 * 2026-12-03 rogercgui db_path from the request only when it is a configured folder (inc_db_path.php)
 * 2026-12-17 rogercgui Crawler check (opac/functions/bot_guard.php) before the session of a new
 *                      visitor; no session for crawlers
+* 2026-12-18 rogercgui Crawler check and limits only for scripts outside central/ (the OPAC
+*                      settings pages include this file too)
 * 
 */
 
@@ -55,8 +57,16 @@ if (!$is_central_context) {
 	include realpath(__DIR__ . '/../central/config.php');
 }
 
-if (!$is_central_context) {
-	// Crawlers: 403 for those that must stay out, no session for the others
+// Pages of Central (OPAC settings, circulation) include this file too: the
+// crawler check and the limits are only for the public pages of the OPAC
+$abcd_script = realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+$is_central_script = $abcd_script !== false
+	&& (PHP_OS_FAMILY === 'Windows'
+		? stripos($abcd_script, __DIR__ . DIRECTORY_SEPARATOR) === 0
+		: str_starts_with($abcd_script, __DIR__ . DIRECTORY_SEPARATOR));
+if (!$is_central_context && !$is_central_script) {
+	// Crawlers: 403 for those that must stay out, no session for the others,
+	// limits per minute and pages at the same time
 	// (opac_conf/bot_guard.json, OPAC settings > Robots and indexing)
 	include_once realpath(__DIR__ . '/../' . $opac_path . 'functions/bot_guard.php');
 	opac_bot_guard($db_path);

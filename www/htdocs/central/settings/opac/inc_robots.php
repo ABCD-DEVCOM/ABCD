@@ -14,8 +14,10 @@
 *              Lines added by the institution: opac_conf/robots_extra.txt.
 *              The text itself comes from opac/functions/robots.php.
 * CHANGE LOG:
-* 2026-12-17 rogercgui Created (protection against crawlers, part 1)
-* 2026-12-17 rogercgui Crawler check of the OPAC: opac_conf/bot_guard.json (part 2)
+* 2026-12-17 rogercgui Created (protection against crawlers)
+* 2026-12-17 rogercgui Crawler check of the OPAC: opac_conf/bot_guard.json
+* 2026-12-18 rogercgui Limits per address and pages at the same time
+* 2026-12-18 rogercgui robots.txt can be written in the opac folder (OPAC at the root of its domain)
 */
 
 require_once dirname(__DIR__, 3) . "/opac/functions/robots.php";
@@ -89,14 +91,32 @@ function opac_cfg_robots_text(array $set, string $db_path, string $opac_http): s
 }
 
 /**
+ * true when the public address of the OPAC is the root of a domain
+ * (https://library.example.org/): the site serves only the opac folder.
+ */
+function opac_cfg_robots_opac_at_root(array $set): bool
+{
+	if ($set["opac_url"] === "") return false;
+	$path = (string) parse_url($set["opac_url"], PHP_URL_PATH);
+	return $path === "" || $path === "/";
+}
+
+/**
  * Folders where robots.txt can be written: the root of the site of this
- * address (DOCUMENT_ROOT) and the htdocs folder of ABCD, when they differ.
- * Crawlers only read robots.txt at the root of the domain.
+ * address (DOCUMENT_ROOT), the htdocs folder of ABCD and the opac folder,
+ * when they differ. Crawlers only read robots.txt at the root of the
+ * domain: when the OPAC is at the root of its domain ($opac_at_root), the
+ * opac folder comes first, because that is where the domain points.
  * @return array id => full path of robots.txt
  */
-function opac_cfg_robots_targets(string $abcd_htdocs): array
+function opac_cfg_robots_targets(string $abcd_htdocs, bool $opac_at_root = false): array
 {
 	$targets = [];
+	$opac = realpath($abcd_htdocs . "opac");
+	$opac_file = $opac !== false && is_dir($opac) ? rtrim(str_replace("\\", "/", $opac), "/") . "/robots.txt" : "";
+	if ($opac_at_root && $opac_file !== "") {
+		$targets["opac"] = $opac_file;
+	}
 	$doc_root = realpath((string) ($_SERVER["DOCUMENT_ROOT"] ?? ""));
 	if ($doc_root !== false && is_dir($doc_root)) {
 		$targets["docroot"] = rtrim(str_replace("\\", "/", $doc_root), "/") . "/robots.txt";
@@ -107,6 +127,9 @@ function opac_cfg_robots_targets(string $abcd_htdocs): array
 		if (!in_array($file, $targets, true)) {
 			$targets["htdocs"] = $file;
 		}
+	}
+	if (!$opac_at_root && $opac_file !== "" && !in_array($opac_file, $targets, true)) {
+		$targets["opac"] = $opac_file;
 	}
 	return $targets;
 }
@@ -122,7 +145,7 @@ function opac_cfg_robots_same(string $file, string $text): bool
 /**
  * Saves the settings of the crawler check (opac_conf/bot_guard.json) from
  * the form of robots.php. Lists come one item per line.
- * @return array ['ok' => bool, 'file' => string, 'invalid' => list of proxy lines ignored]
+ * @return array ['ok' => bool, 'file' => string, 'invalid' => list of address lines ignored]
  */
 function opac_cfg_bot_guard_save(string $db_path, array $post): array
 {
@@ -135,27 +158,34 @@ function opac_cfg_bot_guard_save(string $db_path, array $post): array
 		}
 		return array_values(array_unique(array_slice($out, 0, 500)));
 	};
-	$proxies = [];
 	$invalid = [];
-	foreach ($lines("guard_trusted_proxies") as $entry) {
-		[$ip, $bits] = array_pad(explode("/", $entry, 2), 2, null);
-		$bin = @inet_pton(trim($ip));
-		$max = $bin === false ? 0 : strlen($bin) * 8;
-		if ($bin !== false && ($bits === null || (ctype_digit($bits) && (int) $bits <= $max))) {
-			$proxies[] = $entry;
-		} else {
-			$invalid[] = $entry;
+	$networks = static function (string $name) use ($lines, &$invalid): array {
+		$valid = [];
+		foreach ($lines($name) as $entry) {
+			[$ip, $bits] = array_pad(explode("/", $entry, 2), 2, null);
+			$bin = @inet_pton(trim($ip));
+			$max = $bin === false ? 0 : strlen($bin) * 8;
+			if ($bin !== false && ($bits === null || (ctype_digit($bits) && (int) $bits <= $max))) {
+				$valid[] = $entry;
+			} else {
+				$invalid[] = $entry;
+			}
 		}
-	}
+		return $valid;
+	};
 	$config = [];
 	foreach (opac_bot_guard_defaults() as $key => $default) {
-		if (!is_array($default)) {
+		if (is_bool($default)) {
 			$config[$key] = !empty($post["guard_" . $key]);
+		} elseif (is_int($default)) {
+			$value = trim((string) ($post["guard_" . $key] ?? ""));
+			$config[$key] = ctype_digit($value) ? min(100000, (int) $value) : $default;
 		}
 	}
 	$config["blocked"] = $lines("guard_blocked");
 	$config["allowed"] = $lines("guard_allowed");
-	$config["trusted_proxies"] = $proxies;
+	$config["trusted_proxies"] = $networks("guard_trusted_proxies");
+	$config["rate_exempt"] = $networks("guard_rate_exempt");
 
 	$file = opac_bot_guard_file($db_path);
 	$json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
