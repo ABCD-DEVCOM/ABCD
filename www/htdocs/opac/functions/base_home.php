@@ -35,9 +35,13 @@
  *  2026-12-03 rogercgui Home page of the site with the same sections (site_home.json)
  *  2026-12-04 rogercgui Featured slides section ("slides": image, heading, text, link)
  *                       (opac_home_image_url(): images sent in the editor are in content/opac/uploads/home/)
+ *  2026-12-18 rogercgui Cards of the records sections cached for 10 minutes
  * -------------------------------------------------------------------------
  */
 
+if (!defined('OPAC_HOME_CARDS_TTL')) {
+    define('OPAC_HOME_CARDS_TTL', 600); // seconds
+}
 if (!defined('OPAC_BASE_HOME_TYPES')) {
     define('OPAC_BASE_HOME_TYPES', ['text', 'hours', 'records', 'link', 'slides']);
 }
@@ -483,6 +487,29 @@ function opac_base_home_mfns(string $base, array $section): array
  * @return array list of ['base', 'mfn', 'lines']
  */
 function opac_base_home_cards(string $base, array $section): array
+{
+    global $db_path, $lang, $Web_Dir;
+
+    // Cached for a few minutes: every view of a home page used to run WXIS.
+    // The type of user is in the key, because restricted records may be
+    // shown to some users only.
+    $cache_key = 'home_cards|' . $base . '|' . md5(serialize([$section['source'], $section['count'], $section['expression'] ?? '', $section['from'] ?? 0, $section['to'] ?? 0]))
+        . '|' . $lang . '|' . (function_exists('opac_active_theme') ? opac_active_theme() : '') . '|' . ($_SESSION['user_type'] ?? 'public');
+    $cached = function_exists('opac_cache_get') ? opac_cache_get($cache_key) : false;
+    if ($cached !== false) {
+        $cards = @unserialize($cached, ['allowed_classes' => false]);
+        if (is_array($cards)) {
+            return $cards;
+        }
+    }
+    $cards = opac_base_home_cards_build($base, $section);
+    if (function_exists('opac_cache_set')) {
+        opac_cache_set($cache_key, serialize($cards), OPAC_HOME_CARDS_TTL);
+    }
+    return $cards;
+}
+
+function opac_base_home_cards_build(string $base, array $section): array
 {
     global $db_path, $lang, $Web_Dir;
 

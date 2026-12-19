@@ -18,6 +18,7 @@
 * 2026-12-17 rogercgui Robots and indexing: robots.txt, OPAC cache folder, sitemap
 * 2026-12-17 rogercgui Crawler barrier: on/off and blocks of the day
 * 2026-12-18 rogercgui Limits per minute and pages at the same time
+* 2026-12-18 rogercgui Size of the OPAC cache
 */
 
 // ---------------------------------------------------------------------------
@@ -237,6 +238,11 @@ if ($robots_found === "") {
 }
 $cache_dir = $web_dir . "cache/";
 dx_item($s, (is_dir($cache_dir) && is_writable($cache_dir)) ? "ok" : "error", dx_t("dx_cache_dir"), dx_t("dx_cache_dir_help"), $cache_dir);
+require_once $ABCD_scripts_path . "opac/functions/opac_cache.php";
+$cache_stats = opac_cache_stats();
+$cache_max = opac_cache_max_bytes();
+$cache_note = str_replace(["{files}", "{mb}", "{max}", "{last}"], [(string) $cache_stats["files"], number_format($cache_stats["bytes"] / 1048576, 1, ",", "."), $cache_max > 0 ? (string) ($cache_max / 1048576) : "-", $cache_stats["last_gc"] > 0 ? date("Y-m-d H:i", $cache_stats["last_gc"]) : "-"], dx_t("cache_stats"));
+dx_item($s, ($cache_max > 0 && $cache_stats["bytes"] > $cache_max) ? "warn" : "info", dx_t("cache_max_mb"), dx_t("cache_max_mb_help"), "", ["label" => dx_t("dx_edit"), "href" => "javascript:EnviarForma('/central/settings/opac/parametros.php')"], $cache_note);
 dx_item($s, "info", dx_t("dx_sitemap"), dx_t("dx_sitemap_help"), ($robots_set["sitemap"] && $robots_set["index"]) ? opac_public_url() . "sitemap.php" : "", $robots_page, ($robots_set["sitemap"] && $robots_set["index"]) ? "" : "SITEMAP=N");
 $guard = opac_bot_guard_config($db_path);
 $guard_today = opac_bot_log_summary($db_path, null, 1);

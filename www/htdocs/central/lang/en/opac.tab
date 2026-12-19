@@ -1146,3 +1146,6 @@ bg_reason_rate=Limit per minute
 bg_reason_busy=Server busy
 bg_dash_limits=OPAC limits (per minute | slots)
 bg_dash_limits_help=Pages per minute of each address and pages built at the same time (opac_conf/bot_guard.json).
+cache_max_mb=Maximum size of the cache (MB)
+cache_max_mb_help=Expired files are removed automatically every 15 minutes. Above this size, the oldest ones too. 0 = no limit.
+cache_stats=Now: {files} files, {mb} MB (limit {max} MB). Last automatic cleaning: {last}.
