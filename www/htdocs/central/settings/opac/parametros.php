@@ -17,6 +17,7 @@
 * 2026-12-03 rogercgui Disabled themes are not offered; THEMES_DISABLED is kept on save
 * 2026-12-04 rogercgui EXTERNAL_SOURCES is kept on save (external sources, part 4)
 * 2026-12-17 rogercgui The keys of OPAC settings > Robots and indexing are kept on save
+* 2026-12-18 rogercgui Size limit of the cache (CACHE_MAX_MB) and its statistics; clearing with opac_cache_clear()
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
 include("conf_opac_top.php");
@@ -26,6 +27,7 @@ include "../../common/inc_div-helper.php";
 $update_message = ""; // Variável para feedback
 $cache_dir_relative = "opac/cache/"; // Relativo ao htdocs (ABCD_scripts_path)
 $cache_dir = $ABCD_scripts_path . $cache_dir_relative;
+require_once $ABCD_scripts_path . "opac/functions/opac_cache.php";
 
 /**
  * Processes the upload of an image file (logo or icon).
@@ -91,17 +93,7 @@ function processUpload($file_key, $new_base_name, $upload_dir_physical, $upload_
 // Lógica para LIMPAR O CACHE
 if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "LimparCache") {
 	if (is_dir($cache_dir)) {
-		$files = glob($cache_dir . "*.cache");
-		$count = 0;
-		if ($files) {
-			foreach ($files as $file) {
-				if (is_file($file)) {
-					if (@unlink($file)) { // Adiciona @ para suprimir erros de permissão
-						$count++;
-					}
-				}
-			}
-		}
+		$count = opac_cache_clear();
 		$update_message = opac_cfg_message("success", $msgstr["cache_cleared"] . " ($count " . $msgstr["files_deleted"] . ")", $cache_dir_relative);
 	} else {
 		$update_message = opac_cfg_message("error", $msgstr["cache_dir_not_found"], $cache_dir);
@@ -505,6 +497,11 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 					<label><?php echo $msgstr["cfg_relevance_cache_ttl"]; ?></label>
 					<input type="number" name="conf_RELEVANCE_CACHE_TTL" value="<?php echo isset($opac_gdef['RELEVANCE_CACHE_TTL']) ? htmlspecialchars($opac_gdef['RELEVANCE_CACHE_TTL']) : '300'; ?>" min="1">
 				</div>
+				<div class="formRow">
+					<label><?php echo $msgstr["cache_max_mb"]; ?></label>
+					<input type="number" name="conf_CACHE_MAX_MB" value="<?php echo (int) (trim((string) ($opac_gdef['CACHE_MAX_MB'] ?? '')) === '' ? CACHE_MAX_MB_DEFAULT : $opac_gdef['CACHE_MAX_MB']); ?>" min="0" max="100000">
+					<small><?php echo $msgstr["cache_max_mb_help"]; ?></small>
+				</div>
 			</div>
 
 			<input type="submit" class="bt-green mt-5" value="<?php echo $msgstr["save"]; ?>">
@@ -519,6 +516,17 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 					<div class="formRow">
 						<label><?php echo $msgstr["cache_clear"]; ?></label>
 						<small><?php echo $msgstr["cache_clear_desc"]; ?> <strong><?php echo $cache_dir_relative; ?></strong></small>
+						<?php $cache_stats = opac_cache_stats(); ?>
+						<br><small><?php echo str_replace(
+							["{files}", "{mb}", "{max}", "{last}"],
+							[
+								number_format($cache_stats["files"], 0, ",", "."),
+								number_format($cache_stats["bytes"] / 1048576, 1, ",", "."),
+								(string) (opac_cache_max_bytes() / 1048576),
+								$cache_stats["last_gc"] > 0 ? date("Y-m-d H:i", $cache_stats["last_gc"]) : "-",
+							],
+							$msgstr["cache_stats"]
+						); ?></small>
 						<br><br>
 						<button type="submit" class="bt bt-red"><?php echo $msgstr["cache_clear_button"]; ?></button>
 					</div>

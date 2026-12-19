@@ -1,0 +1,4 @@
+*
+!.gitignore
+!.htaccess
+!dummy_to_prevent_deletion_by_github.txt
