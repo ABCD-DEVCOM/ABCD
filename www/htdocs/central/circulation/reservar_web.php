@@ -1,3 +1,9 @@
+<?php
+session_start();
+// Only from Central (the "web" mode of the old OPAC, without login, was removed)
+include_once("inc_access.php");
+circ_access();
+?>
 <html>
 <title>Reservar</title>
 <script language="JavaScript" type="text/javascript" src=../dataentry/js/lr_trim.js></script>

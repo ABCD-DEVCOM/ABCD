@@ -1,12 +1,9 @@
 <?php
 include ("../common/get_post.php");
-if (!isset($arrHttp["desde"]) or isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva"){
-	session_start();
-	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ; exit;
-	}
-}else{	$_SESSION["login"]="WEB";
-	$_SESSION["lang"]=$arrHttp["lang"];}
+session_start();
+// Only from Central (the "web" mode of the old OPAC, without login, was removed)
+include_once("inc_access.php");
+circ_access(array("CIRC_LOAN","CIRC_RESERVE"));
 
 include("../config.php");
 include("../lang/prestamo.php");

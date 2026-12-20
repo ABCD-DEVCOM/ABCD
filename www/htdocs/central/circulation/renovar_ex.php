@@ -9,35 +9,15 @@
  *
  * */
 session_start();
-//foreach ($_REQUEST as $var=>$value) echo "$var=$value<br>";//die;
-if (isset($_SESSION["DB_PATH"]))
-	$arrHttp["db_path"]=$_SESSION["DB_PATH"];
-if (isset($_REQUEST["db_path"]))$_SESSION["DB_PATH"]=$_REQUEST["db_path"];
-if (!isset($_SESSION["login"])) $_SESSION["login"] ="web";
+// Renewals only from Central (the "web" mode of the old OPAC was removed:
+// it renewed without login and took db_path/Web_Dir/OpacHttp from the request)
+include_once("inc_access.php");
+circ_access(array("CIRC_RENEW","CIRC_LOAN"));
 include("../common/get_post.php");
 include("../config.php");
 
 include("../config_opac.php");
 
-if (isset($_REQUEST["Web_Dir"])){
-/* para leer el db_path */
-	$Web_Dir=$_REQUEST["Web_Dir"];
-	if (isset($arrHttp["vienede"]) and $arrHttp["vienede"]=="ABCD"){
-		$xis_path=$xWxis;
-		$exe_path=$Wxis;
-		//include("../config_opac.php");
-		$xWxis=$xis_path;
-		$Wxis=$exe_path;
-	}
-}
-if (isset($_REQUEST["OpacHttp"]))  $OpacHttp=$_REQUEST["OpacHttp"];
-if (!isset($arrHttp["vienede"]) or ($arrHttp["vienede"]!="ecta_web" and $arrHttp["vienede"]!="ABCD") ){
-	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ; exit;
-	}
-}
-
-if (isset($arrHttp["DB_PATH"])) $db_path=$arrHttp["DB_PATH"];
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";
 if (isset($arrHttp["lang"])) $_SESSION["lang"]=$arrHttp["lang"];
 //die;

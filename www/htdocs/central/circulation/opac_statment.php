@@ -1,20 +1,11 @@
 <?php
 session_start();
+// Only from Central (the "web" mode of the old OPAC, without login, was removed)
+include_once("inc_access.php");
+circ_access();
 include("../common/get_post.php");
-//foreach ($arrHttp as $var=>$value)    echo "$var=$value<br>";
-$path=$arrHttp["environment"];
-$ix=strpos($path,'^b');
-$path=substr($path,$ix+2);
-$ix=strpos($path,"^p");
-if ($ix>0)
-	$path=substr($path,0,$ix-1);
-if (substr($path,strrpos($path,'/'),1)!='/')
-	$db_path=$path."/";
-else
-	$db_path=$path;
-$_SESSION["DATABASE_DIR"]=$db_path;
 include("../config.php");
-$_SESSION["lang"]=$arrHttp["lang"];
+if (isset($arrHttp["lang"])) $_SESSION["lang"]=$arrHttp["lang"];
 $lang=$_SESSION["lang"];
 include("../lang/prestamo.php");
 if (isset($def["BG_WEB"]))
