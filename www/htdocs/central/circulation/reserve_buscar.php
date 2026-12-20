@@ -35,7 +35,7 @@ $arrHttp = filter_input_array(INPUT_POST, $arrHttp);
 if (!isset($arrHttp["desde"]) or isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva"){
 	session_start();
 	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ;
+		header("Location: ../common/error_page.php") ; exit;
 	}
 }else{
 	$_SESSION["login"]="WEB";

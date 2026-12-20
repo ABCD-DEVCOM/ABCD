@@ -32,6 +32,8 @@
 include("../common/get_post.php");
 include("../config.php");
 session_start();
+include_once("inc_access.php");
+circ_access(array("CIRC_LOAN"));
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 if (isset($arrHttp["error"])){
 	$msg_error_0=$arrHttp["error"];
@@ -39,7 +41,7 @@ if (isset($arrHttp["error"])){
 }
 
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 $script_php="../circulation/panel_loans.php";
 

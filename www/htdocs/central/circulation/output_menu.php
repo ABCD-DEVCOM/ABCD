@@ -7,8 +7,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 session_start();
+include_once("inc_access.php");
+circ_access();
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 include("../common/get_post.php");
 include ("../config.php");

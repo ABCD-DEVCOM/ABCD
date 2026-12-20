@@ -3,7 +3,7 @@ include ("../common/get_post.php");
 if (!isset($arrHttp["desde"]) or isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva"){
 	session_start();
 	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ;
+		header("Location: ../common/error_page.php") ; exit;
 	}
 }else{	$_SESSION["login"]="WEB";
 	$_SESSION["lang"]=$arrHttp["lang"];}

@@ -10,8 +10,10 @@
 */
 
 session_start();
+include_once("inc_access.php");
+circ_access(array("CIRC_SALA"));
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");

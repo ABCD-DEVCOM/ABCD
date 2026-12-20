@@ -8,9 +8,11 @@
  * @version:   2.2
 */
 session_start();
+include_once("inc_access.php");
+circ_access();
 // Situaci�n de un objeto
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 $script_php="../circulation/item_history_ex.php";
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";

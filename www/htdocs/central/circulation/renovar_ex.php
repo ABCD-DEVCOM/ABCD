@@ -33,7 +33,7 @@ if (isset($_REQUEST["Web_Dir"])){
 if (isset($_REQUEST["OpacHttp"]))  $OpacHttp=$_REQUEST["OpacHttp"];
 if (!isset($arrHttp["vienede"]) or ($arrHttp["vienede"]!="ecta_web" and $arrHttp["vienede"]!="ABCD") ){
 	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ;
+		header("Location: ../common/error_page.php") ; exit;
 	}
 }
 

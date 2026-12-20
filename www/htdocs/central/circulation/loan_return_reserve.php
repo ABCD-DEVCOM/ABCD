@@ -1,5 +1,7 @@
 <?php
 session_start();
+include_once("inc_access.php");
+circ_access();
 if (!isset($_SESSION["login"])) die;
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");

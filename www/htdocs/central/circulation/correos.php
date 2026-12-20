@@ -1,6 +1,8 @@
 <?php
 set_time_limit(0);
 session_start();
+include_once("inc_access.php");
+circ_access();
 ?>
 <html>
     <title>Envío de Correos</title>

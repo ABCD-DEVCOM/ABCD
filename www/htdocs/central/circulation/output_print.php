@@ -1,9 +1,11 @@
 <?php
 error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 session_start();
+include_once("inc_access.php");
+circ_access();
 set_time_limit(0);
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";
