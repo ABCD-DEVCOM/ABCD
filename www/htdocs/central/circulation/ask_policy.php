@@ -64,9 +64,9 @@ $us_tab=LeerPft("loans_uskey.tab","users");
 $t=explode("\n",$us_tab);
 $uskey=$t[0];
 
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 if (isset($arrHttp["reserve"])){
-	include("../reserve/seleccionar_bd.php");
+	include("../circulation/seleccionar_bd.php");
 }
 
 $valortag = Array();

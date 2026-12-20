@@ -81,7 +81,7 @@ if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CI
 						<a href="../circulation/item_history.php?encabezado=s" class="menuButton receivingButton">
 							<span><strong><?php echo $msgstr["item_history"]?></strong></span>
 						</a>
-						<a href="../output_circulation/menu.php" class="menuButton reportsButton">
+						<a href="../circulation/output_menu.php" class="menuButton reportsButton">
 							<span><strong><?php echo $msgstr["reports"]?></strong></span>
 						</a>
 					</div>

@@ -133,7 +133,7 @@ $codigo = LeerPft("loans_uskey.pft", "users");
 				document.output.sort.value = document.inventorysearch.sort[i].value
 			}
 		}
-		document.output.action = "../output_circulation/" + name + ".php"
+		document.output.action = "../circulation/" + name + ".php"
 		document.output.code.value = code
 		document.output.name.value = name
 		document.output.target = "receiver"

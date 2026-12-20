@@ -63,9 +63,9 @@ $us_tab=LeerPft("loans_uskey.tab","users");
 $t=explode("\n",$us_tab);
 $uskey=$t[0];
 
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 if (isset($arrHttp["reserve"])){
-	include("../reserve/seleccionar_bd.php");
+	include("../circulation/seleccionar_bd.php");
 }
 
 $valortag = Array();
@@ -739,7 +739,7 @@ if (isset($arrHttp["error"])){
 
 
 ?>
-<form name=reservacion method=post action="../reserve/reservar_ex.php">
+<form name=reservacion method=post action="../circulation/reservar_ex.php">
 <input type=hidden name=encabezado  value="s">
 <input type=hidden name=usuario value=<?php echo $arrHttp["usuario"]?>>
 <?php if (isset($arrHttp["reserve"])) echo "<input type=hidden name=reserve value=".$arrHttp["reserve"].">\n";
@@ -751,7 +751,7 @@ if (isset($arrHttp["error"])){
 </form>
 
 
-<form name=busqueda action=../reserve/buscar.php method=post>
+<form name=busqueda action=../circulation/reserve_buscar.php method=post>
 <input type=hidden name=base>
 <input type=hidden name=desde value=reserva>
 <input type=hidden name=count value=1>

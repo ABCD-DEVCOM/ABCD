@@ -25,7 +25,7 @@ $lang=$_SESSION["lang"];
 include("../lang/dbadmin.php");
 include("../lang/prestamo.php");
 
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";
 

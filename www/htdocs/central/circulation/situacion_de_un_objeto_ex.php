@@ -31,7 +31,7 @@ include("loanobjects_read.php");
 include("calendario_read.php");
 include("locales_read.php");
 
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 
 function LocalizarLoanobjects($cn,$Opcion){
 global $db_path,$Wxis,$xWxis,$wxisUrl,$config_date_format,$actparfolder;
@@ -322,7 +322,7 @@ global $msgstr,$mensaje;
 }
 
 ?>
-<form name="reservas" method="post" action="../reserve/delete_reserve.php">
+<form name="reservas" method="post" action="../circulation/delete_reserve.php">
 	<input type="hidden" name="Mfn_reserve">
 	<input type="hidden" name="Accion">
 <?php

@@ -25,7 +25,7 @@ $Permiso=$_SESSION["permiso"];
 
 include("../common/header.php");
 include("../dataentry/formulariodebusqueda.php");
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 //SE LEE LA CONFIGURACION LAS POLITICAS DE PRESTAMO
 include("../circulation/loanobjects_read.php");
 include("../circulation/borrowers_configure_read.php");
