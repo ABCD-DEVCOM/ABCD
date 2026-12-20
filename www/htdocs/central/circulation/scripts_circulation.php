@@ -1,17 +1,17 @@
 <script language="JavaScript" type="text/javascript" src="../dataentry/js/lr_trim.js"></script>
 <script>
 	function SendMail(code, Mfn) {
-		msgwin = window.open("../reserve/mail.php?code=" + code + "&Mfn=" + Mfn, "MAIL", "width=400,height=600,resizable,scrollbars")
+		msgwin = window.open("../circulation/reserve_mail.php?code=" + code + "&Mfn=" + Mfn, "MAIL", "width=400,height=600,resizable,scrollbars")
 		msgwin.focus()
 	}
 
 	function PrintReserve(code, Mfn) {
-		msgwin = window.open("../reserve/print.php?code=" + code + "&Mfn=" + Mfn<?php if ((isset($arrHttp["desde"]) and $arrHttp["desde"] == "IAH_RESERVA")) echo "+\"&lang=" . $arrHttp["lang"] . "\"" ?>, "PRINT", "width=400,height=400,resizable,scrollbars")
+		msgwin = window.open("../circulation/reserve_print.php?code=" + code + "&Mfn=" + Mfn<?php if ((isset($arrHttp["desde"]) and $arrHttp["desde"] == "IAH_RESERVA")) echo "+\"&lang=" . $arrHttp["lang"] . "\"" ?>, "PRINT", "width=400,height=400,resizable,scrollbars")
 		msgwin.focus()
 	}
 
 	function ShowReservations(CN, BD) {
-		msgwin = window.open("../reserve/show_reservations.php?submenu=N&key=" + CN + "&bases=" + BD, "reservations", "width=1000,height=400,resizable,scrollbars")
+		msgwin = window.open("../circulation/show_reservations.php?submenu=N&key=" + CN + "&bases=" + BD, "reservations", "width=1000,height=400,resizable,scrollbars")
 		msgwin.focus()
 	}
 
@@ -262,7 +262,7 @@
 	}
 </script>
 
-<form name="reservas" method="post" action="../reserve/delete_reserve.php">
+<form name="reservas" method="post" action="../circulation/delete_reserve.php">
 	<input type="hidden" name="Mfn_reserve">
 	<input type="hidden" name="Accion">
 	<input type="hidden" name="base_reserve">
@@ -276,7 +276,7 @@
 		if ($var != "Accion" and $var != "Mfn_reserve" and $var != "base_reserve" and $var != "retorno") echo "<input type=hidden name=$var value=\"" . $value . "\">\n"; ?>
 </form>
 
-<form name="eliminar" method="post" action="../reserve/delete_expression.php">
+<form name="eliminar" method="post" action="../circulation/delete_expression.php">
 	<?php // CORREÇÃO: Verifica se $script_php existe antes de usá-la 
 	?>
 	<?php if (isset($script_php)) { ?>

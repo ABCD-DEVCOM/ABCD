@@ -88,9 +88,9 @@ $uskey=$t[0];
 
 
 
-include("../reserve/reserves_read.php");
+include("../circulation/reserves_read.php");
 if (isset($arrHttp["reserve"])){
-	include("../reserve/seleccionar_bd.php");
+	include("../circulation/seleccionar_bd.php");
 }
 
 $valortag = Array();
@@ -794,7 +794,7 @@ global $msgstr,$msg_error_0,$arrHttp,$signatura,$msg_1,$cont,$institution_name,$
 <?php
 if (isset($arrHttp["reservaWeb"]) and $arrHttp["reservaWeb"]=="xY"){
 ?>	
-	<form method="post" action="../output_circulation/rsweb.php">
+	<form method="post" action="../circulation/rsweb.php">
 	<input type="hidden" name="base" value="reserve">
 	<input type="hidden" name="code" value="actives_web">
     <input type="hidden" name="name" value="rsweb">

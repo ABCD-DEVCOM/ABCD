@@ -175,7 +175,7 @@ if (isset($arrHttp["devuelto"]) and $arrHttp["devuelto"]=="S" and isset($arrHttp
 
 //SE VERIFICA SI ALGUNO DE LOS EJEMPLARES DEVUELTOS ESTÁ RESERVADO
 if (isset($arrHttp["lista_control"])) {
-	include("../reserve/reserves_read.php");
+	include("../circulation/reserves_read.php");
 	$rn=explode(";",$arrHttp["lista_control"]);
 	$Expresion="";
 	foreach ($rn as $value){

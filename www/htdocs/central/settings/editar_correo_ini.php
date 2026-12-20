@@ -66,7 +66,7 @@ include "../common/inc_div-helper.php";
 
 
 
-$ini_vars=array("HOST","PORT","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","PHPMAILER");
+$ini_vars=array("HOST","PORT","SECURE","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","CC","PHPMAILER");
 $ini=array();
 if (file_exists($db_path."correo.ini")){
 	$fp=file($db_path."correo.ini");

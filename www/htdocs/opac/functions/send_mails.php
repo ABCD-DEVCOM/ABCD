@@ -13,6 +13,7 @@
  *                      opac_mail_send() used by SendMail()/SendPhpMail() and by
  *                      the test of the settings; encryption from SECURE; no
  *                      SMTP login when USERNAME is empty.
+ * 2026-12-20 rogercgui opac_mail_send() accepts a CC address (circulation).
  */
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -48,9 +49,10 @@ function opac_mail_config(string $db_path): array
  * @param string   $subject subject (default: SUBJECT of $ini)
  * @param callable $debug  receives the lines of the SMTP dialogue (passwords
  *                         removed); null = no dialogue
+ * @param string   $cc    copy to this address (optional)
  * @return array ['ok' => bool, 'error' => string]
  */
-function opac_mail_send(array $ini, string $to, string $name, string $body, ?string $subject = null, ?callable $debug = null): array
+function opac_mail_send(array $ini, string $to, string $name, string $body, ?string $subject = null, ?callable $debug = null, string $cc = ""): array
 {
 	$subject = $subject ?? ($ini["SUBJECT"] ?? "");
 
@@ -58,6 +60,7 @@ function opac_mail_send(array $ini, string $to, string $name, string $body, ?str
 		$headers = "From: " . ($ini["FROM"] ?? "") . "\r\n";
 		$headers .= "MIME-Version: 1.0\r\n";
 		$headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+		if ($cc != "") $headers .= "Cc: " . $cc . "\r\n";
 		$ok = @mail($to, $subject, $body, $headers);
 		$error = "";
 		if (!$ok) {
@@ -100,6 +103,7 @@ function opac_mail_send(array $ini, string $to, string $name, string $body, ?str
 	$mail->msgHTML($body);
 	$mail->AltBody = "Debe habilitar el modo HTML para visualizar el resultado de la consulta";
 	$mail->addAddress($to, $name);
+	if ($cc != "") $mail->addCC($cc);
 
 	if ($debug) {
 		$mail->SMTPDebug = SMTP::DEBUG_SERVER;
