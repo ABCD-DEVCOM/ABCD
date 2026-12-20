@@ -1,5 +1,7 @@
 <?php
 session_start();
+include_once("inc_access.php");
+circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["login"])){
 	echo "SESSION EXPIRED";
 	die;

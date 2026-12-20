@@ -1,11 +1,13 @@
 <?php
 session_start();
+include_once("inc_access.php");
+circ_access();
 // ELIMINAR MULTAS
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 if (!isset($_SESSION["permiso"]["CENTRAL_ALL"]) and !isset($_SESSION["permiso"]["CIRC_CIRCALL"])  and (!isset($_SESSION["permiso"]["CIRC_DELSUS"])or !isset($_SESSION["permiso"]["CIRC_DELFINE"]))){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";

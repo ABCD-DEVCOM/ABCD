@@ -5,6 +5,8 @@ error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
 // Manejar el diccionario de términos de la base de datos
 session_start();
+include_once("inc_access.php");
+circ_access();
 if (!isset($_SESSION['permiso'])) die;
 include("../common/get_post.php");
 include("../config.php");

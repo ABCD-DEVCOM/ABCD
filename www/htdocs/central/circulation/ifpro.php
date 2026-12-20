@@ -1,6 +1,6 @@
 <?php
 if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+	header("Location: ../common/error_page.php") ; exit;
 }
 include ("../common/header.php");?>
 

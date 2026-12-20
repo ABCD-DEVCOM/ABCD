@@ -10,7 +10,7 @@ IF (isset($arrHttp["vienede"]) and $arrHttp["vienede"]=="ABCD") {
 }else{
 	session_start();
 	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ;
+		header("Location: ../common/error_page.php") ; exit;
 	}
 }
 if (!isset($desde_opac)) include("../config.php");
@@ -24,7 +24,7 @@ if (isset($Actual_path))  $db_path=$Actual_path ;
 			include("../common/header.php");
 
 		if (!isset($_SESSION["permiso"])){
-			header("Location: ../common/error_page.php");
+			header("Location: ../common/error_page.php"); exit;
 		}
 		$script_php="../circulation/estado_de_cuenta.php";
 		if (!isset($_SESSION["login"])) die;

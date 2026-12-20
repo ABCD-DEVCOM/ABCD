@@ -29,8 +29,10 @@ function compareDate_ex($FechaP)
 } //end Compare Date
 
 session_start();
+include_once("inc_access.php");
+circ_access(array("CIRC_RETURN","CIRC_LOAN"));
 if (!isset($_SESSION["permiso"])) {
-	header("Location: ../common/error_page.php");
+	header("Location: ../common/error_page.php"); exit;
 }
 include("../common/get_post.php");
 include("../config.php");

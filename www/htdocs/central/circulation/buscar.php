@@ -8,6 +8,8 @@
  * @version:   2.2
 */
 session_start();
+include_once("inc_access.php");
+circ_access();
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 $script_php="../circulation/buscar.php";

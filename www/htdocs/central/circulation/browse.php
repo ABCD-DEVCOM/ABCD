@@ -26,6 +26,8 @@
  * == END LICENSE ==
 */
 session_start();
+include_once("inc_access.php");
+circ_access();
 include("../common/get_post.php");
 include ("../config.php");
 include("../lang/dbadmin.php");

@@ -27,6 +27,8 @@
 */
 global $REQUEST_METHOD, $HTTP_POST_VARS, $HTTP_GET_VARS;
 session_start();
+include_once("inc_access.php");
+circ_access();
 include("../common/get_post.php");
 include ("../config.php");
 $fp=file($db_path.$arrHttp["base"]."/".$arrHttp["base"].".fdt");
