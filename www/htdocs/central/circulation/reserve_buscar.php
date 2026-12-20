@@ -32,15 +32,10 @@ include("../common/get_post.php");
 $arrHttp = filter_input_array(INPUT_POST, $arrHttp);
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";//die;
 
-if (!isset($arrHttp["desde"]) or isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva"){
-	session_start();
-	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ; exit;
-	}
-}else{
-	$_SESSION["login"]="WEB";
-	$_SESSION["permiso"]="WEB";
-}
+session_start();
+// Only from Central (the "web" mode of the old OPAC, without login, was removed)
+include_once("inc_access.php");
+circ_access(array("CIRC_LOAN","CIRC_RESERVE"));
 
 $script_php="../circulation/reserve_buscar.php";
 
@@ -55,7 +50,6 @@ include("../lang/dbadmin.php");
 
 include("../lang/admin.php");
 include("../lang/prestamo.php");
-if(isset($arrHttp["DB_PATH"])) $db_path=$arrHttp["DB_PATH"];
 if (isset($arrHttp["desde"]) and $arrHttp["desde"]!="IAH_RESERVA" or !isset($arrHttp["desde"])){
     include("../common/header.php");
 	include("../common/institutional_info.php");
@@ -422,8 +416,6 @@ global $msgstr,$arrHttp,$db_path,$xWxis,$tagisis,$Wxis,$wxisUrl,$lang_db,$Expres
 	<?php
 	if (isset($arrHttp["lang"]))
 		echo "<input type=hidden name=lang value=".$arrHttp["lang"].">\n";
-	if (isset($arrHttp["DB_PATH"]))
-		echo "<input type=hidden name=DB_PATH value=".$arrHttp["DB_PATH"].">\n";
 	if (isset($arrHttp["desde"]))
 		echo "<input type=hidden name=desde value=".$arrHttp["desde"].">\n";
 	if (isset($arrHttp["Opcion"]))

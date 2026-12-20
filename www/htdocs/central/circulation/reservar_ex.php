@@ -1,20 +1,11 @@
 <?php
 include("../common/get_post.php");
 //foreach ($_REQUEST as $var=>$value) echo "$var=$value<br>";
-if (!isset($arrHttp["desde"]) or isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva"){
-
-}
-IF (isset($arrHttp["vienede"]) and $arrHttp["vienede"]=="ABCD") {
-	$session["login"]="WEB";
-	$session["permiso"]="WEB";
-}else{
-	session_start();
-	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ; exit;
-	}
-}
+session_start();
+// Only from Central (the "web" mode of the old OPAC, without login, was removed)
+include_once("inc_access.php");
+circ_access(array("CIRC_LOAN","CIRC_RESERVE"));
 if (!isset($desde_opac)) include("../config.php");
-if (isset($Actual_path))  $db_path=$Actual_path ;
 
 
 
