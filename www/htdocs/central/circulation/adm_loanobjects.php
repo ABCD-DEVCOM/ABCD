@@ -27,6 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -482,7 +483,8 @@ foreach  ($type_items as $var=>$value){
 	function Redraw_Table(){
 		Editar="N"   //PARA DARLE OTRO SENTIDO AL BOTÓN REGRESAR
     	elem = document.getElementById("type_e");
-    	html='<table class="table striped">';
+    	// Many columns: the table scrolls inside the page, the first column stays visible
+    	html='<div class="policy-scroll"><table class="table striped policy-table"><tr>';
     	for (var c in RT_A){
     		html+= "<th>"+RT_A[c]+"</th>"
     	}
@@ -497,7 +499,7 @@ foreach  ($type_items as $var=>$value){
 
 		    		switch (c){
 		    			case "0":
-		    				html+="<td colspan=2 width='300'>"
+		    				html+="<td colspan=2 class='policy-first'>"
 		    				html+="<a  class='bt bt-green bt-sm bt-block' href=javascript:Editar_Tabla("+i+")>"+TI[cell[c]]+" ("+cell[c]+")"
 		    				break
 		    			case "1":
@@ -518,7 +520,7 @@ foreach  ($type_items as $var=>$value){
 		    				break
 		  				case "11":
 		    				chk=""
-							if (cell[11]=="Y") chk="Y"
+							if (cell[11]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break
 						case "5":
@@ -530,27 +532,27 @@ foreach  ($type_items as $var=>$value){
 		    				break
 		  				case "11":
 							chk=""
-							if (cell[11]=="Y") chk="Y"
+							if (cell[11]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break;
 						case "12":
 							chk=""
-							if (cell[12]=="Y") chk="Y"
+							if (cell[12]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break;
 						case "13":
 							chk=""
-							if (cell[13]=="Y") chk="Y"
+							if (cell[13]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break
 						case "14":
 							chk=""
-							if (cell[14]=="Y") chk="Y"
+							if (cell[14]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break
 						case "17":
 							chk=""
-							if (cell[17]=="Y") chk="Y"
+							if (cell[17]=="Y") chk="<i class='fas fa-check' title='Y'></i>"
 						    html+="<td>"+chk+"</td>"
 						    break
 		    		}
@@ -562,7 +564,7 @@ foreach  ($type_items as $var=>$value){
 			html+="</a></td>"
 	    	html+="</tr>"
 	  	}
-    	elem.innerHTML = html+"</table>"
+    	elem.innerHTML = html+"</table></div>"
     	elem = document.getElementById("acciones");
         html="<a class='bt bt-blue' href=javascript:Enviar()><i class='far fa-save'></i> <?php echo $msgstr["update"]?></a>&nbsp; &nbsp; &nbsp; &nbsp;"
     	html+="<a class='bt bt-gray' href=configure_menu.php?encabezado=s><i class='fas fa-times'></i> <?php echo $msgstr["cancel"]?></a></td></tr>"
@@ -711,8 +713,16 @@ include("../common/institutional_info.php");
 		include "../common/inc_div-helper.php";
 		?>
 
-		<div class="middle form">
-			<div class="formContent">
+		<?php echo circ_config_open(); ?>
+<style>
+.policy-scroll { overflow-x: auto; max-width: 100%; margin-top: 10px; }
+.policy-table { font-size: 13px; border-collapse: separate; border-spacing: 0; }
+.policy-table th { font-size: 12px; line-height: 1.2; vertical-align: bottom; padding: 4px 6px; min-width: 3.5em; }
+.policy-table td { padding: 4px 6px; text-align: center; white-space: nowrap; }
+.policy-table .policy-first { position: sticky; left: 0; z-index: 1; background: inherit; min-width: 170px; max-width: 220px; white-space: normal; }
+.policy-table .policy-first .bt { font-size: 12px; padding: 4px 6px; }
+.policy-table .fa-check { color: #15803d; }
+</style>
 
     		<form name="forma1">
   				<a class="bt bt-blue" href="javascript:NuevoTipo()" ><i class="fas fa-plus"></i> <?php echo $msgstr["crear"]?></a>

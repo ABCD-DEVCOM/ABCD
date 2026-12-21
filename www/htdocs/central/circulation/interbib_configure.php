@@ -27,6 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"), true);
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -121,9 +122,8 @@ if (isset($_SESSION["permiso"]["CENTRAL_EDHLPSYS"]) or isset($_SESSION["permiso"
 echo "&nbsp; &nbsp; <a href=http://abcdwiki.net/wiki/es/index.php?title=Pr%C3%A9stamo_interbibliotecario target=_blank>abcdwiki.net</a>";
 echo "<font color=white>&nbsp; &nbsp; Script: circulation/sala_configure.php </font>";
 echo "</div>
-		<div class=\"middle form\">
-			<div class=\"formContent\"> ";
-echo "<form name=forma1 action=sala_configure.php method=post>\n";
+		".circ_config_open()." ";
+echo "<form name=forma1 action=interbib_configure.php method=post>\n";
 if (isset($arrHttp["actualizar"]) and $arrHttp["actualizar"]=="Y"){
 	Actualizar();
 }else{

@@ -2,6 +2,7 @@
 
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -34,8 +35,7 @@ include("../common/institutional_info.php");
 	</div>
 	<div class="spacer">&#160;</div>
 </div>
-	<div class="middle form">
-			<div class="formContent">
+	<?php echo circ_config_open(); ?>
 
 <?php			
 $archivo=$db_path."circulation/def/".$_SESSION["lang"]."/typeofitems.tab";

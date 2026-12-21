@@ -1,6 +1,7 @@
 <?php
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array(), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -54,8 +55,7 @@ fclose($fp);
 <?php include "../common/inc_div-helper.php"; ?>
 
 
-<div class="middle form">
-	<div class="formContent">
+<?php echo circ_config_open(); ?>
 
 	<h3><?php echo $msgstr["receipts"];?></h3>
 	<form name=receipts action=receipts_ex.php method=post onsubmit="return false">

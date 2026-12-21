@@ -6,6 +6,7 @@
 
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php"); exit;
@@ -67,8 +68,7 @@ if (isset($_GET['msg']) && $_GET['msg'] == 'success') {
 }
 ?>
 
-<div class="middle form">
-	<div class="formContent">
+<?php echo circ_config_open(); ?>
 		<br>
 		<a class="bt bt-blue mb-2" href="javascript:void(0)" onclick="addEmptyRow('fstBody', 'rowTemplate', 'BEFORE')">
 			<i class="fas fa-plus"></i> <?php echo $msgstr["addrowbef"] ?>

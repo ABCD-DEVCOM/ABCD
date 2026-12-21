@@ -27,6 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -167,8 +168,7 @@ include("../common/institutional_info.php");
 include "../common/inc_div-helper.php";
 ?>
 
-		<div class="middle form">
-			<div class="formContent">
+		<?php echo circ_config_open(); ?>
 
 <?php
 $object_db=$arrHttp["base"];
