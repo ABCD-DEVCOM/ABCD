@@ -19,10 +19,13 @@
  *  2026-12-01 rogercgui Moved from myabcd/inc/loans.php (OPAC themes, part 6b)
  *  2026-12-21 rogercgui Title first, empty message, unused form and Library
  *                       column removed (the loans databases have no library).
+ *  2026-12-21 rogercgui Renewal button only with WEBRENOVATION=Y and for loans of
+ *                       the trans database (not for items of loan plugins).
  * -------------------------------------------------------------------------
  */
 
 $no_date = "<span class='text-danger'>" . $msgstr["datenull"] . "</span>";
+$can_renew = strtoupper(trim((string) ($GLOBALS['opac_gdef']['WEBRENOVATION'] ?? ''))) === 'Y';
 ?>
 <?php if (empty($loans)) { ?>
 	<p class="text-muted mb-0"><?php echo $msgstr["account_no_loans"] ?? "No loans."; ?></p>
@@ -49,11 +52,13 @@ $no_date = "<span class='text-danger'>" . $msgstr["datenull"] . "</span>";
 					<td><?php echo $loan['start'] ?? $no_date; ?></td>
 					<td><strong><?php echo $loan['end'] ?? $no_date; ?></strong></td>
 					<td>
+						<?php if ($can_renew && ctype_digit((string) $loan['record_id'])) { ?>
 						<input type="hidden" id="loanidh<?php echo $id; ?>" value="<?php echo htmlspecialchars((string) $loan['record_id']); ?>">
 						<input type="hidden" id="copytypeh<?php echo $id; ?>" value="<?php echo htmlspecialchars((string) $loan['object_category']); ?>">
 						<button type="button" class="btn btn-primary btn-sm" onclick="ExecutarRenovacao('<?php echo $id; ?>')">
 							<?php echo $msgstr["makerenewal"]; ?>
 						</button>
+						<?php } ?>
 					</td>
 				</tr>
 			<?php } ?>

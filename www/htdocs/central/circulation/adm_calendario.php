@@ -6,6 +6,9 @@
  * @author:    Guilda Ascencio
  * @since:     20091203
  * @version:   2.2
+ *
+ * CHANGE LOG:
+ * 2026-12-21 rogercgui Title of the page: Calendar (was Borrower type).
 */
 
 session_start();
@@ -71,7 +74,7 @@ include("../common/institutional_info.php");
 ?>
 <div class="sectionInfo">
 	<div class="breadcrumb">
-    <?php echo $msgstr["typeofusers"];?>
+    <?php echo $msgstr["calendar"];?>
 	</div>
 	<div class="actions">
 <?php

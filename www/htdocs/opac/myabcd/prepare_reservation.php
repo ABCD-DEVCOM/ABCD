@@ -9,39 +9,33 @@
  * 2026-12-21 rogercgui Same checks as Central; no record is written here
  *            (the old availability check created an empty reserve record).
  * 2026-12-21 rogercgui Errors carry the title too (reserve of several selected titles).
+ * 2026-12-21 rogercgui Comments and messages in English.
  */
 
 global $lang;
 
 
-// --- 1. CONFIGURAÇÃO E AUTENTICAÇÃO ---
+// --- 1. Configuration and session (myabcd_services.php starts the session) ---
+include_once("myabcd_services.php");
 
-// REMOVIDO: Bloco if (session_status() ...) e session_start() removidos daqui.
-
-// (myabcd_services.php é incluído e os includes DENTRO dele agora funcionam)
-include_once("myabcd_services.php"); // Este arquivo agora é o primeiro e controla a sessão.
-
-// 1. Verifica se um idioma foi passado na URL (ex: ?lang=en)
+// Language of the request (?lang=en) has priority over the session
 if (isset($_REQUEST["lang"]) && !empty($_REQUEST["lang"])) {
 
-    // Se sim, este idioma tem PRIORIDADE.
     $lang = $_REQUEST["lang"];
-    $_SESSION["lang"] = $lang; // Atualiza a sessão para o futuro
+    $_SESSION["lang"] = $lang;
 
 } elseif (isset($_SESSION["lang"])) {
 
-    // 2. Se não veio na URL, usa o que já estava na sessão
     $lang = $_SESSION["lang"];
 }
 
 header('Content-Type: application/json; charset=UTF-8');
 
-// --- 2. VERIFICAR LOGIN ---
-// Agora $_SESSION['user_id'] será lido da sessão correta (OPAC_SESSION_ID)
+// --- 2. Login ---
 if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
 
     $login_button = '<a class="nav-link text-dark custom-top-link mx-2" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
-            <i class="fas fa-sign-in-alt"></i>' . ($msgstr['front_login'] ?? 'Entrar') .
+            <i class="fas fa-sign-in-alt"></i>' . ($msgstr['front_login'] ?? 'Login') .
         '</a>';
     $message_html = '<div class="mb-2">' .
         ($msgstr['err_not_logged_in'] ?? 'You are not logged in. Please log in to continue.') .
@@ -55,8 +49,8 @@ if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
     exit;
 }
 
-// --- 3. INÍCIO DA VALIDAÇÃO (SE ESTIVER LOGADO) ---
-$response = ['status' => 'error', 'message' => 'Erro desconhecido.'];
+// --- 3. Checks of the reserve ---
+$response = ['status' => 'error', 'message' => opac_reserve_message("notreserved")];
 
 try {
     $user_id = $_SESSION['user_id'];
@@ -65,11 +59,10 @@ try {
     $item_base = isset($_GET['base']) ? trim((string) $_GET['base']) : '';
 
     if (empty($item_mfn)) {
-        throw new Exception($msgstr["err_mfn_not_provided"] ?? "MFN do item não fornecido.");
+        throw new Exception($msgstr["err_mfn_not_provided"] ?? "Item not found.");
     }
 
-    // --- 4. CHAMA A FUNÇÃO DE VERIFICAÇÃO CENTRAL ---
-    // (Esta função faz TODAS as 5 validações e retorna os dados do item)
+    // Same checks as Central (myabcd_services.php, central/circulation/inc_reserve.php)
     $item_data = opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base);
 
     // Data of the confirmation modal (escaped: the modal shows it as HTML)
@@ -94,6 +87,6 @@ try {
 }
 
 
-// --- 5. RETORNO JSON ---
+// --- 4. JSON ---
 echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 exit;

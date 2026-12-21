@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file:      adm_form_locales.php
+ * @desc:      Currency, default fine, working days and working hours (locales.tab)
+ *
+ * CHANGE LOG:
+ * 2026-12-21 rogercgui Currency list no longer prints "Array" (Array to string conversion); falls back to the English currencies.tab.
+ */
 session_start();
 include_once("inc_access.php");
 include_once("inc_config_menu.php");
@@ -295,21 +302,19 @@ include("../common/institutional_info.php");
 	//Function Displays currencies.tab
 	function currencies() {
 	    global $msgstr,$db_path, $locales;
-	    if (file_exists($db_path."/circulation/def/".$_SESSION["lang"]."/currencies.tab")){
-	            $fp = file($db_path."/circulation/def/".$_SESSION["lang"]."/currencies.tab");
-	            echo $fp;
-	       } else {
-	           if (file_exists($db_path."/circulation/def/en/currencies.tab"))
-	           $fp = file($db_path."/circulation/def/".$_REQUEST['lang']."/currencies.tab");
-	        echo $fp;
-	       }
-	    if (isset($fp)){
+	    $fp = null;
+	    if (file_exists($db_path."circulation/def/".$_SESSION["lang"]."/currencies.tab")){
+	        $fp = file($db_path."circulation/def/".$_SESSION["lang"]."/currencies.tab");
+	    } elseif (file_exists($db_path."circulation/def/en/currencies.tab")) {
+	        $fp = file($db_path."circulation/def/en/currencies.tab");
+	    }
+	    if (is_array($fp)){
 	        echo '<option value="">'.$msgstr["select"].'</option>';
 	        foreach ($fp as $value){
 	            if (trim($value)!=""){
 	                $pp=explode('|',$value);
 
-	                $ver_sortkey=$locales["currency"];
+	                $ver_sortkey=$locales["currency"] ?? "";
 
 	               if (trim($pp[0]) == $ver_sortkey) {
 	                   $selected = 'selected';

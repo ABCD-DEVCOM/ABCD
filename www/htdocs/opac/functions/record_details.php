@@ -14,6 +14,7 @@
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from get_record_details.php and ToolButtons.php
  *                       (OPAC themes, part 5: record detail and selection)
+ *  2026-12-21 rogercgui Reserve button only with WEBRESERVATION=Y.
  * -------------------------------------------------------------------------
  */
 
@@ -239,6 +240,10 @@ function opac_record_toolbar_data(string $db_path, string $base, string $lang, $
                 break;
             case 'reserve':
             case 'reserve_one':
+                // Only when the web reservations are on (opac.def WEBRESERVATION=Y)
+                if (strtoupper(trim((string) ($GLOBALS['opac_gdef']['WEBRESERVATION'] ?? ''))) !== 'Y') {
+                    continue 2;
+                }
                 $kind = 'reserve';
                 break;
             case 'permalink':

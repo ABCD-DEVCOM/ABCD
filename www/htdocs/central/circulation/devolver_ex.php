@@ -14,6 +14,7 @@
  * 2026-04-04 rogercgui added a check to ensure that the function ReservesAssign never returns NULL, which can cause 'Undefined variable' errors in the calling code. Now it returns an array with empty strings if there are no reservations to assign.
  * 2026-12-21 rogercgui Reserves in the queue are served on return whatever the saved policy says; pickup days from policy column 18 (was never read); notice e-mail to the reader (circ_reserve_notice).
  * 2026-12-21 rogercgui Event hook circulation_reserve_assigned when a returned copy goes to a reader of the queue.
+ * 2026-12-21 rogercgui Overdue returns call Sanciones also when the Fine column is empty and the Currency page has a default fine; loans without v400 use the policy saved in v85.
  */
 
 function compareDate_ex($FechaP)
@@ -208,6 +209,9 @@ foreach ($items as $num_inv) {
 			$ppres = "";
 			if ($p[10] != "")
 				$ppres = $p[10];
+			// Older loans have no v400: use the policy row saved in v85
+			if ($ppres == "" and isset($p[14]) and trim($p[14]) != "")
+				$ppres = trim($p[14]);
 			$ncontrol = $p[12];
 			$bd = $p[13];
 			$politica_este = explode('|', $p[14]);
@@ -249,6 +253,7 @@ foreach ($items as $num_inv) {
 			if (trim($espera_renovacion) == "") $espera_renovacion = 2;
 			if (isset($p[3])) $lapso = $p[3];
 			if (isset($p[5])) $unidad = $p[5];
+			$u_multa = ""; $u_multa_r = ""; $u_suspension = ""; $u_suspension_r = "";
 			if (isset($p[7])) $u_multa = $p[7];
 			if (isset($p[8])) $u_multa_r = $p[8];
 			if (isset($p[9])) $u_suspension = $p[9];
@@ -310,7 +315,8 @@ foreach ($items as $num_inv) {
 						if ($u_multa_r > 0)
 						$u_multa = $u_multa_r;
 				}
-				if ($u_multa > 0 or $u_suspension > 0) {
+				// An empty Fine column takes the default fine of the Currency page (see Sanciones)
+				if ($u_multa > 0 or $u_suspension > 0 or (trim((string) $u_multa) == "" and (float) str_replace(",", ".", (string) ($locales["fine"] ?? "")) > 0)) {
 					if ($atraso < 0) {
 						$atraso_calc = DiasVencimiento($fecha_d);
 						if ($CALENDAR_S == "Y") {

@@ -16,6 +16,7 @@
  *  2026-12-02 rogercgui opac_theme_switch_data(): theme selector of the top bar
  *  2026-12-03 rogercgui opac_theme_preview_data(): bar of the theme preview (administrators)
  *  2026-12-03 rogercgui opac_footer_data(): icons of more social networks
+ *  2026-12-21 rogercgui opac_user_first_name(): falls back to the whole name or the user code (the top bar showed "Hello," alone)
  * -------------------------------------------------------------------------
  */
 
@@ -131,9 +132,12 @@ function opac_user_first_name(): string
     if (empty($_SESSION['user_id'])) {
         return '';
     }
-    $user_name = (string) ($_SESSION['user_name'] ?? '');
+    $user_name = trim((string) ($_SESSION['user_name'] ?? ''));
     $parts = explode(",", $user_name);
-    return isset($parts[1]) ? trim($parts[1]) : $user_name;
+    $first = isset($parts[1]) ? trim($parts[1]) : $user_name;
+    if ($first === '') $first = trim($parts[0]);
+    // No name in the users database: show the user code
+    return $first !== '' ? $first : (string) $_SESSION['user_id'];
 }
 
 /**
