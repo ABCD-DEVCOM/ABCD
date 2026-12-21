@@ -375,3 +375,6 @@ workingdays=Días laborables
 workinghours=Horas laborables
 yareservado=Ud. ya tiene una reserva de este título o item
 yes=Si
+item_search_ph=Número de inventario o palabras del título
+user_search_ph=Código o inicio del nombre
+search_noresults=No se encontró nada

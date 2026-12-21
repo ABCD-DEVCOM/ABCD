@@ -300,7 +300,7 @@ if (file_exists($db_path."loans.dat")){
 
 	<h4 for="searchExpr"><?php echo $msgstr["usercode"]?></h4>
 	<div class="w-10">
-			<button type="button" name="list" title="<?php echo $msgstr["list"]?>" class="bt-blue col-2 p-2 m-0" onclick="javascript:AbrirIndice('U',document.inventorysearch.usuario)"/><i class="fa fa-search"></i> </button>
+			<button type="button" name="list" title="<?php echo $msgstr["list"]?>" class="bt-blue col-2 p-2 m-0" onclick="javascript:LoanSearchToggleUser()"/><i class="fa fa-search"></i> </button>
 			<input type="text" class="col-7 p-2 m-0" name="usuario" id="usuario" 
 			<?php
 			if (isset($arrHttp["usuario"]) and $arrHttp["usuario"]!="")
@@ -310,10 +310,18 @@ if (file_exists($db_path."loans.dat")){
 
 			<button type="button" name="buscar" title="Pesquisar" class="bt-green col-2 p-2  m-0" onclick="javascript:EnviarForma_status('U')"><i class="fas fa-arrow-right"></i></button>
 	</div>
+	<div id="user_search_box" class="loan-search w-10" hidden>
+		<i class="fas fa-search loan-search-icon"></i><input type="search" id="user_search" class="w-10" autocomplete="off" placeholder="<?php echo htmlspecialchars($msgstr["user_search_ph"] ?? "", ENT_QUOTES, $content_charset ?? "UTF-8")?>">
+		<ul id="user_search_list" class="loan-search-list" role="listbox" hidden></ul>
+	</div>
 	
 
 	<h4 for="searchExpr"><?php echo $msgstr["inventory"];?></h4>
 	<div class="w-10">
+	    <div class="loan-search w-10">
+	    	<i class="fas fa-search loan-search-icon"></i><input type="search" id="item_search" class="w-10" autocomplete="off" placeholder="<?php echo htmlspecialchars($msgstr["item_search_ph"] ?? "", ENT_QUOTES, $content_charset ?? "UTF-8")?>">
+	    	<ul id="item_search_list" class="loan-search-list" role="listbox" hidden></ul>
+	    </div>
 		
 		<?php 
 		if (isset($LOAN_POLICY) and $LOAN_POLICY=="BY_USER"  ){
@@ -326,7 +334,6 @@ if (file_exists($db_path."loans.dat")){
 	 		<?php  
 			}
 			?>
-	    <button type="button" name="list" title="<?php echo $msgstr["list"];?>" class="bt-block w-10 bt-blue" onclick="javascript:AbrirIndice('<?php if ($sel_base=="S") echo "S"; else echo "I";?>',document.inventorysearch.inventory_sel);return false"/><i class="fa fa-search"></i> <?php echo $msgstr["list"];?></button>
 
 	</div>
 
@@ -372,6 +379,30 @@ if (isset($ASK_LPN) AND $ASK_LPN=="Y"){
 </form>
 
 	</div>
+<?php
+// Search boxes of copies and users (item_search.php)
+$loan_search_texts = array();
+foreach (array("none" => "search_noresults", "loaned" => "loaned") as $k => $key) {
+	$t = (string) ($msgstr[$key] ?? "");
+	$loan_search_texts[$k] = mb_check_encoding($t, "UTF-8") ? $t : mb_convert_encoding($t, "UTF-8", "ISO-8859-1");
+}
+?>
+<style>
+.loan-search { position: relative; margin: 4px 0 8px; }
+.loan-search input[type=search] { padding: 7px 8px 7px 30px; box-sizing: border-box; border: 1px solid #6b7c93 !important; border-radius: 4px; background: #fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.08); }
+.loan-search input[type=search]:focus { outline: 2px solid #3b82f6; outline-offset: 0; }
+.loan-search-icon { position: absolute; left: 10px; top: 11px; color: #6b7c93; pointer-events: none; }
+.loan-search-list li.searching { color: #888; cursor: default; }
+.loan-search-list { position: absolute; z-index: 20; left: 0; width: max(100%, 560px); max-height: 320px; overflow-y: auto; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #9aa; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+.loan-search-list li { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #eee; font-size: 13px; }
+.loan-search-list li strong { display: inline-block; min-width: 4em; }
+.loan-search-list li.active { background: #dbeafe; }
+.loan-search-list li.disabled { color: #888; cursor: not-allowed; }
+.loan-search-list li.empty { color: #888; cursor: default; }
+.loan-search-list .badge { margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #fde68a; color: #7c4a03; font-size: 11px; }
+</style>
+<script src="loan_search.js"></script>
+<script>LoanSearchInit(<?php echo json_encode($loan_search_texts)?>);</script>
 
 <?php
 

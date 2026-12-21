@@ -389,3 +389,6 @@ click_set=Clique aqui para configurar
 set_decimal=Configure as casas decimais da moeda.
 set_fractional=Configure as casas o separador da parte fracionária.
 
+item_search_ph=Número de registro ou palavras do título
+user_search_ph=Código ou início do nome
+search_noresults=Nada encontrado
