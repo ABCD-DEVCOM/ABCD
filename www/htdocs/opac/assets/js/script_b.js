@@ -2,6 +2,7 @@
 20210604 gascensio Added CruzarABCD
 20251210 rogercgui Reescreveu a função SendTo para melhorar a lógica de popup e submissão de formulários, além de adicionar suporte para seleção de formato no modal.
 20261204 rogercgui Removed Presentacion() and the image gallery of slide_integrada.php (replaced by the Featured slides section of the home page)
+20261221 rogercgui ReserveSelection()/ReserveFromCookie(): reserve of several selected titles in one modal (was the old EmpWeb reserve page); ShowHide() without the old reserve form
 */
 accion=""
 
@@ -662,31 +663,19 @@ function SendTo(Accion, Data) {
 			break;
 
 		case 'reserve':
-		case 'reserve_one': // Captura os dois
-			// Lógica recuperada da função antiga
+		case 'reserve_one':
 			if (typeof WEBRESERVATION !== 'undefined' && WEBRESERVATION !== "Y") {
 				alert(msgstr["reserv_no"]);
 				return;
 			}
 			if (isSingleRecordAction && base && mfn) {
-				// Chama a função que abre o modal de DETALHES
+				// One record: confirmation modal with the place in the queue
 				ExecutarReserva(base, mfn);
-				console.log("SendTo (Reserva Individual):", Accion, base, mfn);
 			} else {
-				// Se for uma ação em múltiplos (cookie), não podemos abrir um modal só
-				// Por enquanto, disparamos o fluxo antigo de submissão
-				// (Podemos melhorar isso depois)
-				if (!document.buscar) {
-					console.error("SendTo: Formulário 'document.buscar' não encontrado.");
-					return;
-				}
-				document.buscar.action = "index.php"; // (Ou buscar_integrada.php, como estava antes)
-				document.buscar.Accion.value = Accion;
-				document.buscar.cookie.value = cookieData;
-				document.buscar.submit();
+				// Several records (selection cookie): one modal for all of them
+				ReserveFromCookie(cookieData);
 			}
 			break;
-		// Propositalmente continua para o 'default' para submeter o form
 
 		case 'email':
 		case 'bookmark': // Ação do seu .tab
@@ -978,99 +967,19 @@ function SolicitarPrestamo(CN,Base,otro){
 }
 
 
-/* =============================================== */
-/* INÍCIO - LÓGICA DO MODAL DE RESERVA (AJAX)      */
-/* =============================================== */
-
-// 1. Função para ABRIR o modal de confirmação
-// (Chamada pelo 'SendTo' quando o usuário está logado)
+// Reserve button of the record toolbar (partials/record/toolbar.php): the server
+// checks the reservation first and the modal shows the place in the queue.
 function abrirModalReserva(base, mfn) {
-	// Same flow as SendTo('reserve'): the server checks the reservation first
-	// and the modal shows the title and the place in the queue before confirming.
 	ExecutarReserva(base, mfn);
 }
 
-// 2. Função para EXECUTAR a reserva (chamada pelo botão "Confirmar" do modal)
-async function executarReserva(button) {
-	const base = button.dataset.base;
-	const mfn = button.dataset.mfn;
 
-	const modalBody = document.getElementById('reserveModalBodyContent');
-	const modalLoading = document.getElementById('reserveModalLoading');
-	const modalFeedback = document.getElementById('reserveModalFeedback');
-	const modalFooter = document.getElementById('reserveModalFooter');
 
-	// Esconde o corpo e o rodapé, mostra o spinner
-	modalBody.style.display = 'none';
-	modalFooter.style.display = 'none';
-	modalLoading.style.display = 'block';
-	modalFeedback.style.display = 'none';
-
-	// Prepara os dados para o 'reserve_action.php'
-	const formData = new FormData();
-	formData.append('base', base);
-	formData.append('mfn', mfn);
-	formData.append('lang', OpacLang); // Assume que 'OpacLang' está definida globalmente
-
-	try {
-		// Chama o "cérebro" PHP via AJAX (fetch)
-		const response = await fetch('myabcd/reserve_action.php', {
-			method: 'POST',
-			body: formData
-		});
-
-		if (!response.ok) {
-			throw new Error(`Erro HTTP: ${response.status}`);
-		}
-
-		const data = await response.json(); // Espera uma resposta JSON
-
-		// Esconde o spinner
-		modalLoading.style.display = 'none';
-
-		// Mostra o feedback
-		let feedbackClass = 'alert alert-danger';
-		if (data.status === 'success') {
-			feedbackClass = 'alert alert-success';
-		}
-
-		modalFeedback.innerHTML = `<div class="${feedbackClass}">${data.message}</div>`;
-		modalFeedback.style.display = 'block';
-
-		// Opcional: Modifica o rodapé para apenas "Fechar"
-		// (Pode adicionar um novo rodapé se quiser)
-
-	} catch (error) {
-		// Erro de rede ou JSON
-		console.error('Erro ao executar reserva:', error);
-		modalLoading.style.display = 'none';
-		modalFeedback.innerHTML = `<div class="alert alert-danger">Erro de comunicação com o servidor.</div>`;
-		modalFeedback.style.display = 'block';
-	}
+function ShowHide(myDiv) {
+	var x = document.getElementById(myDiv);
+	if (!x) return;
+	x.style.display = (x.style.display === "none") ? "block" : "none";
 }
-/* =============================================== */
-/* FIM - LÓGICA DO MODAL DE RESERVA (AJAX)         */
-/* =============================================== */
-
-
-
-  	function ShowHide(myDiv) {
-  		if (myDiv=="myMail"){
-  			document.getElementById("myReserve").style.display="none"
-  		}else{
-  			document.getElementById("myMail").style.display="none"
-  			if (Total_No>=contador){
-  				//alert("<?php echo $msgstr["front_nothing_to_reserve"]?>")
-  				return
-  			}
-  		}
-  		var x = document.getElementById(myDiv);
-  		if (x.style.display === "none") {
-    		x.style.display = "block";
-  		} else {
-    		x.style.display = "none";
-  		}
-	}
 
 /* Clears cookies and returns to the home page */
 function deleteAllCookies() {
@@ -1676,6 +1585,143 @@ function SubmitReservation(base, mfn) {
 
 	// 5. Envia
 	xhr.send(formData);
+}
+
+
+/**
+ * Reserve of several titles at once (selected records): each title is checked
+ * by prepare_reservation.php, the modal lists the result of each one and the
+ * titles that can be reserved are saved by reserve_action.php, one by one.
+ *
+ * @param {Array} items list of [base, mfn]
+ */
+async function ReserveSelection(items) {
+	var modal = document.getElementById('abcdModal');
+	if (!modal || !Array.isArray(items) || items.length === 0) return;
+	var modalTitle = modal.querySelector('.modal-title');
+	var modalLoading = modal.querySelector('.modal-loading-spinner');
+	var modalFeedback = modal.querySelector('.modal-feedback-area');
+	var modalFooter = modal.querySelector('.modal-footer');
+	var esc = function (s) {
+		var d = document.createElement('div');
+		d.textContent = String(s == null ? '' : s);
+		return d.innerHTML;
+	};
+	var ctx = (typeof OpacContext !== 'undefined' && OpacContext !== "") ? OpacContext : '';
+	var closeHtml = '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' + esc(OpacMsgstr.closeBtn || "Fechar") + '</button>';
+
+	modalTitle.textContent = OpacMsgstr.reserveTitle || "Reservar";
+	modalLoading.style.display = 'block';
+	modalFeedback.style.display = 'none';
+	modalFooter.style.display = 'none';
+	bootstrap.Modal.getOrCreateInstance(modal).show();
+
+	// 1. Check each title (the server reads the control number and the title by MFN)
+	var rows = [];
+	for (var i = 0; i < items.length; i++) {
+		var base = String(items[i][0]).replace(/[^A-Za-z0-9_.-]/g, '');
+		var mfn = parseInt(items[i][1], 10) || 0;
+		var row = { base: base, mfn: mfn, ok: false, title: base + ' ' + mfn, text: '' };
+		try {
+			var url = OpacHttpPath + 'myabcd/prepare_reservation.php?base=' + encodeURIComponent(base) + '&mfn=' + mfn + (ctx ? '&ctx=' + encodeURIComponent(ctx) : '');
+			var res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+			var data = await res.json();
+			if (data.status === 'confirmation_required') {
+				row.ok = true;
+				row.title = data.title; // already escaped by the server
+				row.text = data.queue || '';
+			} else if (data.status === 'auth_required') {
+				modalLoading.style.display = 'none';
+				modalFeedback.innerHTML = '<div class="alert alert-warning">' + data.message + '</div>';
+				modalFeedback.style.display = 'block';
+				modalFooter.innerHTML = closeHtml;
+				modalFooter.style.display = 'block';
+				return;
+			} else {
+				if (data.title) row.title = data.title; // escaped by the server
+				row.text = esc(data.message || '');
+			}
+		} catch (e) {
+			row.text = esc(OpacMsgstr.ajaxError || 'Erro de comunicação.');
+		}
+		rows.push(row);
+	}
+
+	var list = function () {
+		var html = '<ul class="list-group mb-3">';
+		rows.forEach(function (r) {
+			var cls = r.done === true ? 'list-group-item-success' : (r.ok ? '' : 'list-group-item-light text-muted');
+			html += '<li class="list-group-item ' + cls + '"><strong>' + r.title + '</strong>'
+				+ (r.text ? '<br><small>' + r.text + '</small>' : '') + '</li>';
+		});
+		return html + '</ul>';
+	};
+	var okRows = rows.filter(function (r) { return r.ok; });
+
+	modalLoading.style.display = 'none';
+	if (okRows.length === 0) {
+		modalFeedback.innerHTML = '<div class="alert alert-warning">' + esc(OpacMsgstr.reserve_selection_none || 'Nenhum título pode ser reservado.') + '</div>' + list();
+		modalFeedback.style.display = 'block';
+		modalFooter.innerHTML = closeHtml;
+		modalFooter.style.display = 'block';
+		return;
+	}
+
+	// 2. Confirmation: list, days the reader can wait and the disclaimer of the selection page
+	var disclaimer = document.getElementById('opacReserveDisclaimer');
+	modalFeedback.innerHTML = '<p>' + esc(OpacMsgstr.reserve_selection_query || OpacMsgstr.reserve_confirm_query || '') + '</p>' + list()
+		+ '<div class="mb-3"><label for="dias_espera_sel" class="form-label">' + esc(OpacMsgstr.reserve_wait_days || 'Posso esperar até (dias):') + '</label>'
+		+ '<input type="number" class="form-control" id="dias_espera_sel" value="30" min="1"></div>'
+		+ (disclaimer ? '<div class="small text-muted">' + disclaimer.innerHTML + '</div>' : '');
+	modalFeedback.style.display = 'block';
+	modalFooter.innerHTML = '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' + esc(OpacMsgstr.front_cancelar || "Cancelar") + '</button>'
+		+ '<button type="button" class="btn btn-primary" id="reserveSelectionConfirm">' + esc(OpacMsgstr.reserve_confirm_button || "Confirmar") + '</button>';
+	modalFooter.style.display = 'block';
+
+	document.getElementById('reserveSelectionConfirm').onclick = async function () {
+		var days = (document.getElementById('dias_espera_sel') || {}).value || '';
+		modalFooter.style.display = 'none';
+		modalFeedback.style.display = 'none';
+		modalLoading.style.display = 'block';
+		var done = 0;
+		for (var j = 0; j < okRows.length; j++) {
+			var r = okRows[j];
+			var fd = new FormData();
+			fd.append('base', r.base);
+			fd.append('mfn', r.mfn);
+			fd.append('dias_espera', days);
+			if (ctx) fd.append('ctx', ctx);
+			try {
+				var res = await fetch(OpacHttpPath + 'myabcd/reserve_action.php', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+				var data = await res.json();
+				r.done = (data.status === 'success');
+				r.text = data.message || '';
+			} catch (e) {
+				r.text = esc(OpacMsgstr.ajaxError || 'Erro de comunicação.');
+			}
+			if (r.done) done++;
+		}
+		modalLoading.style.display = 'none';
+		var summary = (OpacMsgstr.reserve_selection_done || '{ok} / {n}').replace('{ok}', done).replace('{n}', okRows.length);
+		modalFeedback.innerHTML = '<div class="alert ' + (done > 0 ? 'alert-success' : 'alert-danger') + '">' + esc(summary) + '</div>' + list();
+		modalFeedback.style.display = 'block';
+		modalFooter.innerHTML = closeHtml;
+		modalFooter.style.display = 'block';
+	};
+}
+
+/** Reserve of the records of the selection cookie (c_=base_=mfn|...). */
+function ReserveFromCookie(cookieData) {
+	var items = [];
+	String(cookieData || '').split('|').forEach(function (part) {
+		var m = /^c_=([^_]+(?:_[^=]+)?)_=(\d+)$/.exec(part.trim());
+		if (m) items.push([m[1], m[2]]);
+	});
+	if (items.length === 0) {
+		alert(msgstr["sel_reg"]);
+		return;
+	}
+	ReserveSelection(items);
 }
 
 

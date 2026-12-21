@@ -29,6 +29,7 @@
  *  2026-11-30 rogercgui Results HTML moved to the theme (views/results.php, partials/results/).
  *  2026-12-02 rogercgui Search with no term ("$") only with SHOW_ALL_RECORDS=Y in opac.def.
  *  2026-12-04 rogercgui "Other sources" block of the results (external sources, part 4)
+ *  2026-12-21 rogercgui Reserve action goes to the selected records page (the old EmpWeb page myabcd/reserve.php was removed).
  *  2026-06-17 rogercgui Final corrections and code cleanup after testing with various databases and configurations. This includes fixing edge cases in relevance calculation, ensuring proper encoding handling, and improving the robustness of the format selection logic.
  * -------------------------------------------------------------------------
  */
@@ -65,9 +66,10 @@ if (isset($_REQUEST['Accion']) && !empty($_REQUEST['Accion'])) {
 				header('Location: ' . $url_origem . $separator . 'login_error=2');
 				exit;
 			} else {
-				// YES, YOU ARE LOGGED IN.
+				// YES, YOU ARE LOGGED IN: the selected records page has the reserve button
 				$cookie_data = isset($_REQUEST['cookie']) ? $_REQUEST['cookie'] : '';
-				header('Location: myabcd/reserve.php?lang=' . $lang . '&cookie=' . urlencode($cookie_data));
+				$lang_req = preg_replace('/[^A-Za-z_-]/', '', (string) ($_REQUEST['lang'] ?? ''));
+				header('Location: index.php?lang=' . $lang_req . '&cookie=' . urlencode($cookie_data));
 				exit;
 			}
 			break;

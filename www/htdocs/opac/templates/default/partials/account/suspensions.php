@@ -6,55 +6,38 @@
  *  https://github.com/ABCD-DEVCOM/ABCD
  * -------------------------------------------------------------------------
  *  Script:   templates/default/partials/account/suspensions.php
- *  Purpose:  User area: active suspensions. Not shown by views/my_account.php
- *            (as before); a theme can add it with
- *            render_template('partials/account/suspensions.php', ['suspensions' => $suspensions]).
+ *  Purpose:  User area: active suspensions (card of views/my_account.php,
+ *            shown only when there are suspensions).
  *
  *  Variables:
- *    $suspensions   start, end ("Y-m-d H:i:s" or null), days, obs, location
+ *    $suspensions   start, end ("Y-m-d H:i:s" or null), days, obs
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from myabcd/inc/suspensions.php (OPAC themes, part 6b)
+ *  2026-12-21 rogercgui Shown in its own card of views/my_account.php; Library column removed.
  * -------------------------------------------------------------------------
  */
 
-$no_date = "<font color='red'>" . $msgstr["datenull"] . "</font>";
+$no_date = "<span class='text-danger'>" . $msgstr["datenull"] . "</span>";
 ?>
 <?php if (!empty($suspensions)) { ?>
-
-	<h3 id="suspensions">
-		<?php echo $msgstr["activesuspensions"]; ?>
-		<span class="badge bg-warning">
-			<?php echo count($suspensions); ?>
-		</span>
-	</h3>
-
-	<input type="hidden" id="suspensionst" name="suspensionst" value="<?php echo count($suspensions); ?>" />
-
-
-	<div class="card mb-5 table-responsive">
+	<div class="table-responsive">
 		<table class="table table-striped">
 			<tr>
 				<th><?php echo $msgstr["from"]; ?></th>
 				<th><?php echo $msgstr["to"]; ?></th>
 				<th><?php echo $msgstr["duration"]; ?></th>
 				<th><?php echo $msgstr["cause"]; ?></th>
-				<th><?php echo $msgstr["library"]; ?></th>
 			</tr>
-
 			<?php foreach ($suspensions as $suspension) { ?>
-
 				<tr>
 					<td><?php echo $suspension['start'] ?? $no_date; ?></td>
 					<td><?php echo $suspension['end'] ?? $no_date; ?></td>
-					<td><?php echo $suspension['days'] . " " . $msgstr["days"]; ?></td>
+					<td><?php echo $suspension['days'] !== "" ? $suspension['days'] . " " . $msgstr["days"] : ""; ?></td>
 					<td><?php echo $suspension['obs']; ?></td>
-					<td><?php echo $suspension['location']; ?></td>
 				</tr>
-
 			<?php } ?>
 		</table>
 	</div>
-
 <?php } ?>

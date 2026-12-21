@@ -18,9 +18,26 @@
  *            notice e-mail of an assigned reserve (circ_reserve_notice).
  * 2026-12-21 rogercgui Checks of the user and of the title shared with the OPAC
  *            (circ_reserve_user_state, circ_reserve_check), cancel, list of a user.
+ * 2026-12-21 rogercgui Hooks for loan plugins: filter circulation_reserve_check and the
+ *            events circulation_reserve_created/_cancelled/_assigned/_expired.
+ *
+ * Hooks (central/common/hooks.php), for plugins that keep loans elsewhere
+ * (for example a relational database):
+ *   filter circulation_reserve_check ($error, $context): "" allows the reserve,
+ *          a message key blocks it; context user, state, base, cn, opac.
+ *   events circulation_reserve_created  (user, user_type, base, cn, operator)
+ *          circulation_reserve_cancelled (mfn, user, operator)
+ *          circulation_reserve_assigned  (mfn, base, cn, until, operator)
+ *          circulation_reserve_expired   (mfn, base, cn, operator)
  */
 include_once(__DIR__ . "/inc_access.php");
 include_once(__DIR__ . "/inc_search.php");
+
+/** Fires an event hook of the reserves, when the hook system is loaded. */
+function circ_reserve_event(string $hook, array $context): void
+{
+	if (function_exists("abcd_do_action")) abcd_do_action($hook, $context);
+}
 
 /** Catalog databases whose titles can be reserved: the same as the loans. */
 function circ_reserve_catalogs(): array
@@ -244,6 +261,18 @@ function circ_reserve_user_state(string $user): ?array
  */
 function circ_reserve_check(string $user, array $state, string $base, string $cn, bool $opac = false): string
 {
+	$error = circ_reserve_check_rules($user, $state, $base, $cn, $opac);
+	// Loan plugins may block a reserve, or allow one that the rules of ABCD refuse
+	if (function_exists("abcd_run_hook")) {
+		$error = (string) abcd_run_hook("circulation_reserve_check", $error,
+			array("user" => $user, "state" => $state, "base" => $base, "cn" => $cn, "opac" => $opac));
+	}
+	return $error;
+}
+
+/** Rules of ABCD for a reserve (circ_reserve_check() without the hook). */
+function circ_reserve_check_rules(string $user, array $state, string $base, string $cn, bool $opac): string
+{
 	if ($state["suspensions"] > 0 or $state["fines"] > 0) return "pending_sanctions";
 	if ($state["overdue"] > 0) return "useroverdued";
 	if ($state["expiry"] != "" and $state["expiry"] < date("Ymd")) return "limituserdate";
@@ -346,7 +375,9 @@ function circ_reserve_cancel(int $mfn, string $user, string $operator): bool
 	$contenido = array();
 	include(__DIR__ . "/../common/wxis_llamar.php");
 	$rows = circ_reserve_read_mfn("reserve", $mfn, "v1,'|'/");
-	return count($rows) > 0 and trim(explode("|", $rows[0])[0]) == "1";
+	$ok = count($rows) > 0 and trim(explode("|", $rows[0])[0]) == "1";
+	if ($ok) circ_reserve_event("circulation_reserve_cancelled", array("mfn" => $mfn, "user" => $user, "operator" => $clean));
+	return $ok;
 }
 
 /**
@@ -383,7 +414,10 @@ function circ_reserve_create(string $user, string $type_user, string $base, stri
 	$contenido = array();
 	include(__DIR__ . "/../common/wxis_llamar.php");
 	foreach ($contenido as $line) {
-		if (strpos($line, $cn) !== false) return true;
+		if (strpos($line, $cn) !== false) {
+			circ_reserve_event("circulation_reserve_created", array("user" => $user, "user_type" => $type_user, "base" => $base, "cn" => $cn, "operator" => $login));
+			return true;
+		}
 	}
 	return false;
 }
@@ -441,6 +475,7 @@ function circ_reserve_assign_next(string $base, string $cn, string $operator): i
 	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=" . urlencode($clean) . "&Mfn=" . $mfn . "&ValorCapturado=" . urlencode($ValorCapturado);
 	$contenido = array();
 	include(__DIR__ . "/../common/wxis_llamar.php");
+	circ_reserve_event("circulation_reserve_assigned", array("mfn" => $mfn, "base" => $base, "cn" => $cn, "until" => $until, "operator" => $clean));
 	return $mfn;
 }
 
@@ -469,6 +504,7 @@ function circ_reserve_expire(string $operator = "AUTO"): array
 		$contenido = array();
 		include(__DIR__ . "/../common/wxis_llamar.php");
 		$done["expired"][] = $mfn;
+		circ_reserve_event("circulation_reserve_expired", array("mfn" => $mfn, "base" => strtolower(trim($v[3])), "cn" => trim($v[4]), "operator" => $clean));
 		$titles[strtolower(trim($v[3])) . "|" . trim($v[4])] = true;
 	}
 	foreach (array_keys($titles) as $t) {

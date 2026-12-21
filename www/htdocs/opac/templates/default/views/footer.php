@@ -16,6 +16,7 @@
  *  2026-02-15 rogercgui Added support for a customizable HTML description in the footer.
  *  2026-09-29 rogercgui Added a hook for additional footer content if the function exists.
  *  2026-11-29 rogercgui footer.info/side_bar.info read by the engine (opac_footer_data()); modals and scripts moved to partials.
+ *  2026-12-21 rogercgui Unused reserve confirmation modal removed (reserves use #abcdModal).
  * -------------------------------------------------------------------------
  */
 ?>
@@ -81,7 +82,6 @@ $footer = opac_footer_data($db_path, $lang);
 <?php
 // Modals used by the results, record details, reservations and login.
 include get_template_file("partials/modals/record_detail.php");
-include get_template_file("partials/modals/reserve_confirm.php");
 include get_template_file("partials/modals/processing.php");
 include get_template_file("partials/modals/permalink.php");
 if (opac_show_login_modal()) {

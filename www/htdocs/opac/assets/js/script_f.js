@@ -22,21 +22,6 @@ function BuscarIntegrada(base, modo, Opcion, Expresion, Coleccion, titulo_c, res
 }
 
 
-function EnviarReserva() {
-	hayerror = 0
-	document.enviarreserva.items_por_reservar.value = items_por_reservar;
-	if (Trim(document.enviarreserva.usuario.value) == '') {
-		hayerror = 1
-	}
-
-	if (hayerror == 1) {
-		return false
-	} else {
-		document.enviarreserva.submit()
-	}
-}
-
-
 function validateForm() {
 	return true; // Allow submission
 }

@@ -15,6 +15,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from myabcd/inc/user.php (OPAC themes, part 6b)
+ *  2026-12-21 rogercgui "Change pic" link removed (it led nowhere); icon when there is no photo.
  * -------------------------------------------------------------------------
  */
 ?>
@@ -27,8 +28,11 @@
 		<tr>
 			<td rowspan="4" width="150">
 				<figure class="figure">
-					<img width="150" src="../viewer/show_image.php?image=/images/<?php echo $user['photo']; ?>&base=users" class="figure-img img-fluid rounded" alt="...">
-					<figcaption class="figure-caption"><a href="#">Change pic</a></figcaption>
+					<?php if (trim((string) $user['photo']) != "") { ?>
+						<img width="150" src="../viewer/show_image.php?image=/images/<?php echo htmlspecialchars((string) $user['photo']); ?>&base=users" class="figure-img img-fluid rounded" alt="">
+					<?php } else { ?>
+						<i class="fas fa-user-circle fa-6x text-secondary"></i>
+					<?php } ?>
 				</figure>
 			</td>
 			<td rowspan="4">&nbsp;</td>

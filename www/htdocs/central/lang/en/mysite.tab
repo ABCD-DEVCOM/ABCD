@@ -78,3 +78,7 @@ userstatus=User Account
 volume=Volume ID
 year=Year:
 centralnocopies=copyId is missing!
+account_no_fines=You have no pending fines.
+account_no_loans=You have no loans.
+account_no_reserves=You have no reservations.
+finedate=Date

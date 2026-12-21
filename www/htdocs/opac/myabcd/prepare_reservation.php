@@ -8,6 +8,7 @@
  *
  * 2026-12-21 rogercgui Same checks as Central; no record is written here
  *            (the old availability check created an empty reserve record).
+ * 2026-12-21 rogercgui Errors carry the title too (reserve of several selected titles).
  */
 
 global $lang;
@@ -84,6 +85,12 @@ try {
 } catch (Exception $e) {
     $response['status'] = 'error';
     $response['message'] = $e->getMessage();
+    // Title of the record, for the list of the reserve of several titles
+    $record = (isset($item_base, $item_mfn) && ctype_digit($item_mfn) && circ_valid_name(strtolower($item_base)))
+        ? circ_reserve_record(strtolower($item_base), (int) $item_mfn) : null;
+    if ($record !== null) {
+        $response['title'] = htmlspecialchars($record['title'], ENT_QUOTES, 'UTF-8');
+    }
 }
 
 

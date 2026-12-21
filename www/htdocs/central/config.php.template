@@ -23,6 +23,7 @@
 2026-08-08 rogercgui Added plugin system bootstrap
 2026-09-28 fho4abcd Copied missing lines from config.php
 2026-12-03 rogercgui db_path from the request only when it is a configured folder (common/inc_db_path.php)
+2026-12-21 rogercgui EmpWeb parameters removed (EmpWeb is no longer supported; loan plugins use the hooks)
 */
 
 
@@ -41,7 +42,6 @@ $server_url=$protocol."//".$servername.":".$_SERVER['SERVER_PORT'];
 $postMethod=1;      // if set to '1' (or true) ABCD will use POST-method; if set to '0' the GET-method will be used. Use with caution
 $dirtree=1;         // USE THIS PARAMETER TO SHOW THE ICON THAT ALLOWS THE BASES FOLDER EXPLORATION
 $MD5=0;             // USE THIS PARAMETER TO ENABLE/DISABLE THE MD5 PASSWORD ENCRIPTYON (0=OFF 1=ON)
-$EmpWeb=0;          // use EmpWeb or not
 $use_ldap=0;        // use LDAP or not
 
 // Set operation system depending variables
@@ -308,12 +308,6 @@ if ($use_ldap) {                   //LDAP parameters if used
 	$ldap_search_context = "ou=guests,dc=zflexsoftware,dc=com";
 	$ldap_port = "389";
 	$ldap_pass = "zflexpass";
-}
-if ($EmpWeb) {                     //EmpWeb parameters if used
-	$empwebservicequerylocation = "http://localhost:8086/ewengine/services/EmpwebQueryService";
-	$empwebservicetranslocation = "http://localhost:8086/ewengine/services/EmpwebTransactionService";
-	$empwebserviceobjectsdb = "objetos";
-	$empwebserviceusersdb = "*";
 }
 $adm_login = "";                     // emergency username for administrator
 $adm_password = "";                  // emergency password for administrator

@@ -7,21 +7,20 @@
  * -------------------------------------------------------------------------
  *  Script:   templates/default/partials/selection/records.php
  *  Purpose:  Selected records, grouped by database, with the XML button,
- *            the reservation notices and the data used by the JavaScript
- *            of the reservation form (items_por_reservar, Total_No, contador).
+ *            the reservation notices and the titles that the reserve button
+ *            sends to ReserveSelection() (OpacSelectionItems).
  *
  *  Variables (see opac_selection_data()):
  *    $bases               list of ['base', 'title', 'xml_ids', 'records' => [['content',
  *                         'cannot_reserve', 'pending_reservations', 'output' (WXIS errors),
  *                         'reservations_output']]]
- *    $items_por_reservar  control numbers of the selected records
- *    $total_no            records that cannot be reserved
- *    $contador            number of records shown
+ *    $reserve_items       [[base, mfn], ...] of the records that can be reserved
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from ShowSelection() in includes/inc_selection.php (OPAC themes, part 5)
  *  2026-12-01 rogercgui Each record with the theme of its database (OPAC themes, part 7b)
+ *  2026-12-21 rogercgui OpacSelectionItems for the reserve modal (old reservation form removed).
  * -------------------------------------------------------------------------
  */
 
@@ -52,8 +51,4 @@ echo "<form method=post name=forma1 action=buscar_integrada.php onSubmit=\"Javas
 echo "<input type=hidden name=existencias>\n";
 echo "</form> ";
 
-echo "<script>\n";
-echo "items_por_reservar=\"" . htmlspecialchars($items_por_reservar) . "\"\n";
-echo "</script>\n";
-
-echo '<script>Total_No=' . $total_no . ';contador=' . $contador . ';</script>';
+echo '<script>var OpacSelectionItems = ' . json_encode($reserve_items, JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';

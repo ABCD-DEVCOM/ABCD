@@ -19,6 +19,8 @@
  *                       and classes/SelectionButtons.php (OPAC themes, part 5)
  *  2026-12-04 rogercgui opac_selection_items() keeps only databases of the OPAC
  *                       and records the visitor may see (record restriction)
+ *  2026-12-21 rogercgui reserve_items (database and MFN) for the reserve modal instead
+ *                       of the data of the old reservation form
  * -------------------------------------------------------------------------
  */
 
@@ -209,13 +211,13 @@ function opac_selection_pending_reservations(string $db_path, string $base, stri
  *               database has dcxml.pft or marcxml.pft), 'records' => [['content',
  *               'cannot_reserve', 'pending_reservations', 'output', 'reservations_output']]]],
  *               ('output' and 'reservations_output' are messages printed by WXIS: errors)
- *   'items_por_reservar' => string, 'total_no' => int, 'contador' => int ]
+ *   'reserve_items' => [[base, mfn], ...] records that can be reserved ]
  */
 function opac_selection_data(string $cookie): array
 {
     global $db_path, $bd_list, $WebReservation;
 
-    $data = ['bases' => [], 'items_por_reservar' => '', 'total_no' => 0, 'contador' => 0];
+    $data = ['bases' => [], 'reserve_items' => []];
     $reservations = (isset($WebReservation) and $WebReservation == "Y");
 
     foreach (opac_selection_items($cookie) as $base => $mfns) {
@@ -238,17 +240,14 @@ function opac_selection_data(string $cookie): array
         ];
 
         foreach ($mfns as $mfn) {
-            $data['contador']++;
             ob_start();
             $record = opac_selection_record($base, $db_path, "'$mfn'");
             $record['output'] = ob_get_clean();
             $record['pending_reservations'] = 0;
             $record['reservations_output'] = '';
-            $data['items_por_reservar'] .= "c_" . $base . "_" . $record['control_number'] . '|';
 
-            if ($record['cannot_reserve']) {
-                $data['total_no']++;
-            } elseif ($reservations) {
+            if (!$record['cannot_reserve'] && $reservations) {
+                $data['reserve_items'][] = [$base, (int) $mfn];
                 ob_start();
                 $record['pending_reservations'] = opac_selection_pending_reservations($db_path, $base, $record['control_number']);
                 $record['reservations_output'] = ob_get_clean();
