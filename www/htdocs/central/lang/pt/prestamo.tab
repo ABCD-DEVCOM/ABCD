@@ -447,3 +447,4 @@ cdash_db_missing=A base de dados {db} não existe.
 cdash_db_files=Base {db}: faltam {list}
 cdash_no_catalogs=Nenhuma base de dados configurada para o empréstimo.
 cdash_no_mail=O e-mail (correo.ini) não está configurado: sem avisos de reserva por e-mail.
+renew_failed=Não foi possível gravar a renovação

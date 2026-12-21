@@ -9,6 +9,7 @@
  *            (central/circulation/inc_reserve.php): WXIS instead of mx commands
  *            built with request values, queue of readers, no empty record when
  *            checking; cancel and renew only for the reader's own records.
+ * 2026-12-21 rogercgui Renewal with circ_renew() of Central (calendar, policy, reserves).
  */
 
 // Go up two levels (myabcd -> opac -> htdocs)
@@ -24,48 +25,10 @@ include_once(dirname(__FILE__) . "/my-functions.php");
 
 // Reserves: same rules and same writing as Central
 include_once(dirname(__FILE__) . "/../../central/circulation/inc_reserve.php");
+// Renewals: same rules and same writing as Central
+include_once(dirname(__FILE__) . "/../../central/circulation/grabar_log.php");
+include_once(dirname(__FILE__) . "/../../central/circulation/inc_renew.php");
 // --- END OF CORRECTION ---
-
-/**
- * Global User Validation Function
- * (This function is correct)
- */
-function opac_VerificarStatusUsuario($user_id)
-{
-    global $db_path, $cisis_path, $msgstr, $converter_path; // Set $converter_path
-
-    // Ensure that $converter_path is defined (this function can be called before my-functions)
-    if (!isset($converter_path)) $converter_path = $cisis_path . "mx";
-
-    $today = date("Ymd");
-
-    // 1. Check Active Suspensions
-    $mxs = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $user_id . "' then if v1='S' and v10='0' then if '" . $today . "'>=v30 and '" . $today . "'<=v60 then 'SUSPENSO' fi, fi fi\" now";
-    exec($mxs, $out_s);
-    if (!empty($out_s) && isset($out_s[0]) && trim($out_s[0]) == 'SUSPENSO') {
-        return ['status' => 'error', 'message' => ($msgstr["user_suspended"] ?? "User suspended.")];
-    }
-
-    // 2. Check for Outstanding Fines
-    $mxm = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $user_id . "' then if v1='M' and v10='0' then 'MULTA' fi, fi\" now";
-    exec($mxm, $out_m);
-    if (!empty($out_m) && isset($out_m[0]) && trim($out_m[0]) == 'MULTA') {
-        return ['status' => 'error', 'message' => ($msgstr["user_fined"] ?? "User with outstanding fines.")];
-    }
-
-    // 3. Check Overdue Loans
-    $mxl = $converter_path . " " . $db_path . "trans/data/trans \"pft=if v20='" . $user_id . "' then if v1='P' then v40, fi fi\" now";
-    exec($mxl, $out_l);
-    foreach ($out_l as $data_devolucao) {
-        $data_devolucao = trim(substr($data_devolucao, 0, 8)); // Gets YYYYMMDD
-        if ($data_devolucao != "" && $today > $data_devolucao) {
-            return ['status' => 'error', 'message' => ($msgstr["loanoverduer"] ?? "The user has overdue loans.")];
-        }
-    }
-
-    return ['status' => 'success', 'message' => 'OK'];
-}
-
 
 /**
  * Messages of the checks of a reserve (codes of circ_reserve_check(), central/circulation/inc_reserve.php).
@@ -155,80 +118,27 @@ function opac_GravarReserva($user_id, $item_base, $item_mfn, $dias_espera = "")
 // -------------------------------------------------------------------
 
 /**
- * Renews a loan of the reader. Only an active loan of that reader, with the
- * policy of its type of object, and not when other readers wait for the title.
+ * Renews a loan of the reader, with the rules and the writing of Central
+ * (circ_renew(), central/circulation/inc_renew.php): only an active loan of
+ * that reader, renewals allowed by the policy, limit dates, no reader waiting
+ * for the title, overdue only when the policy allows it, no sanctions; the new
+ * due date follows the calendar and the opening days.
  */
-function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type = "")
+function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type = "", $copy_type = "")
 {
-    global $db_path, $cisis_path, $lang, $msgstr, $converter_path;
-    $today = date("Ymd");
-    $time = date("h:i:s");
-
-    try {
-        // --- Validation 1: User Status (OK) ---
-        $status_usuario = opac_VerificarStatusUsuario($user_id);
-        if ($status_usuario['status'] == 'error') {
-            throw new Exception($status_usuario['message']);
-        }
-
-
-        // [Validation 2] The loan is an active loan of this reader (trans: v1 P, v20 user,
-        // v70 type of user, v80 type of object, v95 control number, v98 database)
-        $mfn = trim((string) $loan_id_mfn);
-        if (!ctype_digit($mfn) || preg_match('/[\s"$*+()^|<>\'\\\\]/', (string) $user_id)) {
-            throw new Exception($msgstr["err_renewal_failed"] ?? "Failed to save the renewal to the database.");
-        }
-        $loan_id_mfn = (int) $mfn;
-        $rows = circ_reserve_read_mfn("trans", $loan_id_mfn, "v1,'|',v20,'|',v70,'|',v80,'|',v95,'|',v98,'|',f(nocc(v200),1,0),'|'/");
-        $t = explode("|", $rows[0] ?? "");
-        if (trim($t[0]) !== "P" || trim($t[1] ?? "") !== (string) $user_id) {
-            throw new Exception($msgstr["err_renewal_failed"] ?? "Failed to save the renewal to the database.");
-        }
-
-        // [Validation 3] Loan policy of the type of object and of the type of user
-        $policy = circ_reserve_policy();
-        $type_user = strtoupper(trim($t[2] ?? "")) ?: strtoupper(trim((string) $user_type));
-        $LoanPolicy = $policy[strtoupper(trim($t[3] ?? ""))][$type_user] ?? "";
-        if ($LoanPolicy == "") {
-            throw new Exception($msgstr["err_policy_not_found"] ?? "Loan policy not found for user type: $user_type");
-        }
-        $splitpolicies = explode("|", $LoanPolicy);
-        $allowrenewals = (int) ($splitpolicies[6] ?? 0); // Column 7 = Renewal limit
-        $loanterm = $splitpolicies[5] ?? 'D';  // Column 6 = Term (D/H)
-        $loanlong = (int) ($splitpolicies[3] ?? 7);   // Column 4 = Duration
-
-        // [Validation 4] Renewal limit
-        if ((int) trim($t[6] ?? "0") >= $allowrenewals) {
-            throw new Exception($msgstr["renewallimitreached"] ?? "Renewal limit reached.");
-        }
-
-        // [Validation 5] Other readers wait for the title
-        if (trim($t[4] ?? "") != "" && count(circ_reserve_queue(strtolower(trim($t[5] ?? "")), trim($t[4]))) > 0) {
-            throw new Exception($msgstr["documentreserved"] ?? "This item has been reserved by another user and cannot be renewed.");
-        }
-
-        // --- SUCCESS: Execute the Renewal ---
-        $timeto = "";
-        if ($loanterm == "H") {
-            $dateto_obj = new DateTime("+$loanlong hours");
-            $dateto = $dateto_obj->format("Ymd");
-            $timeto = $dateto_obj->format("h:i:s");
-        } else {
-            $dateto_obj = new DateTime("+$loanlong days");
-            $dateto = $dateto_obj->format("Ymd");
-        }
-
-        $mxa = $converter_path . " " . $db_path . "trans/data/trans \"proc='<200>^a" . $today . "^b" . $time . "^c" . $dateto . "^d" . $timeto . "^e" . $user_id . "<" . "/200>'\" from=" . $loan_id_mfn . " count=1 copy=" . $db_path . "trans/data/trans now";
-        exec($mxa, $out_update, $banderamx);
-
-        if ($banderamx != 0) {
-            throw new Exception($msgstr["err_renewal_failed"] ?? "Failed to save the renewal to the database.");
-        }
-
-        return ['status' => 'success', 'message' => $msgstr["success_operation"] ?? "Renewal confirmed!"];
-    } catch (Exception $e) {
-        return ['status' => 'error', 'message' => $e->getMessage()];
+    global $msgstr;
+    $mfn = trim((string) $loan_id_mfn);
+    if (!ctype_digit($mfn)) {
+        return ['status' => 'error', 'message' => $msgstr["renew_failed"] ?? "The renewal could not be saved."];
     }
+    $r = circ_renew((int) $mfn, ["user" => (string) $user_id, "operator" => "OPAC", "source" => "OPAC"]);
+    $text = (string) ($msgstr[$r["code"]] ?? $r["code"]);
+    if ($r["detail"] != "") $text .= ". " . $r["detail"];
+    if (!$r["ok"]) {
+        return ['status' => 'error', 'message' => $text];
+    }
+    $due = substr($r["due"], 6, 2) . "/" . substr($r["due"], 4, 2) . "/" . substr($r["due"], 0, 4);
+    return ['status' => 'success', 'message' => str_replace("{date}", $due, $msgstr["renew_ok_until"] ?? "Renewed until {date}."), 'due' => $r["due"]];
 }
 
 /** Cancels a reserve of the reader (only an active reserve of that reader). */

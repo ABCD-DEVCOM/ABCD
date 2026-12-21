@@ -448,3 +448,4 @@ cdash_db_missing=The database {db} does not exist.
 cdash_db_files=Database {db}: missing {list}
 cdash_no_catalogs=No database configured for the loans.
 cdash_no_mail=The e-mail (correo.ini) is not configured: no reserve notices by e-mail.
+renew_failed=The renewal could not be saved
