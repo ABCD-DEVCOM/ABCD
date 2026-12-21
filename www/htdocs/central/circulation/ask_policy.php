@@ -651,11 +651,12 @@ include "../common/inc_div-helper.php";
 	<div class="formContent">
 
 
-<form name="ecta" action="usuario_prestamo_presentar.php" method="post">
+<form name="ecta" action="panel_loans.php" method="post">
 
 <?php
 foreach ($_REQUEST as $var=>$value){
-	echo "<input type=hidden name=$var value=\"$value\">\n";
+	if (is_array($value)) continue;
+	echo "<input type=hidden name=\"".htmlspecialchars($var, ENT_QUOTES, "ISO-8859-1")."\" value=\"".htmlspecialchars($value, ENT_QUOTES, "ISO-8859-1")."\">\n";
 }
 if ($xnum_p=="") $xnum_p=0;
 $ec_output.= "</form>";

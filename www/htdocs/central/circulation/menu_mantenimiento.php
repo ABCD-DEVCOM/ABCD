@@ -1,4 +1,9 @@
 <?php
+/*
+** 2026-12-21 rogercgui Removed the "Recalcular multas" link (it initialized the trans database) and the links to
+**                      vencidas2canceladas.php / canceladas2eliminar.php, which do not exist, with the broken HTML comment around them;
+**                      fixed the hidden base field.
+*/
 session_start();
 include_once("inc_access.php");
 circ_access(array("CIRC_CIRADMIN"));
@@ -34,16 +39,6 @@ function EnviarForma(Opcion,Mensaje,base){
 				document.inicializar.base.value=base
 				document.inicializar.submit();
 			}
-			break;
-		case "inactivas":
-			if (confirm("<?php echo $msgstr["areysure"]?>"))
-				document.inicializar.action="vencidas2canceladas.php"
-				document.inicializar.submit();
-			break;
-		case "eliminar":
-			if (confirm("<?php echo $msgstr["areysure"]?>"))
-				document.inicializar.action="canceladas2eliminar.php"
-				document.inicializar.submit();
 			break;
 	}
 }
@@ -84,23 +79,15 @@ echo "<font color=white>&nbsp; &nbsp; Script: circulacion/menu_mantenimiento.php
 	<tr>
 		<td>
 
-		<?php if (isset($arrHttp["base"])) echo '<input type="hidden" name="base" value="<?php echo $arrHttp["base"]?>">' ?>
+		<?php if (isset($arrHttp["base"])) echo '<input type="hidden" name="base" value="'.htmlspecialchars($arrHttp["base"], ENT_QUOTES).'">'; ?>
 			<ul>
-			<li><a href='javascript:EnviarForma("inicializar","<?php echo $msgstr["mnt_ibd"].":".$msgstr["trans"]?>","trans")'>Recalcular multas</a></li>
-			
 			<li><a href='javascript:EnviarForma("inicializar","<?php echo $msgstr["mnt_ibd"].":".$msgstr["trans"]?>","trans")'><?php echo $msgstr["mnt_ibd"].": ".$msgstr["trans"]?> (trans)</a></li>
 			<?php
 				if (!isset($reserve_active) or isset($reserve_active) and $reserve_active=="Y"){
 					?><li><a href='javascript:EnviarForma("inicializar","<?php echo $msgstr["mnt_ibd"].": ".$msgstr["reserve"]?>","reserve")'><?php echo $msgstr["mnt_ibd"].": ".$msgstr["reserve"]?> (reserve)</a></li>
 			<?php } ?>
 			<li><a href='javascript:EnviarForma("inicializar","<?php echo $msgstr["mnt_ibd"].": ".$msgstr["suspen"]?>","suspml")'><?php echo $msgstr["mnt_ibd"].": ".$msgstr["suspen"]?> (suspml)</a></li>
-			<?php if (file_exists($db_path."logtrans/data/logtrans.mst")){
-				echo "<!--<li><a href='javascript:EnviarForma(\"inicializar\",\"". $msgstr["mnt_ibd"].": ".$msgstr["logtrans"]."\",\"logtrans\")'>".$msgstr["mnt_ibd"].": ".$msgstr["logtrans"]." (logtrans)</a></li>";
-			}
-			?>
-			<li><a href='javascript:EnviarForma("inactivas","<?php echo $msgstr["susp_inac"]?>")'><?php echo $msgstr["susp_inac"]?></a></li-->
-
-			</ul-->
+			</ul>
 
 		</td>
 </table></form>

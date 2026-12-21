@@ -1,9 +1,27 @@
 <?php
+/*
+** 2026-12-21 rogercgui Exit after the redirect to the error page; base and file names are checked
+**                      (they were used in paths: any .pft could be read or written); the unused
+**                      "guardar" branch (wrote to <base>/www/) is removed; values are escaped.
+*/
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
+Check_Referrer();
+// Database and file names only (no paths)
+foreach (array("base","archivo") as $key) {
+	if (isset($arrHttp[$key]) and $arrHttp[$key]!="") {
+		$value=explode('|',$arrHttp[$key])[0];
+		if (!preg_match('/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/',$value) or strpos($value,"..")!==false) {
+			echo "<p style='color:red'>*** Invalid ".$key."</p>";
+			die;
+		}
+	}
+}
 
 include ("../config.php");
 include ("../lang/admin.php");
@@ -30,17 +48,9 @@ if (isset($arrHttp["archivo"])) {
 	$arch=explode('|',$arrHttp["archivo"]);  //[0]=NAME [1]=TYPE OF OUTPUT: CT=COLS.TABLE  CD=COLS.DELIMITED
 	$arrHttp["archivo"]=$arch[0];
 	if (!isset($arch[1])) $arch[1]="";
-	echo "<script>type='".$arch[1]."'</script>\n";
+	echo "<script>type=".json_encode($arch[1])."</script>\n";
 	$type="";
 	if (isset($arrHttp["tipof"])) $type="|".$arrHttp["tipof"];
-	if (isset($arrHttp["Opcion"])and $arrHttp["Opcion"]=="guardar") {
-		echo "<font face=verdana size=2>Formato: <b>$a</b></font><br>";
-    	$fp=fopen($db_path.$arrHttp["base"]."/www/".$arrHttp["archivo"].".pft","w",0);
-		fputs($fp, stripslashes( $arrHttp["formato"])); #write all of $data to our opened file
-  		fclose($fp); #close the file
-		echo " Guardado!!</center>";
-		$arrHttp["pft"]="S";
-	}
 	unset($fp);
 	$len=strpos($arrHttp["archivo"],'.pft');
 	if ($len>0)
@@ -107,15 +117,15 @@ function Enviar(){
 <form name="forma1" action="leertxt.php" method="post">
 	<?php
 	if (isset($arrHttp["base"]))
-		echo "<input type=hidden name=base value=".$arrHttp["base"].">\n";
+		echo "<input type=hidden name=base value=\"".htmlspecialchars((string) $arrHttp["base"], ENT_QUOTES, "ISO-8859-1")."\">\n";
 	if (isset($arrHttp["desde"]))
-		echo "<input type=hidden name=desde value=".$arrHttp["desde"].">\n";
+		echo "<input type=hidden name=desde value=\"".htmlspecialchars((string) $arrHttp["desde"], ENT_QUOTES, "ISO-8859-1")."\">\n";
 	if (isset($arrHttp["archivo"]))
-		echo "<input type=hidden name=nombre value=".$arrHttp["archivo"].">\n";
+		echo "<input type=hidden name=nombre value=\"".htmlspecialchars((string) $arrHttp["archivo"], ENT_QUOTES, "ISO-8859-1")."\">\n";
 	if (isset($arrHttp["descripcion"]))
-		echo "<input type=hidden name=descripcion value=".$arrHttp["descripcion"].">\n";
+		echo "<input type=hidden name=descripcion value=\"".htmlspecialchars((string) $arrHttp["descripcion"], ENT_QUOTES, "ISO-8859-1")."\">\n";
 
-	echo $msgstr["edit"]." ".$msgstr["pft"].": ".$arrHttp["archivo"];
+	echo $msgstr["edit"]." ".$msgstr["pft"].": ".htmlspecialchars((string) ($arrHttp["archivo"] ?? ""), ENT_QUOTES, "ISO-8859-1");
 	if (isset($arrHttp["archivo"])) {
 	//    echo   " Al terminar de clic sobre </font> <b>enviar</b> <font color=black> para almacenar los cambios</span>  <br>";
 	}else{
@@ -124,13 +134,13 @@ function Enviar(){
 	?>
 
 <input type="hidden" name="Opcion">
-<input type="hidden" name="base" value="<?php echo $arrHttp["base"]?>">
-<input type="hidden" name="descripcion" value="<?php echo $arrHttp["descripcion"]?>">
+<input type="hidden" name="base" value="<?php echo htmlspecialchars((string) ($arrHttp["base"] ?? ""), ENT_QUOTES, "ISO-8859-1")?>">
+<input type="hidden" name="descripcion" value="<?php echo htmlspecialchars((string) ($arrHttp["descripcion"] ?? ""), ENT_QUOTES, "ISO-8859-1")?>">
 
 <textarea name="pftedit" rows="30" style="width:99%" nowrap>
 <?php
 	foreach ($fp as $linea){
-  		echo str_replace('&','&amp;',$linea);
+  		echo htmlspecialchars($linea, ENT_NOQUOTES, 'ISO-8859-1');
 	}
 
 ?>
@@ -170,8 +180,8 @@ if (isset($arrHttp["desde"]) and ($arrHttp["desde"]=="dataentry" or $arrHttp["de
 </form>
 <br>
 
-<h3>Fields defined in the FDT <a class="bt bt-default" href=fdt_leer.php?base=<?php echo $arrHttp["base"]?> target=_blank>Full window</a></h3>
+<h3>Fields defined in the FDT <a class="bt bt-default" href="fdt_leer.php?base=<?php echo urlencode((string) ($arrHttp["base"] ?? ""))?>" target=_blank>Full window</a></h3>
 
-<iframe height=60% width=60%  scrolling=yes src=fdt_leer.php?base=<?php echo $arrHttp["base"]?>></iframe>
+<iframe height=60% width=60%  scrolling=yes src="fdt_leer.php?base=<?php echo urlencode((string) ($arrHttp["base"] ?? ""))?>"></iframe>
 </body>
 </html>

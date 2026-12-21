@@ -5,6 +5,7 @@
 20231228 fho4abcd remove _h.txt file if no heading specified
 20231228 fho4abcd remove unused code
 20240115 fho4abcd Store extra options
+20261221 rogercgui Exit after the redirect; check base and file name (no paths); one-line description
 /**
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
  * @copyright:  Copyright (C) 2009 BIREME/PAHO/WHO - VLIR/UOS
@@ -35,9 +36,20 @@
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 $lang=$_SESSION["lang"];
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
+Check_Referrer();
+// Database and format names only (no paths)
+foreach (array("base","nombre") as $key) {
+	$value=str_replace(".pft","",trim(strtolower($arrHttp[$key] ?? "")));
+	if (!preg_match('/^[a-z0-9_][a-z0-9_.-]{0,63}$/',$value) or strpos($value,"..")!==false) {
+		echo "<p style='color:red'>*** Invalid ".$key."</p>";
+		die;
+	}
+}
 include("../config.php");
 
 include("../lang/dbadmin.php");
@@ -144,7 +156,7 @@ if (isset($arrHttp["fieldquoteacro"])){
 	$options.=($arrHttp["fieldquoteacro"]);
 }
 // DELETE THE FILE FORMAT NAME FROM THE DESCRIPTION OF THE FORMAT
-$desc=$arrHttp["descripcion"];
+$desc=str_replace(array("\r","\n","|"),array(""," "," "),$arrHttp["descripcion"] ?? "");
 $datbase=$arrHttp["base"]."/pfts/".$_SESSION["lang"]."/formatos.dat";
 $dat=$db_path.$datbase;
 $fp_out=fopen($dat,"w");
