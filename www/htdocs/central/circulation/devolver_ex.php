@@ -13,6 +13,7 @@
  * 2025-08-23 rogercgui correction of variable initialization errors.
  * 2026-04-04 rogercgui added a check to ensure that the function ReservesAssign never returns NULL, which can cause 'Undefined variable' errors in the calling code. Now it returns an array with empty strings if there are no reservations to assign.
  * 2026-12-21 rogercgui Reserves in the queue are served on return whatever the saved policy says; pickup days from policy column 18 (was never read); notice e-mail to the reader (circ_reserve_notice).
+ * 2026-12-21 rogercgui Event hook circulation_reserve_assigned when a returned copy goes to a reader of the queue.
  */
 
 function compareDate_ex($FechaP)
@@ -361,6 +362,7 @@ foreach ($items as $num_inv) {
 			if ($Mfn_reserva != "") {
 				include_once("inc_reserve.php");
 				circ_reserve_notice((int) $Mfn_reserva);
+				circ_reserve_event("circulation_reserve_assigned", array("mfn" => (int) $Mfn_reserva, "base" => $user_reserved[5], "cn" => $user_reserved[6], "until" => $user_reserved[3], "operator" => $_SESSION["login"] ?? ""));
 			}
 
 			// HOOK (event): a loan was closed (item returned)

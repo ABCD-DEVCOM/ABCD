@@ -1162,3 +1162,7 @@ reserve_ready_until=hasta {date}
 reserve_waiting=En espera
 renew_ok_until=Renovado hasta {date}.
 cfg_mail_reserve_notice=Avisar al lector por correo cuando la reserva está lista para retirar (reserve/pfts/<idioma>/reserve_assigned.pft).
+reserve_selection_query=¿Reservar estos títulos?
+reserve_selection_none=Ninguno de los títulos seleccionados puede reservarse.
+reserve_selection_done=Reservas realizadas: {ok} de {n}.
+reserve_wait_days=Puedo esperar hasta (días):

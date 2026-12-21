@@ -1,6 +1,7 @@
 <?php
 /**
  * 20230404 rogercgui Update of this script following the standards used in ABCD version 2.2
+ * 20261221 rogercgui EmpWeb (SOAP web services) removed: copies and loans of Central only
  */
 
 
@@ -64,7 +65,7 @@ include ("common/css_settings.php");
 <?php
 
 
-if ($EmpWeb == '0') {                            //Central Loans
+// Copies of the title (loanobjects) and their loans (trans)
 
     //Search for the data in the loanobjects database 
 	$Expresion="CONTROL_".$_GET["copyId"];
@@ -138,151 +139,6 @@ if ($EmpWeb == '0') {                            //Central Loans
 	 }//else if (count($copias)==0)
 	 ?>
 
-<?php
-
-
-// WITH EMPWEB
-} else {
-?>
-
-
-<script>
-    function callMySite(id)
-    {
-        var str_aux = "/central/iniciomysite.php?action=reserve&recordId="+id+"&lang=<?php echo $lang; ?>";
-        janela = window.open(str_aux,"EmpWeb");
-
-        janela.moveTo(0,0);
-        janela.resizeTo(screen.width,screen.height);
-
-    }
-</script>
-
-
-<?php
-require_once('../isisws/nusoap.php');
-
-//set_time_limit(60);
-
-$proxyhost = isset($_POST['proxyhost']) ? $_POST['proxyhost'] : '';
-//echo 'proxyhost='. $proxyhost . '<br>';
-//echo 'empwebquerylocation='. $empwebservicequerylocation . '<br>';
-//echo 'empwebserviceobjectsdb='. $empwebserviceobjectsdb . '<br>';
-$proxyport = isset($_POST['proxyport']) ? $_POST['proxyport'] : '';
-$proxyusername = isset($_POST['proxyusername']) ? $_POST['proxyusername'] : '';
-$proxypassword = isset($_POST['proxypassword']) ? $_POST['proxypassword'] : '';
-$useCURL = isset($_POST['usecurl']) ? $_POST['usecurl'] : '0';
-
-$client = new nusoap_client($empwebservicequerylocation, false,
-    		$proxyhost, $proxyport, $proxyusername, $proxypassword);
-$err = $client->getError();
-if ($err) {
-	echo '<h2>Constructor error</h2><pre>' . $err . '</pre>';
-	echo '<h2>Debug</h2><pre>' . htmlspecialchars($client->getDebug(), ENT_QUOTES) . '</pre>';
-	exit();
-}
-
-
-$params = array('queryParam'=>array("query"=> array('recordId'=>$_GET["copyId"])), 'database' =>$empwebserviceobjectsdb);
-$result = $client->call('searchObjects', $params, 'http://kalio.net/empweb/engine/query/v1' , '');
-
-//print_r($result);
-//die;
-
-$miscopias = $result[queryResult][databaseResult][result][modsCollection][mods][extension][holdingsInfo][copies][copy];
-//echo "miscopias = ";
-//print_r($miscopias);
-//var_dump($miscopias);
-//die;
-if (is_array($miscopias))
-{
-
-    if ($miscopias[copyId]!='')
-    {
-        $copias[0] = $miscopias;
-    }
-    else
-    {
-        $copias = $miscopias;
-    }
-
-
-    for ($i=0;$i<=sizeof($copias)-1;$i++)
-    {
-      echo "Copy = ". $copias[$i][copyId]." - ".$copias[$i][copyLocation]." - ".$copias[$i][objectCategory]."<br>";
-
-      $params = array('copyId'=>$copias[$i][copyId], 'database' => $empwebserviceobjectsdb);
-      $result =  $client->call('getCopyStatus', $params, 'http://kalio.net/empweb/engine/query/v1' , '');
-
-      print_r ($result[copyStatus][loans][loan][userId]);
-      //die;
-      if (sizeof($result[copyStatus][loans])>0)
-      {
-        $copias[$i][loanfrom]=$result[copyStatus][loans][loan][startDate];
-        $value = substr($result[copyStatus][loans][loan][endDate],6,2)."/".substr($result[copyStatus][loans][loan][endDate],4,2)."/".substr($result[copyStatus][loans][loan][endDate],0,4);
-        $copias[$i][status]=$msgstr["notavailable"];
-        $copias[$i][loanto]= $value;
-      }
-      else
-      {
-        $copias[$i][status]=$msgstr["available"];
-      }
-    }
-}
-
-?>
-
-<table>
-     <tr>
-        <th><?php echo $msgstr["inventory"]; ?></th>
-        <th><?php echo $msgstr["volume"]; ?></th>
-        <th><?php echo $msgstr["library"]; ?></th>
-        <th><?php echo $msgstr["objtype"]; ?></th>
-        <th><?php echo $msgstr["status"]; ?></th>
-        <th><?php echo $msgstr["loaneduntil"]; ?></th>
-     </tr>
-
-    <?php
-       if (is_array($copias)>0)
-       {
-         for ($i=0;$i<=sizeof($copias)-1;$i++)
-         {
-     ?>
-
-     <tr>
-        <td><?php  echo $copias[$i][copyId]; ?></td>
-        <td><?php  echo $copias[$i][volumeId]; ?></td>
-        <td><?php  echo $copias[$i][copyLocation]; ?></td>
-        <td><?php  echo $copias[$i][objectCategory]; ?></td>
-        <td><?php  echo $copias[$i][status]; ?></td>
-        <td><?php  echo $copias[$i][loanto]; ?></td>
-     </tr>
-
-    <?php
-        }
-       } //else echo 'NO COPIES IN LOANS SYSTEM';
-     ?>
-
-
-</table>
-
-<br/>
-
-<?php
-  if (is_array($copias))
-  {
-?>
-<div style="text-align: center">
-    <input type="button" value="<?php echo $msgstr["makereservation"]; ?>" onClick="javascript:callMySite('<?php echo $_REQUEST["copyId"] ?>')"/>
-    <input type="button" value="<?php echo $msgstr["close"]; ?>" onClick="javascript:self.close()"/>
-</div>
-
-<?php  } ?>
-
-
-
-
-<?php } ?>
 
 
 </div>

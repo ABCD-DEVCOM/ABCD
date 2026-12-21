@@ -14,41 +14,29 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from myabcd/inc/fines.php (OPAC themes, part 6b)
+ *  2026-12-21 rogercgui Empty message; type shown with the observations.
  * -------------------------------------------------------------------------
  */
 
-$no_date = "<font color='red'>" . $msgstr["datenull"] . "</font>";
+$no_date = "<span class='text-danger'>" . $msgstr["datenull"] . "</span>";
 ?>
-<?php if (!empty($fines)) { ?>
-	<h3 id="fines">
-		<?php echo $msgstr["fines"]; ?>
-		<span class="badge bg-warning">
-			<?php echo count($fines); ?>
-		</span>
-	</h3>
-
-
-	<input type="hidden" id="finest" name="finest" value="<?php echo count($fines); ?>" />
-
-	<div class="card mb-5 table-responsive">
-		<table class="table table-striped ">
+<?php if (empty($fines)) { ?>
+	<p class="text-muted mb-0"><?php echo $msgstr["account_no_fines"] ?? "No fines."; ?></p>
+<?php } else { ?>
+	<div class="table-responsive">
+		<table class="table table-striped">
 			<tr>
-				<th><?php echo $msgstr["from"]; ?></th>
+				<th><?php echo $msgstr["finedate"] ?? "Date"; ?></th>
 				<th><?php echo $msgstr["amount"]; ?></th>
-				<th><?php echo $msgstr["type"]; ?></th>
 				<th><?php echo $msgstr["observations"]; ?></th>
-
 			</tr>
 			<?php foreach ($fines as $fine) { ?>
 				<tr>
 					<td><?php echo $fine['date'] ?? $no_date ?></td>
 					<td><?php echo $fine['amount'] ?></td>
-					<td><?php echo $fine['type'] ?></td>
-					<td><?php echo $fine['obs'] ?></td>
-
+					<td><?php echo trim($fine['type'] . " " . $fine['obs']) ?></td>
 				</tr>
 			<?php } ?>
 		</table>
 	</div>
-
 <?php } ?>

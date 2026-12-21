@@ -17,6 +17,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from classes/SelectionButtons.php (OPAC themes, part 5)
+ *  2026-12-21 rogercgui Reserve button: ReserveSelection() of the selected titles.
  * -------------------------------------------------------------------------
  */
 
@@ -29,7 +30,7 @@ $actions = [
     'iso'     => 'SendToISO()',
     'word'    => 'SendToWord()',
     'email'   => 'ShowHide(\'myMail\')',
-    'reserve' => 'ShowHide(\'myReserve\')'
+    'reserve' => 'ReserveSelection(OpacSelectionItems)'
 ];
 
 echo '<div class="btn-group me-2" role="group">';

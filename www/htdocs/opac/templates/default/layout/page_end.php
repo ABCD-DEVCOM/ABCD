@@ -12,6 +12,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-11-29 rogercgui Moved from views/footer.php (OPAC themes, part 2: page layout)
+ *  2026-12-21 rogercgui Strings of the reserve of several selected titles.
  * -------------------------------------------------------------------------
  */
 ?>
@@ -30,6 +31,10 @@
 		closeBtn: "<?php echo $msgstr["front_fechar"] ?? 'Fechar'; ?>",
 		reloading: "<?php echo $msgstr["reloading"] ?? 'Atualizando a página...'; ?>",
 		reloadingLogin: "<?php echo $msgstr["reloading_login"] ?? 'Redirecionando para o login...'; ?>",
+		reserve_wait_days: <?php echo json_encode($msgstr["reserve_wait_days"] ?? "", JSON_UNESCAPED_UNICODE); ?>,
+		reserve_selection_query: <?php echo json_encode($msgstr["reserve_selection_query"] ?? "", JSON_UNESCAPED_UNICODE); ?>,
+		reserve_selection_none: <?php echo json_encode($msgstr["reserve_selection_none"] ?? "", JSON_UNESCAPED_UNICODE); ?>,
+		reserve_selection_done: <?php echo json_encode($msgstr["reserve_selection_done"] ?? "", JSON_UNESCAPED_UNICODE); ?>,
 	};
 </script>
 

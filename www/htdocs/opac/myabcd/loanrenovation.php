@@ -42,7 +42,7 @@ try {
   $copy_type = $_POST["copytype"] ?? '';
   $loan_id_mfn = $_POST["loanid"] ?? '';
 
-  // Limpa o MFN (vem como 'trans MFN' do campo hidden)
+  // MFN of the loan (older pages sent "trans MFN")
   $splittxt = explode(" ", $loan_id_mfn);
   if (count($splittxt) > 1) {
     $loan_id_mfn = $splittxt[1];
@@ -52,7 +52,7 @@ try {
     throw new Exception("Dados de empréstimo inválidos.");
   }
 
-  // Chama a Função de Serviço Central que já criamos
+  // Same renewal as Central (central/circulation/inc_renew.php)
   $response = opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type);
 } catch (Exception $e) {
   $response['status'] = 'error';

@@ -1,344 +1,179 @@
 <?php
-//foreach ($arrHttp as $var => $value) echo "$var = $value<br>";
+/**
+ * -------------------------------------------------------------------------
+ *  ABCD - Automação de Bibliotecas e Centros de Documentação
+ *  https://github.com/ABCD-DEVCOM/ABCD
+ * -------------------------------------------------------------------------
+ *  Script:   opac/myabcd/my-functions.php
+ *  Purpose:  Data of the reader for "My account": user record, loans,
+ *            suspensions, fines and reserves, read as in Central (WXIS and
+ *            the indexes of users, trans, suspml and reserve).
+ *
+ *  A loan plugin (for example one that keeps its loans in a relational
+ *  database) can add to or replace these data with the filter hook
+ *  "opac_user_status" (central/common/hooks.php):
+ *
+ *      abcd_add_hook('opac_user_status', function (array $status, string $user) {
+ *          $status['loans'][] = [...];   // same keys as below
+ *          return $status;
+ *      });
+ *
+ *  Changelog:
+ *  -----------------------------------------------------------------------
+ *  2026-12-21 rogercgui Read with WXIS (indexes) instead of mx shell commands
+ *                       over the whole databases; EmpWeb leftovers removed;
+ *                       filter hook opac_user_status for loan plugins.
+ * -------------------------------------------------------------------------
+ */
 
-$userid = $_SESSION["user_id"] ?? ''; // Evita warning em includes
+$userid = $_SESSION["user_id"] ?? '';
 
-// Reserves of the reader: read as in Central (central/circulation/inc_reserve.php)
+// Same helpers as Central (central/circulation/inc_reserve.php and inc_search.php)
 include_once(__DIR__ . "/../../central/circulation/inc_reserve.php");
-$converter_path = $cisis_path . "mx";
 
 // Date as "Y-m-d H:i:s" (functions/account.php), or "no date" in red
-function fechaAsString($fecha) {
+function fechaAsString($fecha)
+{
     global $msgstr;
     $date = opac_account_date($fecha);
     return $date ?? "<font color='red'>" . $msgstr["datenull"] . "</font>";
 }
 
-function LeerRegistro() {
+/**
+ * Record of the reader (users database), by the key of loans_uskey.tab.
+ * Fills $vectorAbrev with id, name, userClass, expirationDate and photo.
+ */
+function LeerRegistro()
+{
+    global $userid, $vectorAbrev;
 
-    $myllave = "";
-    global $userid, $llamada, $valortag, $maxmfn, $arrHttp, $OS, $Bases, $xWxis, $Wxis, $Mfn, $db_path, $wxisUrl, $empwebservicequerylocation, $empwebserviceusersdb, $db, $EmpWeb, $MD5, $converter_path, $vectorAbrev;
-
-    if (isset($userid)) {
-        $checkuser = $userid;
-
-        $mx = $converter_path . " " . $db_path . "users/data/users \"pft=if v20='" . $checkuser . "' then v20,'|',v30,'|',v10,'|',v10^a,'|',v10^b,'|',v18,'|',v620,fi\" now";
-    } elseif (isset($arrHttp["login"])) {
-        $checkuser = $arrHttp["login"];
-
-        if ($MD5 == 0) {
-            $checkpass = $arrHttp["password"];
-        } else {
-            $checkpass = md5($arrHttp["password"]);
-        }
-
-        //Search the users database
-        $mx = $converter_path . " " . $db_path . "users/data/users \"pft=if v20='" . $checkuser . "' then if v610='" . $checkpass . "' then v20,'|',v30,'|',v10,'|',v10^a,'|',v10^b,'|',v18,'|',v620 fi,fi\" now";
-    } 
-    //	echo "mxcommand=$mx<BR>";
-    //mxcommand=/ABCD2/www/cgi-bin_Windows/ansi/mx /ABCD2/www/bases-examples_Windows/users/data/users "pft=if v600='rosa' then if v610='rosa' then v20,'|',v30,'|',v10,'|',v10^a,'|',v10^b,'|',v18,'|',v620 fi,fi" now
-    //die;
-
-    $outmx = array();
-    exec($mx, $outmx, $banderamx);
-    $textoutmx = "";
-
-    for ($i = 0; $i < count($outmx); $i++) {
-        $textoutmx .= substr($outmx[$i], 0);
+    $vectorAbrev = is_array($vectorAbrev ?? null) ? $vectorAbrev : [];
+    $user = trim((string) $userid);
+    if ($user == "" || preg_match('/[\s"$*+()^|<>]/', $user)) {
+        return "";
     }
-    $currentdatem = date("Ymd");
-
-    if (mb_detect_encoding($textoutmx, 'UTF-8', true) === false) {
-        $textoutmx = mb_convert_encoding($textoutmx, "UTF-8", "ISO-8859-1");
+    $uskey = trim(explode("\n", LeerPft("loans_uskey.tab", "users"))[0]);
+    if ($uskey == "") {
+        $uskey = "CO_";
     }
-
-
-    if ($textoutmx != "") {
-        $splittxt = explode("|", $textoutmx);
-
-
-        //	$myuser = var_dump($checkuser);
-        $db = "users";
-        $valortag[40] = $splittxt[2] . "\n";
-        $vectorAbrev['id'] = $splittxt[0];
-        $vectorAbrev['name'] = $splittxt[1];
-        $vectorAbrev['userClass'] = $splittxt[4] . "(" . $splittxt[3] . ")";
-        $vectorAbrev['expirationDate'] = $splittxt[5];
-        $vectorAbrev['photo'] = $splittxt[6];
-
-
-        //Checks the expiration date of the user's registration
-        if ($currentdatem < $vectorAbrev['expirationDate']) {
-            $myllave = $splittxt[0] . "|";
-            $myllave .= "1|";
-            $myllave .= $splittxt[1] . "|";
-
-
-        }
-    } 
-
-    //echo "myllave=$myllave<BR>";
-    //return $end_key;
-} // END LeerRegistro()
-
-
-function getUserStatus() {
-    global $empwebservicequerylocation, $empwebserviceusersdb, $userid, $EmpWeb, $converter_path, $db_path, $vectorAbrev, $lang;
-
-//Search the trans database
-    $mxl = $converter_path . " " . $db_path . "trans/data/trans \"pft=if v20='" . $userid . "' then if v1='P' then v10,'|',v30,' ',v35,'|',v40,' ',v45,'|',mfn,'|',v80,'|',v100^a,' 'v100^b,'<br>'v100^d,'|',if p(v200) then (v200,'+-+'), fi,'|+~+', fi fi\" now";
-    //echo "<h1>".$mxl."</h1>";
-    exec($mxl, $outmxl, $banderamxl);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxl); $i++) {
-        $textoutmx .= substr($outmxl[$i], 0);
+    $rows = circ_search_run("users", $uskey . circ_search_term($user, "users"), "v20,'|',v30,'|',v10^a,'|',v10^b,'|',v18,'|',v620,'|'/", 1);
+    if (count($rows) == 0) {
+        return "";
     }
+    $v = explode("|", circ_search_utf8($rows[0]));
+    $vectorAbrev['id'] = trim($v[0]) != "" ? trim($v[0]) : $user;
+    $vectorAbrev['name'] = trim($v[1] ?? "");
+    $vectorAbrev['userClass'] = trim($v[3] ?? "") . "(" . trim($v[2] ?? "") . ")";
+    $vectorAbrev['expirationDate'] = trim($v[4] ?? "");
+    $vectorAbrev['photo'] = trim($v[5] ?? "");
+    return $vectorAbrev['id'];
+}
 
-    if (mb_detect_encoding($textoutmx, 'UTF-8', true) === false) {
-        $textoutmx = mb_convert_encoding($textoutmx, "UTF-8", "ISO-8859-1");
+/** Names of the object types (circulation/def/<lang>/items.tab). */
+function opac_account_item_types(): array
+{
+    global $db_path, $lang, $lang_db;
+    $file = $db_path . "circulation/def/" . $lang . "/items.tab";
+    if (!is_file($file)) {
+        $file = $db_path . "circulation/def/" . $lang_db . "/items.tab";
     }
-
-    $splittxt = explode("+~+", $textoutmx);
-    $loanslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-//Get the document type
-        $objtype = "";
-        $fp = file($db_path . "circulation/def/" . $lang . "/items.tab");
-        foreach ($fp as $value) {
-            $value = trim($value);
-            $val = explode('|', $value);
-            if (trim($val[0]) == trim($values[4])) {
-                $objtype = $val[1];
+    $types = [];
+    if (is_file($file)) {
+        foreach (file($file) as $line) {
+            $t = explode("|", trim($line));
+            if (trim($t[0]) != "") {
+                $types[strtoupper(trim($t[0]))] = circ_search_utf8(trim($t[1] ?? ""));
             }
         }
-        if ($objtype == "") {
-            $objtype = $values[4];
+    }
+    return $types;
+}
+
+/**
+ * Loans, suspensions, fines and reserves of the reader.
+ *
+ * @return array $vectorAbrev plus
+ *   'loans'       => [['startDate', 'endDate', 'copyId', 'recordId' (trans MFN), 'titleobj',
+ *                      'profile' => ['objectCategory']]],
+ *   'suspensions' => [['startDate', 'endDate', 'obs', 'daysSuspended']],
+ *   'fines'       => [['date', 'amount', 'obs', 'type']],
+ *   'waits'       => [['!id' (reserve MFN), 'cdb', 'CN', 'date', 'confirmedDate',
+ *                      'expirationDate', 'status', 'position']]
+ */
+function getUserStatus()
+{
+    global $userid, $vectorAbrev;
+
+    $status = is_array($vectorAbrev ?? null) ? $vectorAbrev : [];
+    $user = trim((string) $userid);
+    if ($user == "" || preg_match('/[\s"$*+()^|<>]/', $user)) {
+        return $status;
+    }
+
+    // Loans (trans, TRU_P_<user>); the last renewal (v200) has the current dates
+    $types = opac_account_item_types();
+    $pft = "v10,'|',v30,' ',v35,'|',v40,' ',v45,'|',f(mfn,1,0),'|',v80,'|',v100^a,' 'v100^b,'|',(v200^a,' ',v200^b,'~',v200^c,' ',v200^d,'+'),'|'/";
+    $renewals = 0;
+    foreach (circ_search_run("trans", "TRU_P_" . circ_search_term($user, "trans"), $pft, 500) as $line) {
+        $v = explode("|", circ_search_utf8($line));
+        $start = trim($v[1] ?? "");
+        $end = trim($v[2] ?? "");
+        $renew = array_values(array_filter(explode("+", (string) ($v[6] ?? "")), 'strlen'));
+        if (count($renew) > 0) {
+            $renewals += count($renew);
+            $last = explode("~", end($renew));
+            if (trim($last[0]) != "") $start = trim($last[0]);
+            if (trim($last[1] ?? "") != "") $end = trim($last[1]);
         }
+        $type = trim($v[4] ?? "");
+        $status['loans'][] = [
+            "startDate" => $start,
+            "endDate"   => $end,
+            "copyId"    => trim($v[0]),
+            "recordId"  => trim($v[3] ?? ""),
+            "titleobj"  => trim($v[5] ?? ""),
+            "profile"   => ["objectCategory" => $types[strtoupper($type)] ?? $type],
+        ];
+    }
+    $status['cantrenewals'] = $renewals;
 
-        $sdate = $values[1];
-        $edate = $values[2];
-//get the renewals
-        if ($values[6] != "") {
-            $splittxtren = explode("+-+", $values[6]);
-            if (isset($vectorAbrev['cantrenewals'])) {
-                $vectorAbrev['cantrenewals'] += count($splittxtren) - 1;
-            }
-
-            $last = $splittxtren[(count($splittxtren) - 2)];
-            $listalast = explode("^", $last);
-            foreach ($listalast as $one) {
-                if ((substr($one, 1) != "") and ($one[0] == 'a')) {
-                    $sdate = substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'b')) {
-                    $sdate .= " " . substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'c')) {
-                    $edate = substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'd')) {
-                    $edate .= " " . substr($one, 1);
-                }
-
-            }
+    // Active suspensions and fines (suspml indexes TR_S_ / TR_M_ only the active ones)
+    $term = circ_search_term($user, "suspml");
+    foreach (circ_search_run("suspml", "TR_S_" . $term . " + TR_M_" . $term, "v1,'|',v30,'|',v60,'|',v50,'|',v100,'|'/", 500) as $line) {
+        $v = explode("|", circ_search_utf8($line));
+        if (trim($v[0]) == "S") {
+            $from = substr(trim($v[1] ?? ""), 0, 8);
+            $to = substr(trim($v[2] ?? ""), 0, 8);
+            $days = (ctype_digit($from) && ctype_digit($to)) ? (int) ((strtotime($to) - strtotime($from)) / 86400) : "";
+            $status['suspensions'][] = ["startDate" => $from, "endDate" => $to, "obs" => trim($v[4] ?? ""), "daysSuspended" => $days];
+        } elseif (trim($v[0]) == "M") {
+            $status['fines'][] = ["date" => trim($v[1] ?? ""), "amount" => trim($v[3] ?? ""), "obs" => trim($v[4] ?? ""), "type" => ""];
         }
-        $loanslist[] = array("startDate" => $sdate, "endDate" => $edate, "copyId" => $values[0], "recordId" => "trans " . $values[3], "location" => "-", "titleobj" => $values[5],"profile" => array("objectCategory" => $objtype));
     }
-    if (count($loanslist) > 0) {
-        $vectorAbrev['loans'] = $loanslist;
-    }
-
-
-    // Suspensiones
-    // Search the suspml database
-    $mxs = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $userid . "' then if v1='S' then if v10='0' then v30,'|',v60,'|',v100,'+~+', fi fi fi\" now";
-    exec($mxs, $outmxs, $banderamxs);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxs); $i++) {
-        $textoutmx .= substr($outmxs[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $suspensionslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = $values[1] - $values[0];
-        $suspensionslist[] = array("startDate" => $values[0], "endDate" => $values[1], "obs" => $values[2], "daysSuspended" => $days, "location" => "-");
-    }
-    if (count($suspensionslist) > 0) {
-        $vectorAbrev['suspensions'] = $suspensionslist;
-    }
-
-
-    //Multas
-    //Search the suspml database
-    $mxm = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $userid . "' then if v1='M' then if v10='0' then v30,'|',v50,'|',v100,'+~+', fi fi fi\" now";
-    exec($mxm, $outmxm, $banderamxm);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxm); $i++) {
-        $textoutmx .= substr($outmxm[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $finelist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = $values[1] - $values[0];
-        $finelist[] = array("date" => $values[0], "amount" => $values[1], "obs" => $values[2], "type" => "-");
-    }
-    if (count($finelist) > 0) {
-        $vectorAbrev['fines'] = $finelist;
-    }
-
 
     // Reserves still active (waiting or ready for pickup), with the place in the queue
-    $waitslist = array();
-    foreach (circ_reserve_user_list((string) $userid) as $r) {
-        $waitslist[] = array("date" => $r["date"], "confirmedDate" => $r["assigned"], "recordId" => "reserve " . $r["mfn"], "location" => "-",
-            "!id" => $r["mfn"], "cdb" => $r["base"], "CN" => $r["cn"], "expirationDate" => $r["until"],
-            "status" => $r["status"], "position" => $r["position"]);
-    }
-    if (count($waitslist) > 0) {
-        $vectorAbrev['waits'] = $waitslist;
+    foreach (circ_reserve_user_list($user) as $r) {
+        $status['waits'][] = [
+            "!id" => $r["mfn"], "cdb" => $r["base"], "CN" => $r["cn"], "date" => $r["date"],
+            "confirmedDate" => $r["assigned"], "expirationDate" => $r["until"],
+            "status" => $r["status"], "position" => $r["position"],
+        ];
     }
 
-    return $vectorAbrev;
+    // Loan plugins (relational databases, other systems) can add or replace data
+    if (function_exists('abcd_run_hook')) {
+        $hooked = abcd_run_hook('opac_user_status', $status, $user);
+        if (is_array($hooked)) {
+            $status = $hooked;
+        }
+    }
 
+    $vectorAbrev = $status;
+    return $status;
 }
-
-function getUserStatus_H() {
-    global $empwebservicequerylocation, $empwebserviceusersdb, $userid, $EmpWeb, $converter_path, $db_path, $vectorAbrev, $lang;
-
-//Search the trans database
-    $mxl = $converter_path . " " . $db_path . "trans/data/trans \"pft=if v20='" . $userid . "' then if v1='X' then v10,'|',v30,' ',v35,'|',v40,' ',v45,'|',mfn,'|',v80,'|',if p(v200) then (v200,'+-+'), fi,'|+~+', fi fi\" now";
-    //echo "<h1>".$mxl."</h1>";
-    exec($mxl, $outmxl, $banderamxl);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxl); $i++) {
-        $textoutmx .= substr($outmxl[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $loanslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-//Get the document type
-        $objtype = "";
-        $fp = file($db_path . "circulation/def/" . $lang . "/items.tab");
-        foreach ($fp as $value) {
-            $value = trim($value);
-            $val = explode('|', $value);
-            if (trim($val[0]) == trim($values[4])) {
-                $objtype = $val[1];
-            }
-        }
-        if ($objtype == "") {
-            $objtype = $values[4];
-        }
-
-        $sdate = $values[1];
-        $edate = $values[2];
-//get the renewals
-        if ($values[5] != "") {
-            $splittxtren = explode("+-+", $values[5]);
-            if (isset($vectorAbrev['cantrenewals'])) {
-                $vectorAbrev['cantrenewals'] += count($splittxtren) - 1;
-            }
-
-            $last = $splittxtren[(count($splittxtren) - 2)];
-            $listalast = explode("^", $last);
-            foreach ($listalast as $one) {
-                if ((substr($one, 1) != "") and ($one[0] == 'a')) {
-                    $sdate = substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'b')) {
-                    $sdate .= " " . substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'c')) {
-                    $edate = substr($one, 1);
-                }
-
-                if ((substr($one, 1) != "") and ($one[0] == 'd')) {
-                    $edate .= " " . substr($one, 1);
-                }
-
-            }
-        }
-        $loanslist[] = array("startDate" => $sdate, "endDate" => $edate, "copyId" => $values[0], "recordId" => "trans " . $values[3], "location" => "-", "profile" => array("objectCategory" => $objtype));
-    }
-    if (count($loanslist) > 0) {
-        $vectorAbrev['loans'] = $loanslist;
-    }
-
-    // Suspensiones
-    // Search the suspml database
-    $mxs = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $userid . "' then if v1='S' then if v10='0' then v30,'|',v60,'|',v100,'+~+', fi fi fi\" now";
-    exec($mxs, $outmxs, $banderamxs);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxs); $i++) {
-        $textoutmx .= substr($outmxs[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $suspensionslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = $values[1] - $values[0];
-        $suspensionslist[] = array("startDate" => $values[0], "endDate" => $values[1], "obs" => $values[2], "daysSuspended" => $days, "location" => "-");
-    }
-    if (count($suspensionslist) > 0) {
-        $vectorAbrev['suspensions'] = $suspensionslist;
-    }
-
-    //Multas
-    //Search the suspml database
-    $mxm = $converter_path . " " . $db_path . "suspml/data/suspml \"pft=if v20='" . $userid . "' then if v1='M' then if v10='0' then v30,'|',v50,'|',v100,'+~+', fi fi fi\" now";
-    exec($mxm, $outmxm, $banderamxm);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxm); $i++) {
-        $textoutmx .= substr($outmxm[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $finelist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = $values[1] - $values[0];
-        $finelist[] = array("date" => $values[0], "amount" => $values[1], "obs" => $values[2], "type" => "-");
-    }
-    if (count($finelist) > 0) {
-        $vectorAbrev['fines'] = $finelist;
-    }
-
-    //Reservas
-
-    //Search the reserve database
-    $mxr = $converter_path . " " . $db_path . "reserve/data/reserve \"pft=if v10='" . $userid . "' then if v1<>'1' then if v1<>'4' then mfn,'|',v30,' ',v31,'|',v60,'|',v15,'|',v20,'|',v40,'|','+~+', fi fi fi\" now";
-
-    exec($mxr, $outmxr);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxr); $i++) {
-        $textoutmx .= substr($outmxr[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
-    $waitslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = substr($values[1], 0, 8) - substr($values[0], 0, 8);
-
-        $waitslist[] = array("date" => $values[1], "confirmedDate" => $values[2], "recordId" => "reserve " . $values[0], "location" => "-", "!id" => $values[0], "cdb" => $values[3], "CN" => $values[4], "expirationDate" => $values[5]);
-    }
-    if (count($waitslist) > 0) {
-        $vectorAbrev['waits'] = $waitslist;
-    }
-
-    return $vectorAbrev;
-
-}
-
 
 // Prints the title of a reserved item (functions/account.php: opac_account_title())
-function getInfoBiblio($CN_item, $DB_item) {
+function getInfoBiblio($CN_item, $DB_item)
+{
     echo opac_account_title((string) $CN_item, (string) $DB_item);
 }

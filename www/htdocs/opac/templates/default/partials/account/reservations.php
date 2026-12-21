@@ -7,54 +7,37 @@
  * -------------------------------------------------------------------------
  *  Script:   templates/default/partials/account/reservations.php
  *  Purpose:  User area: active reservations, with the cancel button of each
- *            one, and the hidden form sent by CancelReservation() (myabcd.js).
+ *            one (CancelReservation() of script_b.js).
  *
  *  Variables:
- *    $reservations   id, record_id, title, date, confirmed_date, expiration_date
- *                    ("Y-m-d H:i:s" or null), location, status (0 waiting,
+ *    $reservations   id, title, date, confirmed_date, expiration_date
+ *                    ("Y-m-d H:i:s" or null), status (0 waiting,
  *                    3 ready for pickup), position (place in the queue)
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from myabcd/inc/reserve.php (OPAC themes, part 6b)
  *  2026-12-21 rogercgui Situation of each reserve: place in the queue or ready for pickup.
+ *  2026-12-21 rogercgui Title first, empty message, unused form and Library column removed.
  * -------------------------------------------------------------------------
  */
 
-$no_date = "<font color='red'>" . $msgstr["datenull"] . "</font>";
+$no_date = "<span class='text-danger'>" . $msgstr["datenull"] . "</span>";
 ?>
-<?php if (!empty($reservations)) { ?>
-	<h3 id="reserve">
-		<?php echo $msgstr["actualreserves"]; ?>
-		<span class="badge bg-primary">
-			<?php echo count($reservations); ?>
-		</span>
-	</h3>
-
-	<div class="card mb-5 table-responsive">
-		<table class="table table-striped table-responsive">
+<?php if (empty($reservations)) { ?>
+	<p class="text-muted mb-0"><?php echo $msgstr["account_no_reserves"] ?? "No reservations."; ?></p>
+<?php } else { ?>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
 			<tr>
-				<th><?php echo $msgstr["operation"]; ?></th>
 				<th><?php echo $msgstr["publication"]; ?></th>
 				<th><?php echo $msgstr["reserve_status"] ?? "Situation"; ?></th>
 				<th><?php echo $msgstr["reserveddate"]; ?></th>
-				<th><?php echo $msgstr["avaiblefrom"]; ?></th>
-				<th><?php echo $msgstr["avaibleuntil"]; ?></th>
-				<th><?php echo $msgstr["library"]; ?></th>
+				<th></th>
 			</tr>
 			<?php foreach ($reservations as $reserve) { ?>
 				<tr>
-					<td>
-						<p><span class="badge text-bg-light"> <?php echo $reserve['record_id'] ?></span></p>
-						<button type="button" class="btn btn-danger"
-							OnClick="CancelReservation('<?php echo (int) $reserve['id'] ?>')">
-							<?php echo $msgstr["cancel"]; ?>
-						</button>
-					</td>
-					<td>
-						<p><?php echo htmlspecialchars($reserve['title']); ?></p>
-
-					</td>
+					<td><?php echo htmlspecialchars((string) $reserve['title']); ?></td>
 					<td>
 						<?php if (($reserve['status'] ?? '0') === '3') { ?>
 							<span class="badge text-bg-success"><?php echo $msgstr["reserve_ready"] ?? "Ready for pickup"; ?></span>
@@ -68,20 +51,14 @@ $no_date = "<font color='red'>" . $msgstr["datenull"] . "</font>";
 							<?php } ?>
 						<?php } ?>
 					</td>
-					<td><?php echo $reserve['date'] ?? $no_date ?></td>
-					<td><?php echo $reserve['confirmed_date'] ?? $no_date ?></td>
-					<td><?php echo $reserve['expiration_date'] ?? $no_date ?></td>
-					<td><?php echo $reserve['location'] ?></td>
+					<td><?php echo isset($reserve['date']) ? substr($reserve['date'], 0, 10) : $no_date ?></td>
+					<td>
+						<button type="button" class="btn btn-outline-danger btn-sm" onclick="CancelReservation('<?php echo (int) $reserve['id'] ?>')">
+							<?php echo $msgstr["cancel"]; ?>
+						</button>
+					</td>
 				</tr>
-
-
 			<?php } ?>
 		</table>
 	</div>
-
 <?php } ?>
-
-<form name="formreservation" id="formreservation" method="POST" action="../cancelreservation.php" target="CheckOK">
-	<input type="hidden" id="waitid" name="waitid" />
-	<input type="hidden" id="userid" name="userid" />
-</form>

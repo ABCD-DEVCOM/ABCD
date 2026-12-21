@@ -15,6 +15,8 @@
  *  -----------------------------------------------------------------------
  *  2026-12-01 rogercgui Moved from myabcd/inc/*.php and getInfoBiblio() of
  *                       myabcd/my-functions.php (OPAC themes, part 6b: user area)
+ *  2026-12-21 rogercgui Library column removed (the loans databases have none);
+ *                       suspensions shown; data may come from loan plugins.
  * -------------------------------------------------------------------------
  */
 
@@ -66,12 +68,12 @@ function opac_account_user(array $status): array
  * @return array [
  *   'user'         => ['id', 'name', 'user_class', 'expiration_date', 'photo'],
  *   'loans'        => [['copy_id', 'record_id', 'start', 'end', 'end_raw', 'title',
- *                       'object_category', 'location']],
+ *                       'object_category']],
  *   'renewals'     => number of renewals, or null,
- *   'reservations' => [['id', 'record_id', 'title', 'date', 'confirmed_date',
- *                       'expiration_date', 'location']],
+ *   'reservations' => [['id', 'title', 'date', 'confirmed_date', 'expiration_date',
+ *                       'status', 'position']],
  *   'fines'        => [['date', 'amount', 'type', 'obs']],
- *   'suspensions'  => [['start', 'end', 'days', 'obs', 'location']] ]
+ *   'suspensions'  => [['start', 'end', 'days', 'obs']] ]
  *   Dates are "Y-m-d H:i:s" or null (no date).
  */
 function opac_account_data(array $status): array
@@ -97,25 +99,22 @@ function opac_account_data(array $status): array
     foreach ($status["loans"] ?? [] as $loan) {
         $data['loans'][] = [
             'copy_id'         => $loan["copyId"],
-            'record_id'       => $loan["recordId"],
+            'record_id'       => $loan["recordId"] ?? "",
             'start'           => $loan_date($loan["startDate"]),
             'end'             => $loan_date($loan["endDate"]),
             'end_raw'         => $loan["endDate"],
             'title'           => $loan["titleobj"] ?? "",
-            'object_category' => $loan["profile"]["objectCategory"],
-            'location'        => $loan["location"],
+            'object_category' => $loan["profile"]["objectCategory"] ?? "",
         ];
     }
 
     foreach ($status["waits"] ?? [] as $reserve) {
         $data['reservations'][] = [
             'id'              => $reserve["!id"],
-            'record_id'       => $reserve["recordId"],
-            'title'           => opac_account_title((string) $reserve["CN"], (string) $reserve["cdb"]),
-            'date'            => opac_account_date($reserve["date"]),
-            'confirmed_date'  => opac_account_date($reserve["confirmedDate"]),
-            'expiration_date' => opac_account_date($reserve["expirationDate"]),
-            'location'        => $reserve["location"],
+            'title'           => $reserve["title"] ?? opac_account_title((string) $reserve["CN"], (string) $reserve["cdb"]),
+            'date'            => opac_account_date($reserve["date"] ?? ""),
+            'confirmed_date'  => opac_account_date($reserve["confirmedDate"] ?? ""),
+            'expiration_date' => opac_account_date($reserve["expirationDate"] ?? ""),
             'status'          => $reserve["status"] ?? "0",
             'position'        => (int) ($reserve["position"] ?? 0),
         ];
@@ -125,8 +124,8 @@ function opac_account_data(array $status): array
         $data['fines'][] = [
             'date'   => opac_account_date($fine["date"]),
             'amount' => $fine["amount"],
-            'type'   => $fine["type"],
-            'obs'    => $fine["obs"],
+            'type'   => $fine["type"] ?? "",
+            'obs'    => $fine["obs"] ?? "",
         ];
     }
 
@@ -134,9 +133,8 @@ function opac_account_data(array $status): array
         $data['suspensions'][] = [
             'start'    => opac_account_date($suspension["startDate"]),
             'end'      => opac_account_date($suspension["endDate"]),
-            'days'     => $suspension["daysSuspended"],
-            'obs'      => $suspension["obs"],
-            'location' => $suspension["location"],
+            'days'     => $suspension["daysSuspended"] ?? "",
+            'obs'      => $suspension["obs"] ?? "",
         ];
     }
 
