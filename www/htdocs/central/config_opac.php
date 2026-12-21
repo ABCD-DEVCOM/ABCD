@@ -269,7 +269,10 @@ if (!$is_central_context) {
 	$_SESSION['lang'] = $lang; // Synchronise the Central session
 	$_REQUEST['lang'] = $lang; // Synchronise for the following links
 
-	// Translation includes
+	// Translation includes. OPAC pages use the charset of opac.def (UTF-8 by default),
+	// not the one of Central, so the messages are converted to it
+	$opac_msg_def = carregar_def_seguro($db_path . "opac_conf/opac.def");
+	$abcd_msg_charset = strtoupper(trim((string) ($opac_msg_def["charset"] ?? ""))) ?: "UTF-8";
 	if (file_exists($CentralPath . "/lang/opac.php")) include($CentralPath . "/lang/opac.php");
 	if (file_exists($CentralPath . "/lang/admin.php")) include($CentralPath . "/lang/admin.php");
 }

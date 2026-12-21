@@ -11,7 +11,7 @@ declare(strict_types=1);
  * 3. Selected Language in Content (User custom overrides)
  */
 
-global $msg_tab, $msgstr, $charset, $ABCD_scripts_path;
+global $msg_tab, $msgstr, $charset, $abcd_msg_charset, $ABCD_scripts_path;
 
 // Ensure $msgstr is initialized as an array
 if (!isset($msgstr) || !is_array($msgstr)) {
@@ -29,7 +29,8 @@ $contentPath = defined('ABCD_CONTENT_PATH') ? ABCD_CONTENT_PATH : dirname(dirnam
 
 $currentLang = $_SESSION['lang'] ?? 'en';
 $baseLang = 'en'; // Changed from '00' to 'en' per architectural decision
-$systemCharset = $charset ?? 'ISO-8859-1';
+// Charset of the page: $abcd_msg_charset when the caller sets it (OPAC), else the one of Central
+$systemCharset = $abcd_msg_charset ?? $charset ?? 'ISO-8859-1';
 
 if (!function_exists('loadTranslationFile')) {
     /**
