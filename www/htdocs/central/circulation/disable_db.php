@@ -27,6 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"), true);
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -114,8 +115,7 @@ if (isset($_SESSION["permiso"]["CENTRAL_EDHLPSYS"]))
 echo "<font color=white>&nbsp; &nbsp; Script: circulation/disable_db.php </font>";
 
 echo " </div>
-		<div class=\"middle form\">
-			<div class=\"formContent\">";
+		".circ_config_open()."";
 if ($arrHttp["base"]!="loanobjects"){
 	$files_to_delete=array();
 	$files_to_delete[]="loans_conf.tab";

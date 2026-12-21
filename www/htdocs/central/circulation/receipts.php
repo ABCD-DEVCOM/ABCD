@@ -1,6 +1,7 @@
 <?php
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -111,8 +112,7 @@ function Editar(Pft){
 
 
 
-<div class="middle form">
-	<div class="formContent">
+<?php echo circ_config_open(); ?>
 
 	<h3><?php echo $msgstr["receipts_select"];?></h3>
 

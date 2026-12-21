@@ -15,6 +15,7 @@
 2024-01-04 fho4abcd Correct creation of wrong folder. No longer browse pft files. Small corrections
 2024-01-16 fho4abcd Improved content formats (smaller/functonality). Extra options for template generation. No trim for undefined FDT values(bug).
 2026-05-20 rogercgui Modernization of layout (Tables to Divs) and Statistics Aesthetic (Accordion)
+2026-12-21 rogercgui Side menu of the circulation configuration when opened from it
 */
 
 session_start();
@@ -629,8 +630,17 @@ include("../common/header.php");
 	}
 	?>
 
+	<?php
+	// Opened from the configuration of the circulation: its side menu
+	if (isset($arrHttp["retorno"]) and strpos($arrHttp["retorno"], "circulation/configure_menu.php") !== false) {
+		include("../lang/prestamo.php");
+		include_once("../circulation/inc_config_menu.php");
+		echo circ_config_open();
+		$pft_circ_menu = true;
+	} else { ?>
 	<div class="middle form">
 		<div class="formContent">
+	<?php } ?>
 
 			<div class="formContent" style="padding: 20px;">
 
@@ -1045,5 +1055,7 @@ include("../common/header.php");
 			</div>
 		</div>
 		<?php
+		// The side menu of the circulation opens one div more: the footer goes below it
+		if (!empty($pft_circ_menu)) echo "</div>\n";
 		include("../common/footer.php");
 		?>

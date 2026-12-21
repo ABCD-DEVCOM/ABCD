@@ -28,6 +28,7 @@
 
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
@@ -156,8 +157,7 @@ include("../common/institutional_info.php");
 include "../common/inc_div-helper.php";
 ?>
 
-<div class="middle form">
-		<div class="formContent">
+<?php echo circ_config_open(); ?>
 <?php
 echo "<h5>".$msgstr["database"].": ".$arrHttp["base"]." &nbsp; &nbsp;[<a href=../dbadmin/fst_leer.php?base=".$arrHttp["base"]." target=_blank>Open FST</a>]"."  &nbsp; &nbsp;[<a href=../dbadmin/fdt_leer.php?base=".$arrHttp["base"]." target=_blank>Open FDT</a>]"."</h5>";
 echo "<form name=forma1 action=databases_configure_update.php method=post>\n";

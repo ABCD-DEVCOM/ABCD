@@ -9,10 +9,12 @@
  * @version:   3.8.4
  *
  * changelog:
+ * 2026-12-21 rogercgui Side menu of the configuration (inc_config_menu.php), as in the settings of the OPAC.
  * 2026-06-07 rogercgui Refactored circulation configure menu to use Font Awesome icons instead of image tags for better consistency and maintainability.
  */
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php"); exit;
@@ -49,7 +51,8 @@ include "../common/inc_div-helper.php";
 ?>
 
 
-<div class="middle homepage">
+<?php echo circ_config_open(); ?>
+<div class="homepage">
 
 
 	<div class="mainBox">
@@ -146,11 +149,8 @@ include "../common/inc_div-helper.php";
 
 	</div>
 </div>
-<form name=admin method=post action=administrar_ex.php onSubmit="Javascript:return false">
-	<input type=hidden name=base>
-	<input type=hidden name=cipar>
-	<input type=hidden name=Opcion>
-</form>
+</div>
+</div>
 </div>
 </div>
 <?php include("../common/footer.php"); ?>

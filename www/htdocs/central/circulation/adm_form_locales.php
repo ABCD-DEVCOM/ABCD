@@ -1,6 +1,7 @@
 <?php
 session_start();
 include_once("inc_access.php");
+include_once("inc_config_menu.php");
 circ_access(array("CIRC_CIRCFG"));
 if (!isset($_SESSION["login"])){
 	echo "SESSION EXPIRED";
@@ -244,8 +245,7 @@ include("../common/institutional_info.php");
 
 
 
-		<div class="middle form">
-			<div class="formContent">
+		<?php echo circ_config_open(); ?>
 
 			<form name="forma1" action="locales_update.php" method="post">
 			<input type="hidden" name="base" value="<?php echo $arrHttp["base"];?>">
