@@ -33,7 +33,8 @@ include("../common/get_post.php");
 include("../config.php");
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_LOAN"), true);
+// Reserve mode (estado_de_cuenta.php?reserve=S): also the reserve permission
+circ_access(isset($_REQUEST["reserve"]) ? array("CIRC_LOAN", "CIRC_RESERVE") : array("CIRC_LOAN"), true);
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 if (isset($arrHttp["error"])){
 	$msg_error_0=$arrHttp["error"];
@@ -92,7 +93,7 @@ $uskey=$t[0];
 
 include("../circulation/reserves_read.php");
 if (isset($arrHttp["reserve"])){
-	include("../circulation/seleccionar_bd.php");
+	include_once("../circulation/inc_reserve_box.php");
 }
 
 $valortag = Array();

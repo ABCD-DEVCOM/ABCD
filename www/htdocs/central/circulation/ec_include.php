@@ -59,15 +59,10 @@ if (isset($arrHttp["usuario"])){
 	}
 	if ($ec_output!="**"){
 		if (isset($arrHttp["reserve"])){
-
+			// Reserve: titles of the loan source, searched as in the loan (reserve_search.js)
 			$ec_output.="<table border=0>";
-			$ec_output.="<td align=right valign=top>";
-			$ec_output.="<br>".$msgstr["reserve"];
-			$copies="";
-			$ec_output.=SeleccionarBaseDeDatos($db_path,$msgstr);
-			$ec_output.="<br><a class='bt bt-green' href=\"javascript:Reservar('".$arrHttp["usuario"]."')\">
-								".$msgstr["reserve"]."
-							</a>";
+			$ec_output.="<td valign=top class=\"reserve-panel\">";
+			$ec_output.=CircReserveBox($arrHttp["usuario"]);
 			$ec_output.="</td><td>";
 		}
 		foreach ($contenido as $linea){

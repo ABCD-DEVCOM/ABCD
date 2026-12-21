@@ -95,7 +95,6 @@ global $msgstr,$arrHttp,$copies;
 	}
 ?>
 		</select>
-		<input type=submit class="bt-green bt-block w-10" value="<?php echo $msgstr["adsearch"]?>" onclick=BusquedaAvanzada("<?php echo $copies?>")>
 
 <?php
 }
@@ -136,17 +135,6 @@ function EnviarForma(){
 	document.inventorysearch.submit()
 }
 
-function AbrirIndiceAlfabetico(xI,Prefijo,Subc,Separa,db,cipar,tag,postings,Repetible,Formato){
-		Ctrl_activo=xI
-		lang="en"
-	    Separa="&delimitador="+Separa
-	    Prefijo=Separa+"&tagfst="+tag+"&prefijo="+Prefijo
-	    ancho=200
-		url_indice="capturaclaves.php?opcion=autoridades&base="+db+"&cipar="+cipar+"&Tag="+tag+Prefijo+"&postings="+postings+"&lang="+lang+"&repetible="+Repetible+"&Formato="+Formato
-		msgwin=window.open(url_indice,"Indice","width=480, height=425,scrollbars")
-		msgwin.focus()
-}
-
 function VerSiLoanObjects(){
 	bd_sel=document.inventorysearch.db.selectedIndex
 	if (bd_sel<=0){
@@ -161,92 +149,10 @@ function VerSiLoanObjects(){
 		return
 	}
 }
-
-function AbrirIndice(Ix,Ctrl){
-	library=""
-	switch (Ix){
-		case "S":
-		      <?php if (isset($_SESSION["library"])) echo "library='".$_SESSION["library"]."_'\n";?>
-		case "SC":
-            bd_sel=document.inventorysearch.db.selectedIndex
-
-			if (bd_sel<=0){
-				alert("<?php echo $msgstr["seldb"]?>")
-				return
-			}
-			bd_a=document.inventorysearch.db.options[bd_sel].value
-			b=bd_a.split('|')
-			bd=b[0]
-			if (bd=="loanobjects") Ix="C";
-			base_sel=bd
-			if (Ix=="S"){
-				prefijo=b[2]
-				formato=b[3]
-				repetible=1
-			}else{
-				prefijo=b[4]
-				formato=b[5]
-				repetible=0
-			}
-			prefijo=prefijo+library
-			AbrirIndiceAlfabetico(Ctrl,prefijo,"","",bd,bd+".par","3",1,repetible,"ifp")
-			break
-		case "I":
-
-			AbrirIndiceAlfabetico(Ctrl,"IN_","","","copies","copies.par","1",1,"1","v30")
-			break
-		case "C":
-
-			AbrirIndiceAlfabetico(Ctrl,"CN_","","","copies","copies.par","1",1,"0","mpu,v10`_`v1")
-			break
-	}
-}
-
-function PresentarDiccionario(){
-		msgwin=window.open("","Diccionario","scrolling, height=400")
-		ix=document.searchBox.indexes.selectedIndex
-		if (ix<1){
-			alert("<?php echo $msgstr["selcampob"]?>")
-			return
-		}
-		sel=document.searchBox.indexes.options[ix].value
-		t=sel.split('|')
-		document.diccionario.campo.value=escape(t[0])
-		document.diccionario.prefijo.value=t[2]
-		document.diccionario.id.value=t[1]
-		document.diccionario.Diccio.value="document.inventorysearch.searchExpr"
-		document.diccionario.submit()
-		msgwin.focus()
-	}
-function BusquedaAvanzada(copies) {
-        switch (copies){
-        	case "N":
-        		Ctrl=eval("document.inventorysearch.db")
-        		break;
-        	case "Y":
-        		Ctrl=eval("document.busqueda.db")
-        		break
-        }
-		 bd_sel=Ctrl.selectedIndex
-		if (bd_sel<=0){
-			alert("<?php echo $msgstr["seldb"]?>")
-			return
-		}
-		bd_a=Ctrl.options[bd_sel].value
-		base_selec=bd_a
-		b=bd_a.split('|')
-		bd=b[0]
-		document.busqueda.target="receiver"
-		document.busqueda.base.value=bd
-		document.busqueda.copies.value=copies
-		document.busqueda.submit()
-
-
-}
 </script>
 <?php
 $encabezado="";
-echo "<body onLoad=javascript:document.inventorysearch.inventory_sel.focus()>\n";
+echo "<body onLoad=javascript:document.getElementById('situation_search').focus()>\n";
 include("../common/institutional_info.php");
 $link_u="";
 if (isset($arrHttp["usuario"]) and $arrHttp["usuario"]!="") $link_u="&usuario=".$arrHttp["usuario"];
@@ -309,29 +215,24 @@ echo 'copies="'.$copies.'"'?>
 		
 <?php if ($copies=="N")	DibujarSelectBases($fp);?>
 
+		<h4><?php echo $msgstr["situation_search"] ?? $msgstr["search"]?></h4>
+		<div class="loan-search w-10">
+			<i class="fas fa-search loan-search-icon"></i><input type="search" id="situation_search" class="w-10" autocomplete="off" placeholder="<?php echo htmlspecialchars($msgstr["reserve_search_ph"] ?? "", ENT_QUOTES, $content_charset ?? "UTF-8")?>">
+			<ul id="situation_search_list" class="loan-search-list" role="listbox" hidden></ul>
+		</div>
+
 	<input type="hidden" name="inventory">
 		<h4><?php echo $msgstr["inventory"]?></h4>
 		<textarea name="inventory_sel" id="inventory_sel" value="" class="w-10" rows=5 /></textarea>
-		<input type="button" name="list" value="<?php echo $msgstr["list"]?>" class="bt-blue" onclick="javascript:AbrirIndice('<?php if ($sel_base=="Y") echo "S"; else echo "I";?>',document.inventorysearch.inventory_sel);return false"/>
 		<input type="submit" name="buscar" value="<?php echo $msgstr["search"]?>" class="bt-green" onclick="javascript:EnviarForma()"/>
 
 		<h4><?php echo $msgstr["controlnum"]?></h4>
 		<input type="text" name="control" id="control" value="" class="w-10" onfocus="this.className = 'textEntry';"  onblur="this.className = 'textEntry';" />
-		<input type="button" name="list" value="<?php echo $msgstr["list"]?>" class="bt-blue" onclick="javascript:AbrirIndice('<?php if ($sel_base=="Y") echo "SC"; else echo "C";?>',document.inventorysearch.control)"/>
 		<input type="submit" name="ok" value="<?php echo $msgstr["search"]?>" class="bt-green" onClick=EnviarForma() />
 		</td></table>
 
 	</form>
 
-	<form name="busqueda" method="post" action="buscar.php" onsubmit="javascript:return false">
-	<input type="hidden" name="Opcion" value="formab">
-	<input type="hidden" name="encabezado" value="n">
-	<input type="hidden" name="copies" value="<?php echo $copies;?>">
-
-	<input type=hidden name=base value="<?php if (isset($arrHttp["base"]))echo $arrHttp["base"]?>">
-	<?php if ($copies=="Y") DibujarSelectBases($fp); ?>
-
-	</form>
 
 	
 	</div>
@@ -350,19 +251,32 @@ echo 'copies="'.$copies.'"'?>
 </form>
 
 
-<form name=diccionario method=post action=diccionario.php target=Diccionario>
-	<input type=hidden name=base value="<?php if (isset($arrHttp["base"])) echo $arrHttp["base"]?>">
-	<input type=hidden name=cipar value="<?php if (isset($arrHttp["base"])) echo $arrHttp["base"]?>.par">
-	<input type="hidden" name="prefijo">
-	<input type="hidden" name="Formato">
-	<input type="hidden" name="campo">
-	<input type="hidden" name="id">
-	<input type="hidden" name="Diccio">
-	<if (isset($desde)) ><input type="hidden" name="from" value="<?php echo $desde;?>">
-	<input type="hidden" name="Opcion" value="diccionario">
-	<input type="hidden" name="Target" value="s">
-	<input type="hidden" name="Expresion">
-</form>
 
 
+<?php
+// Search of titles of the loan source (item_search.php), instead of the pop-up indexes
+include_once("inc_reserve_box.php");
+echo CircSearchAssets();
+$situation_texts = CircSearchTexts(array("none" => "search_noresults", "copies" => "reserve_copies", "loaned" => "reserve_onloan", "queue" => "reserve_queue"));
+?>
+<script>
+SituationSearchInit({
+	texts: <?php echo json_encode($situation_texts)?>,
+	submit: function (item) {
+		var f = document.inventorysearch;
+		f.inventory_sel.value = "";
+		if (f.db && f.db.tagName === "SELECT") {
+			// loans.dat: the database is chosen and the control number searched in it
+			for (var i = 0; i < f.db.options.length; i++) {
+				if (f.db.options[i].value.split("|")[0].toLowerCase() === item.db) f.db.selectedIndex = i;
+			}
+			f.control.value = item.cn;
+		} else {
+			// copies: CN_<database>_<control number>
+			f.control.value = item.db.toUpperCase() + "_" + item.cn;
+		}
+		EnviarForma();
+	}
+});
+</script>
 <?php include("../common/footer.php");?>
