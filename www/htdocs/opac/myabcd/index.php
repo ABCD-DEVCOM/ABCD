@@ -29,6 +29,8 @@ $page_title = $msgstr["my_account"]; // Define o título da página
 include("../../$app_path/lang/prestamo.php");
 include("../../$app_path/lang/mysite.php");
 include("my-functions.php");
+// Reserves not picked up in time go to the next reader (central/circulation/inc_reserve.php)
+circ_reserve_housekeeping();
 
 $user_iso = LeerRegistro();
 $dataarr = getUserStatus();

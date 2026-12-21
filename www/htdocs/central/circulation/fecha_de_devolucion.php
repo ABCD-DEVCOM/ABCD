@@ -26,6 +26,8 @@
  * == END LICENSE ==
 */
 //Se calcula la fecha de devolución, tomando en cuenta los días feriados
+// Included by several pages and by inc_reserve.php / inc_renew.php: declared once
+if (!function_exists("FechaDevolucion")) {
 function FechaDevolucion($lapso,$unidad,$fecha_inicio){
 global $feriados,$locales,$notrabaja,$config_date_format,$CALENDAR_S;
 
@@ -90,5 +92,6 @@ global $feriados,$locales,$notrabaja,$config_date_format,$CALENDAR_S;
     $dev= date("Ymd h:i:s A",strtotime($dev."+$lapso days"));
 	return $dev;
 
+}
 }
 ?>

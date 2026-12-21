@@ -68,6 +68,9 @@ function cdash_loans_file(string $base, string $name): bool
 function cdash_data(): array
 {
 	global $db_path, $msgstr;
+	// Reserves not picked up in time go to the next reader before counting
+	include_once(__DIR__ . "/inc_reserve.php");
+	circ_reserve_housekeeping();
 	$checks = array();
 	$check = function ($level, $text, $link) use (&$checks) {
 		$checks[] = array($level, $text, $link);

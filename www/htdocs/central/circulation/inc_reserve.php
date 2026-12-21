@@ -13,6 +13,9 @@
  * so a reserve follows the same rules wherever it is made.
  *
  * 2026-12-21 rogercgui Created (from reservar_ex.php).
+ * 2026-12-21 rogercgui Pickup deadline: expired assigned reserves are cancelled and the title
+ *            goes to the next reader (circ_reserve_expire, circ_reserve_housekeeping);
+ *            notice e-mail of an assigned reserve (circ_reserve_notice).
  * 2026-12-21 rogercgui Checks of the user and of the title shared with the OPAC
  *            (circ_reserve_user_state, circ_reserve_check), cancel, list of a user.
  */
@@ -260,7 +263,7 @@ function circ_reserve_check(string $user, array $state, string $base, string $cn
  *
  * @return string[] one line per record
  */
-function circ_reserve_read_mfn(string $base, int $mfn, string $pft): array
+function circ_reserve_read_mfn(string $base, int $mfn, string $pft, bool $raw = false): array
 {
 	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
 	if ($mfn < 1 or !circ_valid_name($base)) return array();
@@ -268,6 +271,7 @@ function circ_reserve_read_mfn(string $base, int $mfn, string $pft): array
 	$query = "&base=" . urlencode($base) . "&cipar=" . urlencode(abcd_par_path($base)) . "&from=" . $mfn . "&to=" . $mfn . "&Pft=" . urlencode($pft);
 	$contenido = array();
 	include(__DIR__ . "/../common/wxis_llamar.php");
+	if ($raw) return $contenido;
 	$out = array();
 	foreach ($contenido as $line) {
 		$line = trim($line);
@@ -382,4 +386,164 @@ function circ_reserve_create(string $user, string $type_user, string $base, stri
 		if (strpos($line, $cn) !== false) return true;
 	}
 	return false;
+}
+
+/** Calendar, opening days and policy read by FechaDevolucion() (globals of Central). */
+function circ_reserve_calendar(): void
+{
+	global $db_path, $lang_db, $feriados, $locales, $politica, $can_reserve;
+	static $done = false;
+	if ($done) return;
+	$done = true;
+	include_once(__DIR__ . "/fecha_de_devolucion.php");
+	if (!isset($feriados) or !is_array($feriados)) include(__DIR__ . "/calendario_read.php");
+	if (!isset($locales) or !is_array($locales) or !isset($politica)) include(__DIR__ . "/locales_read.php");
+}
+
+/** Days to pick up an assigned reserve: policy column 19 (index 18) of a type of object and the type of user; 2 by default. */
+function circ_reserve_pickup_days(array $types, string $type_user): int
+{
+	$policy = circ_reserve_policy();
+	foreach ($types as $type) {
+		$days = trim(explode("|", $policy[strtoupper($type)][strtoupper($type_user)] ?? "")[18] ?? "");
+		if (ctype_digit($days) and (int) $days > 0) return (int) $days;
+	}
+	return 2;
+}
+
+/**
+ * Assigns a title to the first reader waiting for it (status 0 -> 3, v60
+ * date of the assignment, v40 last day to pick it up), as devolver_ex.php
+ * does when a copy is returned.
+ *
+ * @return int MFN of the reserve assigned, 0 when nobody waits
+ */
+function circ_reserve_assign_next(string $base, string $cn, string $operator): int
+{
+	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
+	$today = date("Ymd");
+	$expr = "CN_" . circ_search_term($base, "reserve") . "_" . circ_search_term($cn, "reserve") . " * ST_0";
+	$waiting = array();
+	foreach (circ_search_run("reserve", $expr, "v130,'|',v200,'|',v40,'|',v30,v31,'|',f(mfn,1,0),'|',v12,'|',v1,'|'/", 1000) as $line) {
+		$v = explode("|", $line);
+		if (trim($v[6] ?? "") !== "0" or !circ_reserve_active($v, $today)) continue;
+		$waiting[trim($v[3]) . " " . str_pad(trim($v[4]), 10, "0", STR_PAD_LEFT)] = array((int) trim($v[4]), trim($v[5] ?? ""));
+	}
+	if (count($waiting) == 0) return 0;
+	ksort($waiting);
+	list($mfn, $type_user) = reset($waiting);
+	circ_reserve_calendar();
+	$days = circ_reserve_pickup_days(circ_reserve_title($base, $cn)["types"], $type_user);
+	$until = substr(FechaDevolucion($days, "D", $today), 0, 8);
+	$clean = str_replace(array("<", ">"), "", $operator);
+	$ValorCapturado = "d1d40d60d61d62<1 0>3</1><60 0>" . $today . "</60><61 0>" . date("H:i:s") . "</61><62 0>" . $clean . "</62><40 0>" . $until . "</40>";
+	$IsisScript = $xWxis . "actualizar_registro.xis";
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=" . urlencode($clean) . "&Mfn=" . $mfn . "&ValorCapturado=" . urlencode($ValorCapturado);
+	$contenido = array();
+	include(__DIR__ . "/../common/wxis_llamar.php");
+	return $mfn;
+}
+
+/**
+ * Assigned reserves not picked up in time (status 3, v40 before today): they
+ * are cancelled (status 1, v130 date, v132 operator) and the title goes to
+ * the next reader of the queue, who gets the notice e-mail.
+ *
+ * @return array ["expired" => [mfn, ...], "assigned" => [mfn, ...]]
+ */
+function circ_reserve_expire(string $operator = "AUTO"): array
+{
+	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
+	$done = array("expired" => array(), "assigned" => array());
+	$today = date("Ymd");
+	$titles = array();
+	foreach (circ_search_run("reserve", "ST_3", "v130,'|',v200,'|',v40,'|',v15,'|',v20,'|',f(mfn,1,0),'|',v1,'|'/", 5000) as $line) {
+		$v = explode("|", $line);
+		$until = trim($v[2]);
+		if (trim($v[6] ?? "") !== "3" or trim($v[0]) != "" or trim($v[1]) != "" or $until == "" or $until >= $today) continue;
+		$mfn = (int) trim($v[5]);
+		$clean = str_replace(array("<", ">"), "", $operator);
+		$ValorCapturado = "d1d130d131d132<1 0>1</1><130 0>" . $today . "</130><131 0>" . date("H:i:s") . "</131><132 0>" . $clean . "</132>";
+		$IsisScript = $xWxis . "actualizar_registro.xis";
+		$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=" . urlencode($clean) . "&Mfn=" . $mfn . "&ValorCapturado=" . urlencode($ValorCapturado);
+		$contenido = array();
+		include(__DIR__ . "/../common/wxis_llamar.php");
+		$done["expired"][] = $mfn;
+		$titles[strtolower(trim($v[3])) . "|" . trim($v[4])] = true;
+	}
+	foreach (array_keys($titles) as $t) {
+		list($base, $cn) = explode("|", $t, 2);
+		// Another reader of the queue may already hold a copy of the title
+		$mfn = circ_reserve_assign_next($base, $cn, $operator);
+		if ($mfn > 0) {
+			$done["assigned"][] = $mfn;
+			circ_reserve_notice($mfn);
+		}
+	}
+	return $done;
+}
+
+/**
+ * circ_reserve_expire() at most every 10 minutes (Central pages of the
+ * circulation and the user area of the OPAC call it: ABCD has no scheduler).
+ */
+function circ_reserve_housekeeping(): void
+{
+	global $db_path;
+	if (!is_file($db_path . "reserve/data/reserve.mst")) return;
+	$stamp = rtrim(sys_get_temp_dir(), "/\\") . "/abcd_reserve_" . md5($db_path) . ".stamp";
+	if (is_file($stamp) and time() - (int) @filemtime($stamp) < 600) return;
+	@touch($stamp);
+	circ_reserve_expire();
+}
+
+/**
+ * Notice e-mail of an assigned reserve, from reserve/pfts/<lang>/reserve_assigned.pft
+ * (#TO:address#, #FROM:...#, #SUBJECT:...#, #REFER# = loans_display.pft of the title),
+ * the same message as the e-mail button of the reserves list. Sent only when
+ * correo.ini exists and RESERVE_NOTICE is not N.
+ *
+ * @return array ["sent" => bool, "error" => string]
+ */
+function circ_reserve_notice(int $mfn): array
+{
+	global $db_path, $lang_db;
+	include_once(__DIR__ . "/inc_mail.php");
+	$ini = circ_mail_config($db_path);
+	if (empty($ini) or strtoupper(trim($ini["RESERVE_NOTICE"] ?? "Y")) == "N") return array("sent" => false, "error" => "no mail");
+	$pft = $db_path . "reserve/pfts/" . ($_SESSION["lang"] ?? $lang_db) . "/reserve_assigned.pft";
+	if (!is_file($pft)) $pft = $db_path . "reserve/pfts/" . $lang_db . "/reserve_assigned.pft";
+	if (!is_file($pft)) return array("sent" => false, "error" => "reserve_assigned.pft");
+	// The format text goes inline: WXIS cuts long @file paths
+	$rows = circ_reserve_read_mfn("reserve", $mfn, "v15,'|',v20,'|',v1,'|',/" . file_get_contents($pft), true);
+	$v = explode("|", trim(implode("\n", $rows)), 4);
+	if (count($v) < 4) return array("sent" => false, "error" => "reserve");
+	if (trim($v[2]) !== "3") return array("sent" => false, "error" => "status");
+	$body = $v[3];
+	$take = function (string $tag) use (&$body): string {
+		$ix = strpos($body, "#" . $tag . ":");
+		if ($ix === false) return "";
+		// A tag ends at the next "#" or, when it has none, at the end of its line
+		$end = strpos($body, "#", $ix + 1);
+		$eol = strpos($body, "\n", $ix + 1);
+		if ($end === false or ($eol !== false and $eol < $end)) $end = $eol;
+		if ($end === false) return "";
+		$value = trim(substr($body, $ix + strlen($tag) + 2, $end - $ix - strlen($tag) - 2));
+		$body = substr($body, 0, $ix) . substr($body, $end + 1);
+		return $value;
+	};
+	$to = $take("TO");
+	$take("FROM");
+	$subject = $take("SUBJECT");
+	if ($to == "" or strpos($to, "@") === false) return array("sent" => false, "error" => "no address");
+	$base = strtolower(trim($v[0]));
+	$refer = "";
+	if (circ_valid_name($base)) {
+		$rows = circ_search_run($base, circ_search_conf($base, "NC", "CN_") . circ_search_term(trim($v[1]), $base), circ_search_pft("loans_display.pft", $base, "v245^a") . ",'|'/", 1);
+		$refer = explode("|", $rows[0] ?? "")[0];
+	}
+	$body = str_replace("#REFER#", $refer, $body);
+	if (!empty($ini["TEST"])) $to = $ini["TEST"];
+	$result = circ_mail_send($ini, $to, "", $body, $subject != "" ? $subject : null);
+	return array("sent" => (bool) $result["ok"], "error" => (string) ($result["error"] ?? ""));
 }
