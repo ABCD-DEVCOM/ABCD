@@ -67,6 +67,9 @@ if (!function_exists('loadTranslationFile')) {
             // Character set normalization
             if ($targetCharset === 'UTF-8' && !mb_check_encoding($value, 'UTF-8')) {
                 $value = mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');
+            } elseif ($targetCharset !== 'UTF-8' && preg_match('/[\x80-\xFF]/', $value) && mb_check_encoding($value, 'UTF-8')) {
+                // UTF-8 files (e.g. opac.tab) on an ISO-8859-1 page: "ComentÃ¡rios" -> "Comentários"
+                $value = mb_convert_encoding($value, 'ISO-8859-1', 'UTF-8');
             }
 
             // Merge key into the global array. 

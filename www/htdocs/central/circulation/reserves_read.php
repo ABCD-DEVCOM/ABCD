@@ -50,7 +50,8 @@ global $db_path,$lang_db,$arrHttp,$desde_opac,$msgstr;
 				$archivo=$db_path."reserve/pfts/".$_SESSION["lang"]."/rsvr_h.txt";
 				$fp=file($archivo);
 			}else{
-				$fp=array($msgstr["tit_nc"],$msgstr["tit_tit"],$msgstr["tit_rdate"],$msgstr["tit_wait"],$msgstr["tit_fcan"],$msgstr["tit_fpres"],$msgstr["tit_status"]);
+				// Columns of rsvr.pft: user, name, database - control number, reference, dates, status
+				$fp=array($msgstr["usercode"],$msgstr["name"],$msgstr["tit_nc"],$msgstr["tit_tit"],$msgstr["tit_rdate"],$msgstr["tit_wait"],$msgstr["tit_fcan"],$msgstr["tit_fpres"],$msgstr["tit_status"]);
 			}
 		}
 	}

@@ -15,24 +15,6 @@
 		msgwin.focus()
 	}
 
-	function Reservar(usuario) {
-		if (nMultas > 0 || nv > 0 || nSusp > 0) {
-			alert("<?php echo $msgstr["reservations_not_allowed"] ?>")
-			return
-		}
-		ix = document.ecta.bd.selectedIndex
-		if (ix > 0) {
-			base = document.ecta.bd.options[ix].value
-			document.busqueda.base.value = base
-			document.busqueda.cipar.value = base + ".par"
-			document.busqueda.submit()
-		} else {
-			alert("<?php echo $msgstr["seldb"] ?>")
-			return
-		}
-		document.busqueda.submit()
-	}
-
 	function EvaluarRenovacion(p, atraso, fecha_d, nMultas, item) {
 		if (p[6] == 0 && p[6] != "") {
 			alert(item + ". <?php echo $msgstr["noitrenew"] ?>")

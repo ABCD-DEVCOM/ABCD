@@ -68,7 +68,7 @@ $uskey=$t[0];
 
 include("../circulation/reserves_read.php");
 if (isset($arrHttp["reserve"])){
-	include("../circulation/seleccionar_bd.php");
+	include_once("../circulation/inc_reserve_box.php");
 }
 
 $valortag = Array();

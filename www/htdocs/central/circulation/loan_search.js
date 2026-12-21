@@ -4,7 +4,12 @@
  * Results come from item_search.php; a click (or Enter) copies the value
  * to the form. Replaces the pop-up index (capturaclaves.php) of the loan.
  *
+ * Also the reserve box of the loan panel (inc_reserve_box.php) and the
+ * search of the situation of the copies (situacion_de_un_objeto.php):
+ * titles of the loan source (item_search.php?type=title).
+ *
  * 2026-12-21 rogercgui Created.
+ * 2026-12-21 rogercgui Reserve box and situation of the copies.
  */
 (function () {
 	"use strict";
@@ -181,6 +186,146 @@
 				}
 			});
 		}
+	};
+
+	/** "3 copies · 1 on loan · queue: 2" */
+	function titleInfo(item, texts) {
+		var parts = [item.copies + " " + texts.copies];
+		if (item.on_loan > 0) parts.push(item.on_loan + " " + texts.loaned);
+		if (item.queue > 0) parts.push(texts.queue + ": " + item.queue);
+		return parts.join(" \u00b7 ");
+	}
+
+	function renderTitle(item, li, texts, badges) {
+		var b = document.createElement("strong");
+		b.textContent = item.title || (item.db + " " + item.cn);
+		li.appendChild(b);
+		var small = document.createElement("small");
+		small.textContent = " " + item.db.toUpperCase() + " " + item.cn + " \u00b7 " + titleInfo(item, texts);
+		li.appendChild(small);
+		(badges || []).forEach(function (t) {
+			var s = document.createElement("span");
+			s.className = "badge";
+			s.textContent = t;
+			li.appendChild(s);
+		});
+	}
+
+	/**
+	 * Reserve box of the loan panel.
+	 * opts: {user, texts}
+	 */
+	window.ReserveSearchInit = function (opts) {
+		var input = document.getElementById("reserve_search");
+		if (!input) return;
+		var texts = opts.texts;
+		var pick = document.getElementById("reserve_pick");
+		var msg = document.getElementById("reserve_msg");
+
+		function message(text, ok) {
+			msg.textContent = text;
+			msg.className = "reserve-msg" + (ok ? " ok" : "");
+			msg.hidden = !text;
+		}
+
+		// Sanctions, overdue loans or expired user: written by the panel (nMultas, nSusp, nv, Vigencia)
+		function blocked() {
+			var n = function (v) { return parseInt(v, 10) > 0; };
+			return (typeof nMultas !== "undefined" && n(nMultas)) || (typeof nSusp !== "undefined" && n(nSusp))
+				|| (typeof nv !== "undefined" && n(nv)) || (typeof Vigencia !== "undefined" && Vigencia === "N");
+		}
+
+		function reserve(item, button) {
+			if (blocked()) { message(texts.blocked, false); return; }
+			button.disabled = true;
+			var body = new URLSearchParams();
+			body.set("usuario", opts.user);
+			body.set("base", item.db);
+			body.set("cn", item.cn);
+			fetch("../circulation/reserve_add.php", { method: "POST", credentials: "same-origin", body: body })
+				.then(function (r) { return r.json(); })
+				.then(function (data) {
+					if (!data.ok) {
+						message(data.msg, false);
+						button.disabled = false;
+						return;
+					}
+					// The panel is read again with the reserves of the user
+					var f = document.EnviarFrm;
+					if (f) {
+						f.usuario.value = opts.user;
+						var ok = document.createElement("input");
+						ok.type = "hidden";
+						ok.name = "reserve_ok";
+						ok.value = data.position;
+						f.appendChild(ok);
+						f.submit();
+					} else {
+						message(data.msg, true);
+					}
+				})
+				.catch(function () {
+					message(texts.error, false);
+					button.disabled = false;
+				});
+		}
+
+		function choose(item) {
+			message("", false);
+			pick.innerHTML = "";
+			var t = document.createElement("div");
+			t.className = "reserve-pick-title";
+			t.textContent = item.title;
+			pick.appendChild(t);
+			var info = document.createElement("div");
+			info.textContent = item.db.toUpperCase() + " " + item.cn + " \u00b7 " + titleInfo(item, texts);
+			pick.appendChild(info);
+			var pos = document.createElement("div");
+			pos.textContent = texts.position + ": " + (item.queue + 1);
+			pick.appendChild(pos);
+			var button = document.createElement("button");
+			button.type = "button";
+			button.className = "bt bt-green";
+			button.textContent = texts.reserve;
+			button.addEventListener("click", function () { reserve(item, button); });
+			pick.appendChild(button);
+			pick.hidden = false;
+			button.focus();
+		}
+
+		LoanSearch({
+			input: input,
+			list: document.getElementById("reserve_search_list"),
+			type: "title",
+			texts: texts,
+			params: function () { return "&user=" + encodeURIComponent(opts.user); },
+			disabled: function (item) { return item.user_reserved || item.user_loan; },
+			render: function (item, li) {
+				var badges = [];
+				if (item.user_reserved) badges.push(texts.already);
+				if (item.user_loan) badges.push(texts.with_user);
+				renderTitle(item, li, texts, badges);
+			},
+			choose: choose
+		});
+	};
+
+	/**
+	 * Situation of the copies (situacion_de_un_objeto.php): the title chosen
+	 * fills the control number (and the database) and the form is sent.
+	 * opts: {texts, submit(item)}
+	 */
+	window.SituationSearchInit = function (opts) {
+		var input = document.getElementById("situation_search");
+		if (!input) return;
+		LoanSearch({
+			input: input,
+			list: document.getElementById("situation_search_list"),
+			type: "title",
+			texts: opts.texts,
+			render: function (item, li) { renderTitle(item, li, opts.texts, []); },
+			choose: opts.submit
+		});
 	};
 
 	window.LoanSearchToggleUser = function () {
