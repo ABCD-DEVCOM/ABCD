@@ -29,10 +29,11 @@ include("../common/institutional_info.php");
 function EnviarForma(Opcion,Mensaje,base){
 	switch (Opcion){
 		case "inicializar":
-			if (confirm(Mensaje+": "+base+". "+"<?php echo $msgstr["areysure"]?>"))
+			if (confirm(Mensaje+": "+base+". "+"<?php echo $msgstr["areysure"]?>")){
 				document.inicializar.action="bases_inicializar.php"
 				document.inicializar.base.value=base
 				document.inicializar.submit();
+			}
 			break;
 		case "inactivas":
 			if (confirm("<?php echo $msgstr["areysure"]?>"))

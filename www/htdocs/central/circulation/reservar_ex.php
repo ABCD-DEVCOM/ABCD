@@ -4,7 +4,7 @@ include("../common/get_post.php");
 session_start();
 // Only from Central (the "web" mode of the old OPAC, without login, was removed)
 include_once("inc_access.php");
-circ_access(array("CIRC_LOAN","CIRC_RESERVE"));
+circ_access(array("CIRC_LOAN","CIRC_RESERVE"), true);
 if (!isset($desde_opac)) include("../config.php");
 
 

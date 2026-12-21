@@ -27,7 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_CIRCFG"));
+circ_access(array("CIRC_CIRCFG"), true);
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }
@@ -35,6 +35,8 @@ if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";  die;
 include("../config.php");
+// Database name becomes part of file paths
+if (!circ_valid_name($arrHttp["base"] ?? "") or !is_dir($db_path . $arrHttp["base"])) die("Invalid database");
 $lang=$_SESSION["lang"];
 
 include("../lang/dbadmin.php");

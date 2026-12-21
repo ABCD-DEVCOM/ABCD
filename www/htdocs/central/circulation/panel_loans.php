@@ -33,7 +33,7 @@ include("../common/get_post.php");
 include("../config.php");
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_LOAN"));
+circ_access(array("CIRC_LOAN"), true);
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 if (isset($arrHttp["error"])){
 	$msg_error_0=$arrHttp["error"];

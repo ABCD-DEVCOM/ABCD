@@ -1,7 +1,7 @@
 <?php
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_CIRCFG"));
+circ_access(array("CIRC_CIRCFG"), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }

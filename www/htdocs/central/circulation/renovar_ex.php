@@ -12,7 +12,7 @@ session_start();
 // Renewals only from Central (the "web" mode of the old OPAC was removed:
 // it renewed without login and took db_path/Web_Dir/OpacHttp from the request)
 include_once("inc_access.php");
-circ_access(array("CIRC_RENEW","CIRC_LOAN"));
+circ_access(array("CIRC_RENEW","CIRC_LOAN"), true);
 include("../common/get_post.php");
 include("../config.php");
 
