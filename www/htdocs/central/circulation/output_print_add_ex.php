@@ -3,12 +3,14 @@
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 session_start();
 include_once("inc_access.php");
-circ_access();
+circ_access(array(), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }
 include("../common/get_post.php");
 include ("../config.php");
+// Database name becomes part of file paths
+if (!circ_valid_name($arrHttp["base"] ?? "") or !is_dir($db_path . $arrHttp["base"])) die("Invalid database");
 include ("../lang/admin.php");
 include ("../lang/dbadmin.php");
 include ("../lang/prestamo.php");

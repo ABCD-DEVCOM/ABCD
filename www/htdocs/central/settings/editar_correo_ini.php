@@ -1,126 +1,128 @@
 <?php
 /* Modifications
 2021-01-05 guilda Added $msgstr["regresar"]
+2026-12-21 rogercgui Rewritten: CENTRAL_ALL, stops without session, form sent by
+                     POST only from this server, only the known keys are
+                     written, the password is not shown (empty field keeps it),
+                     SECURE and CC. correo.ini of the databases folder is the
+                     e-mail of the circulation (circulation/inc_mail.php).
 */
 session_start();
-if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+include_once("../circulation/inc_access.php");
+if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+	circ_access_denied();
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
 include ("../config.php");
 $lang=$_SESSION["lang"];
-include("../common/header.php");
 include("../lang/admin.php");
 include("../lang/soporte.php");
 include("../lang/dbadmin.php");
-//foreach ($arrHttp as $var=>$value) echo "$var=>$value<br>";
-if (!isset($_SESSION["login"])){
-	echo "<script>
-	      alert('".$msgstr["invalidright"]."')
-          history.back();
-          </script>";
-    die;
-}
-$Permiso=$_SESSION["permiso"];
-?>
+include("../lang/opac.php");
 
-<script language="JavaScript" type="text/javascript" src=../dataentry/js/lr_trim.js></script>
-<script language="javascript" type="text/javascript">
-function Enviar(){
-	document.maintenance.submit()
+$ini_file=$db_path."correo.ini";
+$ini_vars=array("HOST","PORT","SECURE","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","CC","PHPMAILER");
+
+function CorreoIniRead($file){
+	$ini=array();
+	if (!is_file($file)) return $ini;
+	foreach (file($file, FILE_IGNORE_NEW_LINES) as $line){
+		$line=trim($line);
+		if ($line=="" or strpos($line,"=")===false) continue;
+		$x=explode("=",$line,2);
+		$ini[trim($x[0])]=trim($x[1]);
+	}
+	return $ini;
 }
-</script>
-<body >
+
+$ini=CorreoIniRead($ini_file);
+$saved=false;
+if (($_SERVER["REQUEST_METHOD"] ?? "")=="POST" and isset($_POST["Opcion"]) and $_POST["Opcion"]=="actualizar"){
+	if (!circ_request_from_site()) circ_access_forbidden("Request refused: it did not come from an ABCD page.");
+	$new=array();
+	foreach ($ini_vars as $key){
+		$value=trim(str_replace(array("\r","\n"),"",(string)($_POST["ini_".$key] ?? "")));
+		if ($key=="PASSWORD"){
+			// Empty field keeps the saved password, unless "remove" is checked
+			if ($value=="" and empty($_POST["clear_password"])) $value=$ini["PASSWORD"] ?? "";
+		}
+		if ($key=="SECURE" and !in_array($value,array("ssl","tls","none"),true)) $value="ssl";
+		if ($key=="PHPMAILER" and !in_array($value,array("phpmailer","php"),true)) $value="phpmailer";
+		if ($key=="PORT" and $value!="" and !ctype_digit($value)) $value="";
+		$new[$key]=$value;
+	}
+	$out="";
+	foreach ($new as $key=>$value) $out.=$key."=".$value."\n";
+	$saved=file_put_contents($ini_file,$out)!==false;
+	$ini=CorreoIniRead($ini_file);
+}
+
+function correo_h($s){ return htmlspecialchars((string)$s, ENT_QUOTES); }
+
+include("../common/header.php");
+?>
+<body>
+<?php include("../common/institutional_info.php"); ?>
+
+<div class="sectionInfo">
+	<div class="breadcrumb"><?php echo $msgstr["set_mail"]." (correo.ini)"?></div>
+	<div class="actions">
 <?php
-	include("../common/institutional_info.php");
-?>
-
-	<div class="sectionInfo">
-			<div class="breadcrumb"><?php echo $msgstr["m_email"]?>
-			</div>
-			<div class="actions">
-
-
-<?php 
 	$inc_backtourl="conf_abcd.php";
 	include "../common/inc_back.php";
-
-if (!isset($arrHttp["Opcion"]) or $arrHttp["Opcion"]!=="actualizar") {
-
-	$inc_save="javascript:Enviar()";
-	include "../common/inc_save.php";
-}	
 ?>
-
-
-		</div>
-	<div class="spacer">&#160;</div>
 	</div>
-
+	<div class="spacer">&#160;</div>
+</div>
 <?php
-
 $ayuda = "//abcdwiki.net";
 include "../common/inc_div-helper.php";
-
-
-
-
-$ini_vars=array("HOST","PORT","SECURE","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","CC","PHPMAILER");
-$ini=array();
-if (file_exists($db_path."correo.ini")){
-	$fp=file($db_path."correo.ini");
-	foreach ($fp as $key=>$value){
-		$value=trim($value);
-		if ($value!=""){
-			$x=explode('=',$value);
-			$ini[$x[0]]=$x[1];
-		}
-	}
-}
 ?>
-</font>
-</div>
 <div class="middle">
-	<div class="formContent" >
-<form name=maintenance>
-<input type=hidden name=Opcion value="actualizar">
-
+	<div class="formContent">
 <?php
-if (!isset($arrHttp["Opcion"])){
-	echo "<table cellspacing=5 width=400 align=center >";
-	foreach ($ini_vars as $key){
-		echo "<tr>
-		         <td>$key</td><td>
-		   	";
-		if ($key!="PHPMAILER"){
-		    echo  "     <input type=text name=ini_$key size=150 value='";
-			if (isset($ini[$key])) echo $ini[$key];
-			echo "'>\n";
-		}else{
-            echo "<input type=radio name=ini_$key value=phpmailer";
-            if (isset($ini[$key]) and $ini[$key]=="phpmailer") echo " checked";
-            echo ">\n";
-            echo "<input type=radio name=ini_$key value=php";
-            if (isset($ini[$key]) and $ini[$key]=="php") echo " checked";
-            echo ">\n";
-		}
-		echo "</td></tr>\n";
+if ($saved) echo "<h4 class=\"alert\">".$msgstr["updated"]."</h4>";
+if (!empty($ini["TEST"])) echo "<p class=\"alert\">".correo_h(str_replace("{email}",$ini["TEST"],$msgstr["cfg_mail_test_mode"] ?? "TEST: {email}"))."</p>";
+?>
+<form name="maintenance" method="post" action="editar_correo_ini.php" autocomplete="off">
+<input type="hidden" name="Opcion" value="actualizar">
+<table cellspacing="5" align="center">
+<?php
+foreach ($ini_vars as $key){
+	$value=$ini[$key] ?? "";
+	echo "<tr><td><label for=\"ini_$key\">$key</label></td><td>";
+	switch ($key){
+		case "PASSWORD":
+			echo "<input type=\"password\" id=\"ini_$key\" name=\"ini_$key\" size=\"40\" value=\"\" autocomplete=\"new-password\">";
+			if ($value!=""){
+				echo " <small>".correo_h($msgstr["cfg_mail_password_kept"] ?? "")."</small>";
+				echo "<br><label><input type=\"checkbox\" name=\"clear_password\" value=\"1\"> ".correo_h($msgstr["cfg_mail_password_clear"] ?? "")."</label>";
+			}
+			break;
+		case "SECURE":
+			if ($value=="") $value="ssl";
+			echo "<select id=\"ini_$key\" name=\"ini_$key\">";
+			foreach (array("ssl"=>"SSL/TLS","tls"=>"STARTTLS","none"=>($msgstr["cfg_mail_secure_none"] ?? "none")) as $opt=>$label){
+				echo "<option value=\"$opt\"".($value==$opt ? " selected" : "").">".correo_h($label)."</option>";
+			}
+			echo "</select> <small>".correo_h($msgstr["cfg_mail_secure_help"] ?? "")."</small>";
+			break;
+		case "PHPMAILER":
+			if ($value=="") $value="phpmailer";
+			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"phpmailer\"".($value=="phpmailer" ? " checked" : "")."> SMTP (PHPMailer)</label> &nbsp; ";
+			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"php\"".($value=="php" ? " checked" : "")."> mail() (PHP)</label>";
+			break;
+		default:
+			echo "<input type=\"text\" id=\"ini_$key\" name=\"ini_$key\" size=\"60\" value=\"".correo_h($value)."\">";
+			if ($key=="USERNAME") echo " <small>".correo_h($msgstr["cfg_mail_username_help"] ?? "")."</small>";
 	}
-	echo "</table>";
-}else{
-    $fp=fopen($db_path."correo.ini","w");
-    foreach ($arrHttp as $var=>$value){
-    	if (substr($var,0,4)=="ini_"){
-    		$tag=substr($var,4);
-    		echo $var."=$value<br>";
-    		fwrite($fp,$tag."=".trim($value)."\n");
-    	}
-    }
-    fclose($fp);
+	echo "</td></tr>\n";
 }
 ?>
+<tr><td></td><td><input type="submit" class="bt bt-green" value="<?php echo correo_h($msgstr["update"])?>"></td></tr>
+</table>
 </form>
-</div>
+	</div>
 </div>
 <?php include("../common/footer.php");?>

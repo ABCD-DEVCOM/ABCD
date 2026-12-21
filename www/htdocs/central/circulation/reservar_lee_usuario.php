@@ -28,7 +28,7 @@
 session_start();
 // Only from Central (the "web" mode of the old OPAC, without login, was removed)
 include_once("inc_access.php");
-circ_access(array("CIRC_LOAN","CIRC_RESERVE"));
+circ_access(array("CIRC_LOAN","CIRC_RESERVE"), true);
 include("../common/get_post.php");
 include("../config.php");
 foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";

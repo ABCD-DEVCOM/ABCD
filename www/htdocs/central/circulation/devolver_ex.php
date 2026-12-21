@@ -30,7 +30,7 @@ function compareDate_ex($FechaP)
 
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_RETURN","CIRC_LOAN"));
+circ_access(array("CIRC_RETURN","CIRC_LOAN"), true);
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php"); exit;
 }

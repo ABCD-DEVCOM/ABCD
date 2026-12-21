@@ -2,7 +2,7 @@
 
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_CIRCFG"));
+circ_access(array("CIRC_CIRCFG"), true); circ_require_post();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }
@@ -42,6 +42,7 @@ $archivo=$db_path."circulation/def/".$_SESSION["lang"]."/typeofitems.tab";
 
 if (!file_exists($archivo)) $archivo=$db_path."circulation/def/".$lang_db."/typeofitems.tab";
 
+if (!isset($arrHttp["ValorCapturado"])) die;  // without the field of the form nothing is written
 $fp=fopen($archivo,"w");
 
 $ValorCapturado=urldecode($arrHttp["ValorCapturado"]);

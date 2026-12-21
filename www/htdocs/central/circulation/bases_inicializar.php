@@ -1,13 +1,15 @@
 <?php
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_CIRADMIN"));
+circ_access(array("CIRC_CIRADMIN"), true);
 if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])and !isset($_SESSION["permiso"]["CIRC_CIRCALL"]) ){
 	header("Location: ../common/error_page.php") ; exit;
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
 include ("../config.php");
+// Only the databases of the circulation can be initialized here
+if (!in_array($arrHttp["base"] ?? "", array("trans", "reserve", "suspml", "logtrans"), true)) die("Invalid database");
 
 $lang=$_SESSION["lang"];
 

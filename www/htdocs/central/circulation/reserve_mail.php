@@ -27,7 +27,7 @@
 */
 session_start();
 include_once("inc_access.php");
-circ_access();
+circ_access(array(), true);
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }

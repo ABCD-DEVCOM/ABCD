@@ -29,7 +29,7 @@ include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value)  echo "$var=>$value<br>";//die;
 session_start();
 include_once("inc_access.php");
-circ_access(array("CIRC_LOAN"));
+circ_access(array("CIRC_LOAN"), true);
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ; exit;
 }
