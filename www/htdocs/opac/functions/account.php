@@ -17,21 +17,35 @@
  *                       myabcd/my-functions.php (OPAC themes, part 6b: user area)
  *  2026-12-21 rogercgui Library column removed (the loans databases have none);
  *                       suspensions shown; data may come from loan plugins.
+ *  2026-12-21 rogercgui Dates with the time as Central writes it ("08:45 PM").
  * -------------------------------------------------------------------------
  */
 
 /**
- * Date of the loans databases (YYYYMMDD[hhmmss]) as "Y-m-d H:i:s",
- * or null when there is no date.
+ * Date of the loans databases as "Y-m-d H:i:s", or null when there is no date.
+ * Accepts YYYYMMDD, YYYYMMDDhhmmss and YYYYMMDD followed by a time as Central
+ * writes it ("08:45 PM", "20:45:00").
  */
 function opac_account_date($fecha): ?string
 {
-    $fecha = (string) $fecha;
-    if (strlen($fecha) < 8) {
+    $fecha = trim((string) $fecha);
+    $day = substr($fecha, 0, 8);
+    if (strlen($day) < 8 || !ctype_digit($day)) {
         return null;
     }
-    $tp = mktime(intval(substr($fecha, 8, 2)), intval(substr($fecha, 10, 2)), intval(substr($fecha, 12, 2)), intval(substr($fecha, 4, 2)), intval(substr($fecha, 6, 2)), intval(substr($fecha, 0, 4)));
-    return date("Y-m-d H:i:s", $tp);
+    $time = trim(substr($fecha, 8));
+    $hms = "00:00:00";
+    if ($time !== "" && ctype_digit($time)) {
+        $time = str_pad($time, 6, "0");
+        $hms = substr($time, 0, 2) . ":" . substr($time, 2, 2) . ":" . substr($time, 4, 2);
+    } elseif ($time !== "") {
+        $tp = strtotime("2000-01-01 " . $time);
+        if ($tp !== false) {
+            $hms = date("H:i:s", $tp);
+        }
+    }
+    $tp = strtotime(substr($day, 0, 4) . "-" . substr($day, 4, 2) . "-" . substr($day, 6, 2) . " " . $hms);
+    return $tp === false ? null : date("Y-m-d H:i:s", $tp);
 }
 
 /**

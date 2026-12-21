@@ -1,14 +1,16 @@
 <?php
 /*
- * LOANRENOVATION.PHP (VERSÃO REATORADA)
- * Recebe chamadas AJAX, chama o serviço central e retorna JSON.
- * v2.0
+ * LOANRENOVATION.PHP
+ * Renewal of a loan of the logged-in reader (AJAX of the "My account" page):
+ * calls opac_RenovarEmprestimo() of myabcd_services.php and returns JSON.
+ *
+ *   POST loanid (MFN of the loan in trans), copytype
  *
  * 2026-12-21 rogercgui Only a loan of the reader (opac_RenovarEmprestimo()); POST from the site only.
  * 2026-12-21 rogercgui Same renewal as Central (circ_renew()).
+ * 2026-12-21 rogercgui Comments and messages in English.
  */
 
-// Inclui o serviço central (que tem a função opac_RenovarEmprestimo)
 include_once("myabcd_services.php");
 // Messages of the renewal (prestamo.tab, as Central)
 include_once(dirname(__FILE__) . "/../../central/lang/prestamo.php");
@@ -17,19 +19,16 @@ if (session_status() == PHP_SESSION_NONE) {
   session_start();
 }
 
-
-
 $response = [
   'status' => 'error',
-  'message' => $msgstr["err_unknown"] ?? 'Erro desconhecido.'
+  'message' => $msgstr["renew_failed"] ?? 'The renewal could not be saved.'
 ];
 
 header('Content-Type: application/json; charset=UTF-8');
 
 try {
-  // Como você disse, o usuário já está logado, então pegamos da sessão.
   if (!isset($_SESSION["user_id"]) || !isset($_SESSION["user_type"])) {
-    throw new Exception("Sessão inválida ou expirada.");
+    throw new Exception($msgstr["err_not_logged_in"] ?? "You are not logged in.");
   }
   $user_id = $_SESSION["user_id"];
   $user_type = $_SESSION["user_type"];
@@ -49,7 +48,7 @@ try {
   }
 
   if (empty($loan_id_mfn)) {
-    throw new Exception("Dados de empréstimo inválidos.");
+    throw new Exception($msgstr["renew_failed"] ?? "The renewal could not be saved.");
   }
 
   // Same renewal as Central (central/circulation/inc_renew.php)
@@ -59,6 +58,5 @@ try {
   $response['message'] = $e->getMessage();
 }
 
-// Retorna o resultado em JSON para o modal
 echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 exit;

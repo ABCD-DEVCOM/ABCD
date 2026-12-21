@@ -1,4 +1,9 @@
 <?php
+/*
+ * Cancel, delete or assign a reserve from the lists of the circulation.
+ * 2026-12-21 rogercgui Cancel through circ_reserve_cancel() (inc_reserve.php): event
+ *            circulation_reserve_cancelled and next reader of the queue.
+ */
 include ("../common/get_post.php");
 session_start();
 // Only from Central (the "web" mode of the old OPAC, without login, was removed)
@@ -12,6 +17,7 @@ include("../circulation/calendario_read.php");
 //Horario de la biblioteca, unidades de multa, moneda
 include("../circulation/locales_read.php");
 include ("../circulation/fecha_de_devolucion.php");
+include_once("inc_reserve.php");
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";die;
 
 
@@ -62,7 +68,13 @@ switch ($arrHttp["Accion"]){	case "delete":
 		$msg=$msgstr["reserve_deleted"];
 		break;
 	case "cancel":
-		CancelReserve($arrHttp["Mfn_reserve"]);
+		// Same cancel as the OPAC: event for the plugins and, when a copy was set aside,
+		// the copy goes to the next reader of the queue
+		$mfn_cancel=(int)$arrHttp["Mfn_reserve"];
+		$row_cancel=circ_reserve_read_mfn("reserve",$mfn_cancel,"v10,'|'/");
+		$user_cancel=trim(explode("|",$row_cancel[0] ?? "")[0]);
+		if (!circ_reserve_cancel($mfn_cancel,$user_cancel,$_SESSION["login"]))
+			CancelReserve($arrHttp["Mfn_reserve"]);
 		//if (isset($arrHttp["base_reserve"]) and (!isset($arrHttp["desde"]) or (isset($arrHttp["desde"]) and $arrHttp["desde"]=="reserva")))
 		//	$arrHttp["retorno"]="../circulation/rs01.php";
 

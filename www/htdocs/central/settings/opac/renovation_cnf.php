@@ -6,30 +6,19 @@
 *              Parameters.
 * CHANGE LOG:
 * 2026-12-04 rogercgui Checks shown as a list; help on the documentation site
+* 2026-12-21 rogercgui Renewal runs the code of Central directly: checks of
+*                    opac_statment_call.php and of the Central URL removed.
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/circulation";
 include "../../common/inc_div-helper.php";
 
-/** true when the URL answers 200, 301 or 302 */
-function renovation_url_exists(string $url): bool
-{
-	if ($url === "") return false;
-	$context = stream_context_create(['http' => ['method' => "HEAD", 'ignore_errors' => 1, 'max_redirects' => 0, 'timeout' => 5]]);
-	@file_get_contents($url, false, $context);
-	if (empty($http_response_header)) return false;
-	sscanf($http_response_header[0], 'HTTP/%*d.%*d %d', $code);
-	return in_array($code, [200, 301, 302]);
-}
-
 $checks = [];
 $checks[] = opac_cfg_check(is_dir($ABCD_scripts_path) ? "ok" : "error", '$ABCD_scripts_path', $ABCD_scripts_path);
 $checks[] = opac_cfg_check((!empty($Web_Dir) and is_dir($Web_Dir)) ? "ok" : "error", $msgstr["cfg_Web_Dir"], $Web_Dir ?? "");
 $checks[] = opac_cfg_check(is_dir($CentralPath . "circulation") ? "ok" : "error", '$CentralPath', $CentralPath . "circulation/");
-// circulation/renovar_ex.php sends the reader back to this page of the OPAC
-$checks[] = opac_cfg_check((!empty($Web_Dir) and is_file($Web_Dir . "opac_statment_call.php")) ? "ok" : "error", "opac_statment_call.php", ($Web_Dir ?? "") . "opac_statment_call.php");
-$central_url = $CentralHttp . "/central/circulation/ec_include.php";
-$checks[] = opac_cfg_check(renovation_url_exists($central_url) ? "ok" : "error", '$CentralHttp (central/config_opac.php)', $central_url);
+// The OPAC renews with the code of Central (circ_renew()), included directly
+$checks[] = opac_cfg_check(is_file($CentralPath . "circulation/inc_renew.php") ? "ok" : "error", "inc_renew.php", $CentralPath . "circulation/inc_renew.php");
 $online = (($opac_gdef['ONLINESTATMENT'] ?? "") == "Y");
 $checks[] = opac_cfg_check($online ? "ok" : "warning", $msgstr["cfg_ONLINESTATMENT"] . ": " . ($online ? $msgstr["is_set"] : $msgstr["is_not_set"]));
 $renew = (($opac_gdef['WEBRENOVATION'] ?? "") == "Y");

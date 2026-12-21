@@ -10,6 +10,8 @@
  *            built with request values, queue of readers, no empty record when
  *            checking; cancel and renew only for the reader's own records.
  * 2026-12-21 rogercgui Renewal with circ_renew() of Central (calendar, policy, reserves).
+ * 2026-12-21 rogercgui Reserves only with WEBRESERVATION=Y and renewals only with
+ *            WEBRENOVATION=Y in opac.def, as the buttons of the pages.
  */
 
 // Go up two levels (myabcd -> opac -> htdocs)
@@ -29,6 +31,12 @@ include_once(dirname(__FILE__) . "/../../central/circulation/inc_reserve.php");
 include_once(dirname(__FILE__) . "/../../central/circulation/grabar_log.php");
 include_once(dirname(__FILE__) . "/../../central/circulation/inc_renew.php");
 // --- END OF CORRECTION ---
+
+/** Is an online service of opac.def (WEBRESERVATION, WEBRENOVATION) turned on? */
+function opac_service_enabled(string $key): bool
+{
+    return strtoupper(trim((string) ($GLOBALS['opac_gdef'][$key] ?? ''))) === 'Y';
+}
 
 /**
  * Messages of the checks of a reserve (codes of circ_reserve_check(), central/circulation/inc_reserve.php).
@@ -74,6 +82,7 @@ function opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base)
 {
     $base = strtolower(trim((string) $item_base));
     $mfn = trim((string) $item_mfn);
+    if (!opac_service_enabled('WEBRESERVATION')) throw new Exception(opac_reserve_message("cannot_be_reserved"));
     if (!ctype_digit($mfn) || !circ_valid_name($base)) throw new Exception(opac_reserve_message("notfound"));
     circ_reserve_housekeeping();
     $record = circ_reserve_record($base, (int) $mfn);
@@ -115,7 +124,7 @@ function opac_GravarReserva($user_id, $item_base, $item_mfn, $dias_espera = "")
 
 
 // -------------------------------------------------------------------
-// OLD FUNCTIONS (RENEW, CANCEL) - THESE WERE CORRECT AND REMAIN UNCHANGED
+// Renew and cancel
 // -------------------------------------------------------------------
 
 /**
@@ -129,7 +138,7 @@ function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type = "", $copy_t
 {
     global $msgstr;
     $mfn = trim((string) $loan_id_mfn);
-    if (!ctype_digit($mfn)) {
+    if (!opac_service_enabled('WEBRENOVATION') || !ctype_digit($mfn)) {
         return ['status' => 'error', 'message' => $msgstr["renew_failed"] ?? "The renewal could not be saved."];
     }
     $r = circ_renew((int) $mfn, ["user" => (string) $user_id, "operator" => "OPAC", "source" => "OPAC"]);

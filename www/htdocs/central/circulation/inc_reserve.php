@@ -20,6 +20,8 @@
  *            (circ_reserve_user_state, circ_reserve_check), cancel, list of a user.
  * 2026-12-21 rogercgui Hooks for loan plugins: filter circulation_reserve_check and the
  *            events circulation_reserve_created/_cancelled/_assigned/_expired.
+ * 2026-12-21 rogercgui Cancelling a reserve whose copy was already set aside passes the
+ *            copy to the next reader of the queue.
  *
  * Hooks (central/common/hooks.php), for plugins that keep loans elsewhere
  * (for example a relational database):
@@ -359,12 +361,13 @@ function circ_reserve_user_list(string $user): array
 
 /**
  * Cancels a reserve of a user (status 1, v130/v131/v132 as delete_reserve.php).
- * Only an active reserve of that user is changed.
+ * Only an active reserve of that user is changed. When a copy was already set
+ * aside for it (status 3), the copy goes to the next reader of the queue.
  */
 function circ_reserve_cancel(int $mfn, string $user, string $operator): bool
 {
 	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
-	$rows = circ_reserve_read_mfn("reserve", $mfn, "v10,'|',v1,'|',v130,'|',v200,'|'/");
+	$rows = circ_reserve_read_mfn("reserve", $mfn, "v10,'|',v1,'|',v130,'|',v200,'|',v15,'|',v20,'|'/");
 	if (count($rows) == 0) return false;
 	$v = explode("|", $rows[0]);
 	if (trim($v[0]) !== $user or !in_array(trim($v[1]), array("0", "3"), true) or trim($v[2]) != "" or trim($v[3]) != "") return false;
@@ -376,7 +379,13 @@ function circ_reserve_cancel(int $mfn, string $user, string $operator): bool
 	include(__DIR__ . "/../common/wxis_llamar.php");
 	$rows = circ_reserve_read_mfn("reserve", $mfn, "v1,'|'/");
 	$ok = count($rows) > 0 and trim(explode("|", $rows[0])[0]) == "1";
-	if ($ok) circ_reserve_event("circulation_reserve_cancelled", array("mfn" => $mfn, "user" => $user, "operator" => $clean));
+	if ($ok) {
+		circ_reserve_event("circulation_reserve_cancelled", array("mfn" => $mfn, "user" => $user, "operator" => $clean));
+		if (trim($v[1]) === "3") {
+			$next = circ_reserve_assign_next(strtolower(trim($v[4] ?? "")), trim($v[5] ?? ""), $clean);
+			if ($next > 0) circ_reserve_notice($next);
+		}
+	}
 	return $ok;
 }
 

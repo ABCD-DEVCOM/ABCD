@@ -1,8 +1,9 @@
 /*
 20210604 gascensio Added CruzarABCD
-20251210 rogercgui Reescreveu a função SendTo para melhorar a lógica de popup e submissão de formulários, além de adicionar suporte para seleção de formato no modal.
+20251210 rogercgui SendTo rewritten: better pop-up and form submission logic, and choice of the format in the modal.
 20261204 rogercgui Removed Presentacion() and the image gallery of slide_integrada.php (replaced by the Featured slides section of the home page)
 20261221 rogercgui ReserveSelection()/ReserveFromCookie(): reserve of several selected titles in one modal (was the old EmpWeb reserve page); ShowHide() without the old reserve form
+20261221 rogercgui Reserve modal: help line under the days removed (Portuguese text without translation key)
 */
 accion=""
 
@@ -1790,7 +1791,6 @@ function ExecutarReserva(base, mfn) {
 						+ '<div class="mb-3">'
 						+ '  <label for="dias_espera_input" class="form-label">' + (OpacMsgstr.reserve_wait_days || 'Estou disposto a esperar por (dias):') + '</label>'
 						+ '  <input type="number" class="form-control" id="dias_espera_input" value="30" min="1">'
-						+ '  <div class="form-text">' + (OpacMsgstr.reserve_wait_days_desc || 'Padrão: 30 dias.') + '</div>'
 						+ '</div>';
 					message = formHtml;
 
