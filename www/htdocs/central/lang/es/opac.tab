@@ -1160,3 +1160,4 @@ reserve_status=Situación
 reserve_ready=Listo para retirar
 reserve_ready_until=hasta {date}
 reserve_waiting=En espera
+renew_ok_until=Renovado hasta {date}.

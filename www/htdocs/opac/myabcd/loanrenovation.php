@@ -5,10 +5,13 @@
  * v2.0
  *
  * 2026-12-21 rogercgui Only a loan of the reader (opac_RenovarEmprestimo()); POST from the site only.
+ * 2026-12-21 rogercgui Same renewal as Central (circ_renew()).
  */
 
 // Inclui o serviço central (que tem a função opac_RenovarEmprestimo)
 include_once("myabcd_services.php");
+// Messages of the renewal (prestamo.tab, as Central)
+include_once(dirname(__FILE__) . "/../../central/lang/prestamo.php");
 
 if (session_status() == PHP_SESSION_NONE) {
   session_start();

@@ -401,3 +401,4 @@ cdash_db_missing=La base de données {db} n'existe pas.
 cdash_db_files=Base {db} : il manque {list}
 cdash_no_catalogs=Aucune base de données configurée pour le prêt.
 cdash_no_mail=Le courriel (correo.ini) n'est pas configuré : pas d'avis de réservation par courriel.
+renew_failed=Le renouvellement n'a pas pu être enregistré

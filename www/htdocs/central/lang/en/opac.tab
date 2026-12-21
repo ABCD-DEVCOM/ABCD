@@ -1160,3 +1160,4 @@ reserve_status=Situation
 reserve_ready=Ready for pickup
 reserve_ready_until=until {date}
 reserve_waiting=Waiting
+renew_ok_until=Renewed until {date}.
