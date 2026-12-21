@@ -123,6 +123,9 @@ if ($Formato!=""){
 }
 
 include("functions.php");
+// Reserves not picked up in time go to the next reader of the queue
+include_once("inc_reserve.php");
+circ_reserve_housekeeping();
 
 
 // ------------------------------------------------------

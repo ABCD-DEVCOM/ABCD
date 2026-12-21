@@ -16,17 +16,11 @@
  * 2026-12-21 rogercgui Created (from renovar_ex.php).
  */
 include_once(__DIR__ . "/inc_reserve.php");
-include_once(__DIR__ . "/fecha_de_devolucion.php");
 
-/** Calendar, opening days and policy read by FechaDevolucion() (globals of Central). */
+/** Calendar, opening days and policy read by FechaDevolucion() (see circ_reserve_calendar()). */
 function circ_renew_calendar(): void
 {
-	global $db_path, $lang_db, $feriados, $locales, $politica, $can_reserve;
-	static $done = false;
-	if ($done) return;
-	$done = true;
-	include(__DIR__ . "/calendario_read.php");
-	include(__DIR__ . "/locales_read.php");
+	circ_reserve_calendar();
 }
 
 /** Policy of a loan: the one saved with it (v85), else typeofitems.tab with its fallbacks. */

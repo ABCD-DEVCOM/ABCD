@@ -6,6 +6,7 @@
                      written, the password is not shown (empty field keeps it),
                      SECURE and CC. correo.ini of the databases folder is the
                      e-mail of the circulation (circulation/inc_mail.php).
+2026-12-21 rogercgui RESERVE_NOTICE: e-mail the reader when a reserve is assigned.
 */
 session_start();
 include_once("../circulation/inc_access.php");
@@ -22,7 +23,7 @@ include("../lang/dbadmin.php");
 include("../lang/opac.php");
 
 $ini_file=$db_path."correo.ini";
-$ini_vars=array("HOST","PORT","SECURE","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","CC","PHPMAILER");
+$ini_vars=array("HOST","PORT","SECURE","USERNAME","PASSWORD","FROM","FROMNAME","SUBJECT","TEST","CC","PHPMAILER","RESERVE_NOTICE");
 
 function CorreoIniRead($file){
 	$ini=array();
@@ -50,6 +51,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "")=="POST" and isset($_POST["Opcion"]) and $
 		if ($key=="SECURE" and !in_array($value,array("ssl","tls","none"),true)) $value="ssl";
 		if ($key=="PHPMAILER" and !in_array($value,array("phpmailer","php"),true)) $value="phpmailer";
 		if ($key=="PORT" and $value!="" and !ctype_digit($value)) $value="";
+		if ($key=="RESERVE_NOTICE" and $value!="N") $value="Y";
 		$new[$key]=$value;
 	}
 	$out="";
@@ -112,6 +114,13 @@ foreach ($ini_vars as $key){
 			if ($value=="") $value="phpmailer";
 			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"phpmailer\"".($value=="phpmailer" ? " checked" : "")."> SMTP (PHPMailer)</label> &nbsp; ";
 			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"php\"".($value=="php" ? " checked" : "")."> mail() (PHP)</label>";
+			break;
+		case "RESERVE_NOTICE":
+			// Notice e-mail when a reserve is assigned (circulation/inc_reserve.php circ_reserve_notice)
+			if ($value=="") $value="Y";
+			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"Y\"".($value=="Y" ? " checked" : "")."> Y</label> &nbsp; ";
+			echo "<label><input type=\"radio\" name=\"ini_$key\" value=\"N\"".($value=="N" ? " checked" : "")."> N</label>";
+			echo " <small>".correo_h($msgstr["cfg_mail_reserve_notice"] ?? "")."</small>";
 			break;
 		default:
 			echo "<input type=\"text\" id=\"ini_$key\" name=\"ini_$key\" size=\"60\" value=\"".correo_h($value)."\">";

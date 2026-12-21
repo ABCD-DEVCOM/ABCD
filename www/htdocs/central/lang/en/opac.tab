@@ -1161,3 +1161,4 @@ reserve_ready=Ready for pickup
 reserve_ready_until=until {date}
 reserve_waiting=Waiting
 renew_ok_until=Renewed until {date}.
+cfg_mail_reserve_notice=E-mail the reader when the reserve is ready for pickup (reserve/pfts/<lang>/reserve_assigned.pft).

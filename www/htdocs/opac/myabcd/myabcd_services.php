@@ -75,6 +75,7 @@ function opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base)
     $base = strtolower(trim((string) $item_base));
     $mfn = trim((string) $item_mfn);
     if (!ctype_digit($mfn) || !circ_valid_name($base)) throw new Exception(opac_reserve_message("notfound"));
+    circ_reserve_housekeeping();
     $record = circ_reserve_record($base, (int) $mfn);
     if ($record === null) throw new Exception(opac_reserve_message("notfound"));
     $state = circ_reserve_user_state((string) $user_id);

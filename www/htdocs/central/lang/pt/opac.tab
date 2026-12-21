@@ -1161,3 +1161,4 @@ reserve_ready=Pronto para retirar
 reserve_ready_until=até {date}
 reserve_waiting=Aguardando
 renew_ok_until=Renovado até {date}.
+cfg_mail_reserve_notice=Avisar o leitor por e-mail quando a reserva fica pronta para retirada (reserve/pfts/<idioma>/reserve_assigned.pft).

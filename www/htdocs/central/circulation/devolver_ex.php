@@ -12,6 +12,7 @@
  * CHANGE LOG:
  * 2025-08-23 rogercgui correction of variable initialization errors.
  * 2026-04-04 rogercgui added a check to ensure that the function ReservesAssign never returns NULL, which can cause 'Undefined variable' errors in the calling code. Now it returns an array with empty strings if there are no reservations to assign.
+ * 2026-12-21 rogercgui Reserves in the queue are served on return whatever the saved policy says; pickup days from policy column 18 (was never read); notice e-mail to the reader (circ_reserve_notice).
  */
 
 function compareDate_ex($FechaP)
@@ -210,10 +211,10 @@ foreach ($items as $num_inv) {
 			$bd = $p[13];
 			$politica_este = explode('|', $p[14]);
 
-			// CORREÇÃO: Verifica se a chave 7 existe antes de usá-la. Evita o erro 'Undefined array key 7'
+			// Checks that key 7 exists before using it (avoids 'Undefined array key 7')
 			$politica_str = isset($politica_este[7]) ? $politica_este[7] : "";
 
-			// CORREÇÃO: Linha de debug removida. Evita o erro 'Cannot modify header information'
+			// Debug line removed (avoids 'Cannot modify header information')
 			// echo "<script>alert('".$politica_str."')</script>";
 
 			include_once("loanobjects_read.php");
@@ -242,9 +243,8 @@ foreach ($items as $num_inv) {
 			}
 			$p = explode('|', $ppres);
 			$espera_renovacion = "";
-			if (isset($p18))
+			if (isset($p[18]))
 				$espera_renovacion = $p[18];
-			$allow_reservation = $p[11];
 			if (trim($espera_renovacion) == "") $espera_renovacion = 2;
 			if (isset($p[3])) $lapso = $p[3];
 			if (isset($p[5])) $unidad = $p[5];
@@ -282,21 +282,21 @@ foreach ($items as $num_inv) {
 
 			$cn_l .= ";CN_" . $bd . "_" . $ncontrol;
 			$hay_reservas = "";
-			$user_reserved = array("", "", "", "", "", "", "", ""); // Inicializa para evitar erros
-			if ($allow_reservation == "Y") {
-				if (!isset($reserve_active) or (isset($reserve_active) and $reserve_active != "N")) {
-					$user_reserved = ReservesAssign("CN_" . $bd . "_" . $ncontrol, $espera_renovacion);
-					$reservas_activadas .= $user_reserved[0] . ";";
-					if ($user_reserved[2] != "") {
-						$query .= "&reserva=" . $user_reserved[1] . "&Mfn_reserva=" . $user_reserved[2];
-						$Mfn_reserva = $user_reserved[2];
-						$hay_reservas = "S";
-					}
+			$user_reserved = array("", "", "", "", "", "", "", ""); // Default, avoids undefined offsets
+			// A reserve already in the queue is served even when the policy saved
+			// with this loan did not allow new reserves
+			if (!isset($reserve_active) or $reserve_active != "N") {
+				$user_reserved = ReservesAssign("CN_" . $bd . "_" . $ncontrol, $espera_renovacion);
+				$reservas_activadas .= $user_reserved[0] . ";";
+				if ($user_reserved[2] != "") {
+					$query .= "&reserva=" . $user_reserved[1] . "&Mfn_reserva=" . $user_reserved[2];
+					$Mfn_reserva = $user_reserved[2];
+					$hay_reservas = "S";
 				}
 			}
 
 			$atraso = compareDate_ex($fecha_d);
-			// CORREÇÃO: Inicializa a variável $dias_atraso para evitar o erro 'Undefined variable'
+			// Initializes $dias_atraso (avoids 'Undefined variable')
 			$dias_atraso = 0;
 
 			if ($politica == "") {
@@ -318,7 +318,7 @@ foreach ($items as $num_inv) {
 							$datediff = strtotime($now) - strtotime($your_date);
 							$atraso_calc = floor($datediff / (60 * 60 * 24));
 						}
-						// CORREÇÃO: Atribui o valor calculado a $dias_atraso
+						// Keeps the calculated value in $dias_atraso
 						$dias_atraso = $atraso_calc;
 
 						if (isset($user_reserved[7]))
@@ -357,6 +357,12 @@ foreach ($items as $num_inv) {
 
 			include("../common/wxis_llamar.php");
 
+			// The reader of the reserve assigned now gets the notice e-mail (correo.ini)
+			if ($Mfn_reserva != "") {
+				include_once("inc_reserve.php");
+				circ_reserve_notice((int) $Mfn_reserva);
+			}
+
 			// HOOK (event): a loan was closed (item returned)
 			if (function_exists('abcd_do_action')) {
 				abcd_do_action('circulation_item_returned', [
@@ -393,7 +399,7 @@ if (isset($arrHttp["reserve"])) {
 	$reserve = "";
 }
 
-// CORREÇÃO: Verifica se a chave 'real_fine' existe antes de usá-la. Evita o erro 'Undefined array key'
+// Checks that 'real_fine' exists before using it (avoids 'Undefined array key')
 $real_fine_param = "";
 if (isset($arrHttp["real_fine"])) {
 	$real_fine_param = "&real_fine=" . $arrHttp["real_fine"];

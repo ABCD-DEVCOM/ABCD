@@ -202,19 +202,21 @@ global $xWxis,$Wxis,$db_path,$msgstr,$wxisUrl,$actparfolder;
 }
 
 function ActualizarReserva($diap,$horap){
-global $db_path,$login;
+global $db_path,$login,$lang_db;
+	// The reserve served by this loan: status 4, v200/v201 date and time, v202 operator
+	$operator=$login!="" ? $login : ($_SESSION["login"] ?? "");
 	$ValorCapturado ="d1d200d201d202<1 0>4</1>";
-	$ValorCapturado.="<200 0>".$diap."</200><201 0>".$horap."</201><202 0>".$login."</202>";
-	$ValorCapturado.=urlencode($ValorCapturado);
+	$ValorCapturado.="<200 0>".$diap."</200><201 0>".$horap."</201><202 0>".$operator."</202>";
+	// (the value was added twice, raw and encoded: the encoded "d1d200..." deleted the new fields again)
+	$ValorCapturado=urlencode($ValorCapturado);
+	$Formato="";
 	if (file_exists($db_path."reserve/pfts/".$_SESSION['lang']."/reserve.pft")){
 		$Formato=$db_path."reserve/pfts/".$_SESSION['lang']."/reserve";
-	}else{
-		if (file_exists($db_path."reserve/pfts/".$_SESSION['lang']."/reserve.pft")){
-			$Formato=$db_path."reserve/pfts/".$_SESSION['lang']."/reserve";
-		}
+	}elseif (file_exists($db_path."reserve/pfts/".$lang_db."/reserve.pft")){
+		$Formato=$db_path."reserve/pfts/".$lang_db."/reserve";
 	}
-	$Formato="&Formato_reserva=$Formato";
-	$query = "&reserva=".$ValorCapturado."$Formato";
+	$query = "&reserva=".$ValorCapturado;
+	if ($Formato!="") $query.="&Formato_reserva=".$Formato;
 
 	return $query;
 }
