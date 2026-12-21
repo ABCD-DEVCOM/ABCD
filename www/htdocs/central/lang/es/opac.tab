@@ -1149,3 +1149,14 @@ bg_dash_limits_help=Páginas por minuto de cada dirección y páginas armadas al
 cache_max_mb=Tamaño máximo de la caché (MB)
 cache_max_mb_help=Los archivos vencidos se borran solos cada 15 minutos. Por encima de este tamaño, también los más antiguos. 0 = sin límite.
 cache_stats=Ahora: {files} archivos, {mb} MB (límite {max} MB). Última limpieza automática: {last}.
+reserve_err_sanctions=Usted tiene suspensiones o multas pendientes.
+reserve_err_expired=Su registro está vencido. Diríjase a la biblioteca.
+reserve_err_on_loan=Usted ya tiene un ejemplar de este título en préstamo.
+reserve_err_user=Su usuario no fue encontrado en el préstamo.
+reserve_err_failed=No fue posible grabar la reserva.
+reserve_success_position=¡Reserva confirmada! Su posición en la fila: {n}.
+reserve_queue_position=Su posición en la fila: {n}
+reserve_status=Situación
+reserve_ready=Listo para retirar
+reserve_ready_until=hasta {date}
+reserve_waiting=En espera

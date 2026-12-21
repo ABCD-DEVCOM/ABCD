@@ -1,12 +1,16 @@
 <?php
 /*
- * PREPARE_RESERVATION.PHP (v2.0 - Limpo e Centralizado)
- * Chama a função de verificação central opac_VerificarReserva().
+ * PREPARE_RESERVATION.PHP
+ * Step 1 of a reservation: checks it (opac_VerificarReserva()) without saving
+ * anything, and returns the title and the place in the queue for the modal.
+ *
+ *   GET base, mfn
+ *
+ * 2026-12-21 rogercgui Same checks as Central; no record is written here
+ *            (the old availability check created an empty reserve record).
  */
 
-// (Inicializa o $debug_log para a função de verificação)
-global $debug_log, $lang;
-$debug_log = [];
+global $lang;
 
 
 // --- 1. CONFIGURAÇÃO E AUTENTICAÇÃO ---
@@ -56,8 +60,8 @@ $response = ['status' => 'error', 'message' => 'Erro desconhecido.'];
 try {
     $user_id = $_SESSION['user_id'];
     $user_type = $_SESSION['user_type'];
-    $item_mfn = isset($_GET['mfn']) ? trim($_GET['mfn']) : '';
-    $item_base = isset($_GET['base']) ? trim($_GET['base']) : 'marc';
+    $item_mfn = isset($_GET['mfn']) ? trim((string) $_GET['mfn']) : '';
+    $item_base = isset($_GET['base']) ? trim((string) $_GET['base']) : '';
 
     if (empty($item_mfn)) {
         throw new Exception($msgstr["err_mfn_not_provided"] ?? "MFN do item não fornecido.");
@@ -67,21 +71,19 @@ try {
     // (Esta função faz TODAS as 5 validações e retorna os dados do item)
     $item_data = opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base);
 
-
-
-    // --- SUCESSO ---
-    // Retorna os dados necessários para o modal de confirmação
+    // Data of the confirmation modal (escaped: the modal shows it as HTML)
     $response = [
-        'status' => 'confirmation_required',
-        'title'  => $item_data['title'],
-        'cn'     => $item_data['control_number'], // Passa o CN para a próxima etapa
-        'base'   => $item_base,
-        'mfn'    => $item_mfn
+        'status'   => 'confirmation_required',
+        'title'    => htmlspecialchars($item_data['title'], ENT_QUOTES, 'UTF-8'),
+        'cn'       => htmlspecialchars($item_data['control_number'], ENT_QUOTES, 'UTF-8'),
+        'base'     => strtolower($item_base),
+        'mfn'      => (int) $item_mfn,
+        'position' => $item_data['position'],
+        'queue'    => opac_reserve_text("reserve_queue_position", "Your place in the queue: {n}", ["n" => $item_data['position']]),
     ];
 } catch (Exception $e) {
     $response['status'] = 'error';
     $response['message'] = $e->getMessage();
-    $response['debug_log'] = $debug_log; // Envia o log de erro
 }
 
 

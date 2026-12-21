@@ -4,6 +4,11 @@
  * v3.0 - CENTRALISED LOGIC (No duplication)
  * - Fatal error regarding inclusion paths fixed (chdir removed).
  * - The booking logic is split into opac_CheckBooking() and opac_SaveBooking().
+ *
+ * 2026-12-21 rogercgui Reserves with the rules and the writing of Central
+ *            (central/circulation/inc_reserve.php): WXIS instead of mx commands
+ *            built with request values, queue of readers, no empty record when
+ *            checking; cancel and renew only for the reader's own records.
  */
 
 // Go up two levels (myabcd -> opac -> htdocs)
@@ -16,6 +21,9 @@ include_once(dirname(__FILE__) . "/../functions/send_mails.php");
 
 // Same level (myabcd)
 include_once(dirname(__FILE__) . "/my-functions.php");
+
+// Reserves: same rules and same writing as Central
+include_once(dirname(__FILE__) . "/../../central/circulation/inc_reserve.php");
 // --- END OF CORRECTION ---
 
 /**
@@ -60,195 +68,85 @@ function opac_VerificarStatusUsuario($user_id)
 
 
 /**
- * NEW VALIDATION FUNCTION (STEP 1)
- * Performs all validations (User, Policy, Limit, Item Details, Duplicates, Availability).
- * Does not save anything. Simply returns the data if everything is OK.
+ * Messages of the checks of a reserve (codes of circ_reserve_check(), central/circulation/inc_reserve.php).
+ */
+function opac_reserve_message(string $code): string
+{
+    global $msgstr;
+    $keys = [
+        "pending_sanctions"    => ["reserve_err_sanctions", "You have suspensions or unpaid fines."],
+        "useroverdued"         => ["loanoverduer", "You have overdue loans."],
+        "limituserdate"        => ["reserve_err_expired", "Your registration has expired."],
+        "cannot_be_reserved"   => ["cannot_be_reserved", "This item cannot be reserved."],
+        "duploan"              => ["reserve_err_on_loan", "You already have a copy of this title on loan."],
+        "yareservado"          => ["err_reserve_duplicated", "You already have an active reservation for this item."],
+        "no_more_reservations" => ["err_reserve_limit_exceeded", "Your reservation limit has been exceeded."],
+        "userne"               => ["reserve_err_user", "Your user was not found in the circulation."],
+        "notreserved"          => ["reserve_err_failed", "The reservation could not be saved."],
+        "notfound"             => ["err_item_not_found", "Item not found."],
+    ];
+    $k = $keys[$code] ?? ["reserve_err_failed", "The reservation could not be saved."];
+    return (string) ($msgstr[$k[0]] ?? $k[1]);
+}
+
+/** Text of a message with {name} values. */
+function opac_reserve_text(string $key, string $default, array $vars = []): string
+{
+    global $msgstr;
+    $text = (string) ($msgstr[$key] ?? $default);
+    foreach ($vars as $name => $value) $text = str_replace("{" . $name . "}", (string) $value, $text);
+    return $text;
+}
+
+/**
+ * Checks a reserve without saving it (step 1, prepare_reservation.php).
+ * The rules are the ones of Central (circ_reserve_check): sanctions, overdue
+ * loans, expiry, copies of the title, loan policy (column "reserve" = Y),
+ * pft_reserve.pft, title already on loan or reserved, limit of the type of user.
+ *
+ * @return array ['title', 'control_number', 'position' (place in the queue if confirmed)]
+ * @throws Exception with the message for the reader
  */
 function opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base)
 {
-    global $db_path, $cisis_path, $lang, $msgstr, $xWxis, $actparfolder, $converter_path;
-
-    // (This $debug_log variable is defined in "prepare_reservation.php")
-    global $debug_log;
-    if (!isset($debug_log)) $debug_log = [];
-
-    $debug_log[] = "--- Start of opac_VerificarReserva ---";
-
-    // [Validation 1] User status
-    $status_usuario = opac_VerificarStatusUsuario($user_id);
-    if ($status_usuario['status'] == 'error') {
-        throw new Exception($status_usuario['message']);
-    }
-    $debug_log[] = "[Val 1] User Status: OK";
-
-    // [Validation 2] Booking Policy
-    $regras_usuario = [];
-    $tab_path = $db_path . "circulation/def/" . $lang . "/typeofitems.tab";
-    $debug_log[] = "Path to .tab: $tab_path";
-
-    if (file_exists($tab_path)) {
-        $fp = file($tab_path);
-        foreach ($fp as $line) {
-            $parts = explode('|', trim($line));
-            if (isset($parts[1]) && trim($parts[1]) == trim($user_type)) {
-                $regras_usuario['can_reserve'] = $parts[11] ?? 'N';
-                $regras_usuario['reserve_limit'] = 10;
-                $debug_log[] = "Rule found: Can reserve? " . $regras_usuario['can_reserve'] . ", Limit: " . $regras_usuario['reserve_limit'];
-                break;
-            }
-        }
-    }
-    if (empty($regras_usuario) || $regras_usuario['can_reserve'] != 'Y') {
-        throw new Exception($msgstr["err_reserve_not_allowed"] ?? "Your user type is not authorised to make a booking.");
-    }
-
-    $debug_log[] = "[Val 2] Reservation Policy: OK";
-
-    $dataarr = getUserStatus();
-    $total_reservas_atuais = count($dataarr["waits"] ?? []);
-
-    $debug_log[] = "Total Current Reservations: $total_reservas_atuais";
-
-    if ($total_reservas_atuais >= $regras_usuario['reserve_limit']) {
-        throw new Exception($msgstr["err_reserve_limit_exceeded"] ?? "Your reservation limit has been exceeded.");
-    }
-    $debug_log[] = "[Val 3] Reservation Limit: OK";
-
-    // [Validation 4] Get Item Data (CN and Title)
-    $control_number = "";
-    $item_title = "";
-    $mx_cn_cmd = $converter_path . " " . $db_path . $item_base . "/data/" . $item_base . " from=" . $item_mfn . " count=1 \"pft=v1\" now";
-    exec($mx_cn_cmd, $out_cn);
-    if (!empty($out_cn)) $control_number = trim(implode("", $out_cn));
-
-    if (empty($control_number)) {
-        throw new Exception($msgstr["err_item_not_found"] ?? "Item not found or without Control Number (v1).");
-    }
-
-    $pft_loans = $db_path . $item_base . "/loans/" . $lang . "/loans_display.pft";
-    if (!file_exists($pft_loans)) $pft_loans = $db_path . $item_base . "/loans/" . ($_SESSION['lang'] ?? 'en') . "/loans_display.pft";
-
-    if (file_exists($pft_loans)) {
-        $mx_tit_cmd = $converter_path . " " . $db_path . $item_base . "/data/" . $item_base . " from=" . $item_mfn . " count=1 \"pft=@" . $pft_loans . "\" now";
-        exec($mx_tit_cmd, $out_tit);
-        foreach ($out_tit as $line) $item_title .= trim($line) . " ";
-        $item_title = trim($item_title);
-    } else {
-        $item_title = "(Title not available)";
-    }
-    $debug_log[] = "[Val 4] Item Data: OK (CN: $control_number)";
-
-    if (!mb_check_encoding($item_title, 'UTF-8')) {
-        $item_title = mb_convert_encoding($item_title, 'UTF-8', 'ISO-8859-1');
-        $debug_log[] = "[Val 4] Title converted to UTF-8.";
-    }
-
-    // [Validation 5a] Duplication
-    $mx_dup_cmd = $converter_path . " " . $db_path . "reserve/data/reserve \"pft=if v10='" . $user_id . "' and v20='" . $control_number . "' and v1='0' then 'DUPLICADO' fi\" now";
-    exec($mx_dup_cmd, $out_dup);
-    foreach ($out_dup as $line_dup) {
-        if (trim($line_dup) == 'DUPLICADO') {
-            throw new Exception($msgstr["err_reserve_duplicated"] ?? "You already have an active reservation for this item.");
-        }
-    }
-    $debug_log[] = "[Val 5a] Duplication: OK";
-
-    // [Validation 5b] Is the item available? (Check.xis)
-    $cipar_biblio = abcd_par_path("reserve");
-    $IsisScript_Check = $xWxis . "opac/reserve_update.xis";
-    $query_check = "&base=reserve&cipar=$cipar_biblio&ControlNumber=" . urlencode($control_number) . "&UserCode=" . urlencode($user_id);
-
-    $debug_log[] = "WXIS Call (Check.xis): $query_check";
-    $result_check = wxisLlamar($item_base, $query_check, $IsisScript_Check);
-    $check_response = implode("", $result_check);
-    $debug_log[] = "WXIS Result (Check.xis): $check_response";
-
-    // --- START OF CORRECTION ---
-    $check_response_trim = trim($check_response);
-    if (substr($check_response_trim, 0, 7) == "[ERROR]") {
-
-        $error_message_raw = trim(substr($check_response_trim, 7));
-
-        // Intercepts the specific "already reserved" error message
-        if (
-            strpos($error_message_raw, "reserva para este") !== false || // "Já existe uma reserva para este título" (pt)
-            strpos($error_message_raw, "reserva para este") !== false || // "Ya existe una reserva para este título" (es)
-            strpos($error_message_raw, "already reserved") !== false    // "This title is already reserved" (en)
-        ) {
-            // Throws our own user-friendly exception
-            throw new Exception($msgstr["err_item_already_reserved"] ?? "This item has already been reserved by another user and is currently unavailable.");
-        } else {
-            // If it is another .xis error, throws the raw error
-            throw new Exception($error_message_raw);
-        }
-    }
-    // --- END OF CORRECTION ---
-    $debug_log[] = "[Validation 5b] Availability: OK";
-
-    // If all checks pass, returns the data for the modal
+    $base = strtolower(trim((string) $item_base));
+    $mfn = trim((string) $item_mfn);
+    if (!ctype_digit($mfn) || !circ_valid_name($base)) throw new Exception(opac_reserve_message("notfound"));
+    $record = circ_reserve_record($base, (int) $mfn);
+    if ($record === null) throw new Exception(opac_reserve_message("notfound"));
+    $state = circ_reserve_user_state((string) $user_id);
+    if ($state === null) throw new Exception(opac_reserve_message("userne"));
+    $error = circ_reserve_check((string) $user_id, $state, $base, $record["cn"], true);
+    if ($error != "") throw new Exception(opac_reserve_message($error));
     return [
-        'title' => $item_title,
-        'control_number' => $control_number
+        'title' => $record["title"],
+        'control_number' => $record["cn"],
+        'position' => count(circ_reserve_queue($base, $record["cn"])) + 1,
+        'type' => $state["type"],
     ];
 }
 
-
 /**
- * NEW SAVING FUNCTION (STEP 2)
- * Only executes the final MX command. Trusts that validation has already been done.
+ * Saves a reserve (step 2, reserve_action.php): checks everything again and
+ * creates the record through WXIS, as the reserves made in Central.
+ *
+ * @param int|string $dias_espera days the reader can wait (kept in v41)
  */
-function opac_GravarReserva($user_id, $user_type, $user_name, $item_base, $control_number, $item_title, $dias_espera)
+function opac_GravarReserva($user_id, $item_base, $item_mfn, $dias_espera = "")
 {
-    global $db_path, $cisis_path, $msgstr, $converter_path;
-
-    $today = date("Ymd");
-    $time = date("h:i:s");
-
-    // Adds v41 (User limit date)
-    $proc_v41 = "";
-    if (!empty($dias_espera) && is_numeric($dias_espera)) {
-        $proc_v41 = "<41>" . $dias_espera . "</41>";
+    $item = opac_VerificarReserva($user_id, "", $item_mfn, $item_base);
+    $extra = [];
+    $days = trim((string) $dias_espera);
+    if (ctype_digit($days) && (int) $days > 0 && (int) $days <= 365) $extra[41] = (int) $days;
+    $base = strtolower(trim((string) $item_base));
+    if (!circ_reserve_create((string) $user_id, $item["type"], $base, $item["control_number"], "OPAC", $extra)) {
+        throw new Exception(opac_reserve_message("notreserved"));
     }
-
-    // 1. Saves to Master (MST/XRF)
-    $mxa_cmd = $converter_path . " null \"proc='<1>0</1><10>" . $user_id . "</10><12>" . $user_type . "</12><15>" . $item_base . "</15><20>" . $control_number . "</20><30>" . $today . "</30><31>" . $time . "</31>" . $proc_v41 . "<50>" . $item_title . "</50><51>" . $user_name . "</51>'\" append=" . $db_path . "reserve/data/reserve count=1 now";
-    exec($mxa_cmd, $out_update, $banderamx);
-
-    if ($banderamx != 0) {
-        throw new Exception($msgstr["err_reserve_failed"] ?? "Failure to save the booking (MX return code: $banderamx).");
-    }
-
-    // 2. TRIGGER: Updates the Inverted Index (IFP) for the 'reserve' database
-    $base_res  = $db_path . "reserve/data/reserve";
-    $fst_res   = $db_path . "reserve/data/reserve.fst";
-    $actab_res = $db_path . "isisac.tab";
-    $uctab_res = $db_path . "isisuc.tab";
-
-    // Resolves the reserve cipar by copying the secure technique
-    $par_original = abcd_par_path("reserve");
-    $cipar_seguro = $par_original;
-    if (file_exists($par_original)) {
-        $par_content = file_get_contents($par_original);
-        if (strpos($par_content, '%path_database%') !== false) {
-            $par_content = str_replace("%path_database%", $db_path, $par_content);
-            $cipar_seguro = $db_path . "wrk/temp_reserve_async.par";
-            if (!is_dir($db_path . "wrk")) @mkdir($db_path . "wrk", 0777, true);
-            file_put_contents($cipar_seguro, $par_content);
-        }
-    }
-
-    // Executes fullinv asynchronously to avoid delaying the user response
-    if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-        $cmd_inv = "start /B \"\" \"$converter_path\" cipar=\"$cipar_seguro\" db=\"$base_res\" fst=@\"$fst_res\" actab=\"$actab_res\" uctab=\"$uctab_res\" fullinv=\"$base_res\" -all now 2>&1";
-        pclose(popen($cmd_inv, "r"));
-    } else {
-        $cmd_inv = "\"$converter_path\" cipar=\"$cipar_seguro\" db=\"$base_res\" fst=@\"$fst_res\" actab=\"$actab_res\" uctab=\"$uctab_res\" fullinv=\"$base_res\" -all now > /dev/null 2>&1 &";
-        exec($cmd_inv);
-    }
-
-    opac_AtualizarIndiceReserva_Async();
-
-    return ['status' => 'success', 'message' => $msgstr["reserve_success"] ?? "Booking confirmed!"];
+    return [
+        'status' => 'success',
+        'message' => opac_reserve_text("reserve_success_position", "Reservation confirmed! Your place in the queue: {n}.", ["n" => $item["position"]]),
+        'position' => $item["position"],
+    ];
 }
 
 
@@ -256,7 +154,11 @@ function opac_GravarReserva($user_id, $user_type, $user_name, $item_base, $contr
 // OLD FUNCTIONS (RENEW, CANCEL) - THESE WERE CORRECT AND REMAIN UNCHANGED
 // -------------------------------------------------------------------
 
-function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type)
+/**
+ * Renews a loan of the reader. Only an active loan of that reader, with the
+ * policy of its type of object, and not when other readers wait for the title.
+ */
+function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type = "")
 {
     global $db_path, $cisis_path, $lang, $msgstr, $converter_path;
     $today = date("Ymd");
@@ -270,53 +172,39 @@ function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type)
         }
 
 
-        // [Validation 2] Loan Policy (Reading like in Reservations)
-        $LoanPolicy = "";
-        $fp = file($db_path . "circulation/def/" . $lang . "/typeofitems.tab");
-
-        // Logic for reading policy EQUAL to opac_VerificarReserva
-        foreach ($fp as $value) {
-            $val = explode('|', $value);
-
-            // Compares Only Column 2 (user_type)
-            if (isset($val[1]) && trim($val[1]) == trim($user_type)) {
-                $LoanPolicy = $value;
-                break; // User policy found
-            }
+        // [Validation 2] The loan is an active loan of this reader (trans: v1 P, v20 user,
+        // v70 type of user, v80 type of object, v95 control number, v98 database)
+        $mfn = trim((string) $loan_id_mfn);
+        if (!ctype_digit($mfn) || preg_match('/[\s"$*+()^|<>\'\\\\]/', (string) $user_id)) {
+            throw new Exception($msgstr["err_renewal_failed"] ?? "Failed to save the renewal to the database.");
+        }
+        $loan_id_mfn = (int) $mfn;
+        $rows = circ_reserve_read_mfn("trans", $loan_id_mfn, "v1,'|',v20,'|',v70,'|',v80,'|',v95,'|',v98,'|',f(nocc(v200),1,0),'|'/");
+        $t = explode("|", $rows[0] ?? "");
+        if (trim($t[0]) !== "P" || trim($t[1] ?? "") !== (string) $user_id) {
+            throw new Exception($msgstr["err_renewal_failed"] ?? "Failed to save the renewal to the database.");
         }
 
+        // [Validation 3] Loan policy of the type of object and of the type of user
+        $policy = circ_reserve_policy();
+        $type_user = strtoupper(trim($t[2] ?? "")) ?: strtoupper(trim((string) $user_type));
+        $LoanPolicy = $policy[strtoupper(trim($t[3] ?? ""))][$type_user] ?? "";
         if ($LoanPolicy == "") {
             throw new Exception($msgstr["err_policy_not_found"] ?? "Loan policy not found for user type: $user_type");
         }
-
         $splitpolicies = explode("|", $LoanPolicy);
-        $allowrenewals = $splitpolicies[6] ?? 0; // Column 7 = Renewal limit
+        $allowrenewals = (int) ($splitpolicies[6] ?? 0); // Column 7 = Renewal limit
         $loanterm = $splitpolicies[5] ?? 'D';  // Column 6 = Term (D/H)
-        $loanlong = $splitpolicies[3] ?? 7;   // Column 4 = Duration
+        $loanlong = (int) ($splitpolicies[3] ?? 7);   // Column 4 = Duration
 
-        // [Validation 3] Renewal Limit
-        $mx_count_ren = $converter_path . " " . $db_path . "trans/data/trans \"pft=v200\" from=" . $loan_id_mfn . " count=1 now";
-        exec($mx_count_ren, $out_ren);
-        $cantrenewals = count($out_ren);
-
-        if ($cantrenewals >= $allowrenewals) {
+        // [Validation 4] Renewal limit
+        if ((int) trim($t[6] ?? "0") >= $allowrenewals) {
             throw new Exception($msgstr["renewallimitreached"] ?? "Renewal limit reached.");
         }
 
-        // [Validation 4] Item is reserved?
-        $mx_cn = $converter_path . " " . $db_path . "trans/data/trans \"pft=v98,'+-+',v95\" from=" . $loan_id_mfn . " count=1 now";
-        exec($mx_cn, $out_cn);
-        $text_cn = implode("", $out_cn);
-        $splittxt = explode("+-+", $text_cn);
-        $db_item = $splittxt[0] ?? '';
-        $cn_item = $splittxt[1] ?? '';
-
-        if ($cn_item != "") {
-            $mxr = $converter_path . " " . $db_path . "reserve/data/reserve \"pft=if v1='0' and v20='" . $cn_item . "' and v15='" . $db_item . "' then 'RESERVADO' fi\" now";
-            exec($mxr, $out_r);
-            if (!empty($out_r) && isset($out_r[0]) && trim($out_r[0]) == 'RESERVED') {
-                throw new Exception($msgstr["documentreserved"] ?? "This item has been reserved by another user and cannot be renewed.");
-            }
+        // [Validation 5] Other readers wait for the title
+        if (trim($t[4] ?? "") != "" && count(circ_reserve_queue(strtolower(trim($t[5] ?? "")), trim($t[4]))) > 0) {
+            throw new Exception($msgstr["documentreserved"] ?? "This item has been reserved by another user and cannot be renewed.");
         }
 
         // --- SUCCESS: Execute the Renewal ---
@@ -343,59 +231,13 @@ function opac_RenovarEmprestimo($loan_id_mfn, $user_id, $user_type, $copy_type)
     }
 }
 
+/** Cancels a reserve of the reader (only an active reserve of that reader). */
 function opac_CancelarReserva($reservation_mfn, $user_id)
 {
-    global $db_path, $cisis_path, $msgstr, $converter_path;
-    $date = date("Ymd");
-    $time = date("h:i:s");
-
-    try {
-        $mx = $converter_path . " " . $db_path . "reserve/data/reserve \"proc=if mfn=" . $reservation_mfn . " then 'd1d130d131d132','<1>1</1>','<132>" . $user_id . "</132>',,'<130>" . $date . "</130>','<131>" . $time . "</131>' fi \" copy=" . $db_path . "reserve/data/reserve now";
-        exec($mx, $outmx, $banderamx);
-
-        if ($banderamx != 0) {
-            throw new Exception($msgstr["err_cancel_failed"] ?? "Error updating the database.");
-        }
-
-        opac_AtualizarIndiceReserva_Async();
-
-        return ['status' => 'success', 'message' => $msgstr["reserve_cancel_success"] ?? "Reservation successfully cancelled."];
-    } catch (Exception $e) {
-        return ['status' => 'error', 'message' => $e->getMessage()];
+    global $msgstr;
+    $mfn = trim((string) $reservation_mfn);
+    if (!ctype_digit($mfn) || !circ_reserve_cancel((int) $mfn, (string) $user_id, "OPAC")) {
+        return ['status' => 'error', 'message' => $msgstr["err_cancel_failed"] ?? "Error updating the database."];
     }
-}
-
-/**
- * Updates the Inverted Index (IFP) of the 'reserve' database asynchronously.
- * Resolves %path_database% paths dynamically to avoid failures in CISIS.
- */
-function opac_AtualizarIndiceReserva_Async()
-{
-    global $db_path, $converter_path;
-
-    $base_res  = $db_path . "reserve/data/reserve";
-    $fst_res   = $db_path . "reserve/data/reserve.fst";
-    $actab_res = $db_path . "isisac.tab";
-    $uctab_res = $db_path . "isisuc.tab";
-
-    $par_original = abcd_par_path("reserve");
-    $cipar_seguro = $par_original;
-
-    if (file_exists($par_original)) {
-        $par_content = file_get_contents($par_original);
-        if (strpos($par_content, '%path_database%') !== false) {
-            $par_content = str_replace("%path_database%", $db_path, $par_content);
-            $cipar_seguro = $db_path . "wrk/temp_reserve_async.par";
-            if (!is_dir($db_path . "wrk")) @mkdir($db_path . "wrk", 0777, true);
-            file_put_contents($cipar_seguro, $par_content);
-        }
-    }
-
-    if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-        $cmd_inv = "start /B \"\" \"$converter_path\" cipar=\"$cipar_seguro\" db=\"$base_res\" fst=@\"$fst_res\" actab=\"$actab_res\" uctab=\"$uctab_res\" fullinv=\"$base_res\" -all now 2>&1";
-        pclose(popen($cmd_inv, "r"));
-    } else {
-        $cmd_inv = "\"$converter_path\" cipar=\"$cipar_seguro\" db=\"$base_res\" fst=@\"$fst_res\" actab=\"$actab_res\" uctab=\"$uctab_res\" fullinv=\"$base_res\" -all now > /dev/null 2>&1 &";
-        exec($cmd_inv);
-    }
+    return ['status' => 'success', 'message' => $msgstr["reserve_cancel_success"] ?? "Reservation successfully cancelled."];
 }

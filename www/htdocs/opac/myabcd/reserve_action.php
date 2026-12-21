@@ -1,46 +1,41 @@
 <?php
 /*
- * RESERVE_ACTION.PHP (v5.0 - Limpo e Centralizado)
- * Apenas chama a função de gravação central opac_GravarReserva().
+ * RESERVE_ACTION.PHP
+ * Saves the reservation confirmed by the reader (step 2 of the modal).
+ * The title is identified again by database and MFN, and every check is
+ * made again (opac_GravarReserva()); nothing sent by the browser is trusted.
+ *
+ *   POST base, mfn, dias_espera (days the reader can wait)
+ *
+ * 2026-12-21 rogercgui Same rules and writing as Central (central/circulation/inc_reserve.php);
+ *            POST from the site only; database and MFN instead of control number and title.
  */
 
 include_once("myabcd_services.php");
 
 header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store');
 
 if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
-    echo json_encode(['status' => 'error', 'message' => 'Sessão expirada.']);
+    echo json_encode(['status' => 'error', 'message' => $msgstr["err_not_logged_in"] ?? 'You are not logged in.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !circ_request_from_site()) {
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'message' => 'Forbidden'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$response = [
-    'status' => 'error',
-    'message' => $msgstr["err_unknown"] ?? 'Erro desconhecido.'
-];
-
 try {
-    // --- 2. COLETAR PARÂMETROS ---
-    $user_id = $_SESSION['user_id'];
-    $user_type = $_SESSION['user_type'];
-    $user_name = $_SESSION['user_name'] ?? '';
-
-    // Dados vindos do modal de confirmação
-    $item_base = isset($_POST['base']) ? trim($_POST['base']) : '';
-    $control_number = isset($_POST['cn']) ? trim($_POST['cn']) : ''; // <-- Vindo do JS
-    $item_title = isset($_POST['title']) ? trim($_POST['title']) : ''; // <-- Vindo do JS
-    $dias_espera = isset($_POST['dias_espera']) ? trim($_POST['dias_espera']) : '';
-
-    if (empty($control_number) || empty($item_base)) {
-        throw new Exception($msgstr["err_mfn_not_provided"] ?? "Dados do item inválidos.");
-    }
-
-    // --- 3. CHAMAR A FUNÇÃO DE GRAVAÇÃO CENTRAL ---
-    $response = opac_GravarReserva($user_id, $user_type, $user_name, $item_base, $control_number, $item_title, $dias_espera);
+    $response = opac_GravarReserva(
+        (string) $_SESSION['user_id'],
+        (string) ($_POST['base'] ?? ''),
+        (string) ($_POST['mfn'] ?? ''),
+        (string) ($_POST['dias_espera'] ?? '')
+    );
 } catch (Exception $e) {
-    $response['status'] = 'error';
-    $response['message'] = $e->getMessage();
+    $response = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
-// --- 4. RETORNO JSON ---
 echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 exit;
