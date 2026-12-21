@@ -390,3 +390,6 @@ instr3=If necessary, make any comments, otherwise click "Circulation an loans".
 click_set=Click here to configure
 set_decimal=Set the decimal places of the currency.
 set_fractional=Set the decimal places of the fractional part.
+item_search_ph=Inventory number or words of the title
+user_search_ph=Code or beginning of the name
+search_noresults=Nothing found

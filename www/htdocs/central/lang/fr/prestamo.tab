@@ -343,3 +343,6 @@ workingdays=Jours ouvrables
 workinghours=Heures ouvrables
 yareservado=Item déja réservé par l'empr.
 yes=oui
+item_search_ph=Numéro d'inventaire ou mots du titre
+user_search_ph=Code ou début du nom
+search_noresults=Aucun résultat

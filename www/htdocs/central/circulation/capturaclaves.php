@@ -148,7 +148,7 @@ if (isset($arrHttp["width"])){
 		</td>
 
 		<td width="95%" valign="top">
-			<Select name="autoridades" multiple size="15" style="width:<?php echo $width;?>;" onclick="javascript:ObtenerTerminos()">
+			<Select name="autoridades" size="15" style="width:<?php echo $width;?>;" onclick="javascript:ObtenerTerminos()">
 <?php
 
 	foreach ($contenido as $linea){
