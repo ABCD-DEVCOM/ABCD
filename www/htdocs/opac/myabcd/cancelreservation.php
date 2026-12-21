@@ -1,6 +1,11 @@
 <?php
 /*
- * Receives AJAX calls, calls the central service, and returns JSON.
+ * Cancels a reservation of the reader (AJAX, JSON).
+ *
+ *   POST waitid (MFN of the reserve)
+ *
+ * 2026-12-21 rogercgui Only an active reserve of the reader, written through WXIS
+ *            (opac_CancelarReserva()); POST from the site only.
  */
 
 // Includes the services script (which pulls all configurations)
@@ -27,12 +32,16 @@ try {
     throw new Exception($msgstr["err_not_logged_in"] ?? "User not authenticated.");
   }
 
-  // --- 3. COLETAR PARÂMETROS ---
+  if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !circ_request_from_site()) {
+    throw new Exception('Forbidden');
+  }
+
+  // --- 3. PARAMETERS ---
   $user_id = $_SESSION["user_id"];
   $reservation_mfn = $_POST["waitid"] ?? ''; // 'waitid' vem do AJAX
 
   if (empty($reservation_mfn)) {
-    throw new Exception("ID da reserva (waitid) não fornecido.");
+    throw new Exception($msgstr["err_cancel_failed"] ?? "Error updating the database.");
   }
 
   // --- 4. CALL THE CENTRA SERVICE FUNCTIONL ---

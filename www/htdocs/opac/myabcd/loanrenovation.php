@@ -3,6 +3,8 @@
  * LOANRENOVATION.PHP (VERSÃO REATORADA)
  * Recebe chamadas AJAX, chama o serviço central e retorna JSON.
  * v2.0
+ *
+ * 2026-12-21 rogercgui Only a loan of the reader (opac_RenovarEmprestimo()); POST from the site only.
  */
 
 // Inclui o serviço central (que tem a função opac_RenovarEmprestimo)
@@ -29,7 +31,11 @@ try {
   $user_id = $_SESSION["user_id"];
   $user_type = $_SESSION["user_type"];
 
-  // Coleta Parâmetros do AJAX (campos do antigo formulário)
+  if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !circ_request_from_site()) {
+    throw new Exception('Forbidden');
+  }
+
+  // Parameters of the AJAX call (fields of the old form)
   $copy_type = $_POST["copytype"] ?? '';
   $loan_id_mfn = $_POST["loanid"] ?? '';
 
@@ -39,7 +45,7 @@ try {
     $loan_id_mfn = $splittxt[1];
   }
 
-  if (empty($loan_id_mfn) || empty($copy_type)) {
+  if (empty($loan_id_mfn)) {
     throw new Exception("Dados de empréstimo inválidos.");
   }
 

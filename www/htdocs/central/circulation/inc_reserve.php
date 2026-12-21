@@ -8,11 +8,15 @@
  * v60 date of the assignment, v130 cancelled, v200 loaned.
  * Index: CU_<user>, CN_<database>_<control number>, ST_<status>.
  *
- * Used by reserve_add.php (reserve from the loan panel) and
- * item_search.php (queue of the titles found).
+ * Used by reserve_add.php (reserve from the loan panel), item_search.php
+ * (queue of the titles found) and the user area of the OPAC (opac/myabcd),
+ * so a reserve follows the same rules wherever it is made.
  *
  * 2026-12-21 rogercgui Created (from reservar_ex.php).
+ * 2026-12-21 rogercgui Checks of the user and of the title shared with the OPAC
+ *            (circ_reserve_user_state, circ_reserve_check), cancel, list of a user.
  */
+include_once(__DIR__ . "/inc_access.php");
 include_once(__DIR__ . "/inc_search.php");
 
 /** Catalog databases whose titles can be reserved: the same as the loans. */
@@ -152,37 +156,207 @@ function circ_reserve_title(string $base, string $cn): array
 	return $out;
 }
 
-/**
- * Loan policy (typeofitems.tab, read by loanobjects_read.php in $politica):
- * the 12th column (index 11) says whether the type of object can be reserved
- * by the type of user. Libraries that never filled that column keep
- * reserving every title.
- */
-function circ_reserve_policy_allows(array $types, string $type_user): bool
+/** Loan policy (typeofitems.tab): [type of object][type of user] => line. */
+function circ_reserve_policy(): array
 {
-	global $politica;
-	if (!isset($politica) or !is_array($politica)) return true;
-	$used = false;
-	foreach ($politica as $users) {
+	global $politica, $db_path, $lang_db;
+	if (isset($politica) and is_array($politica)) return $politica;
+	$out = array();
+	$file = $db_path . "circulation/def/" . $_SESSION["lang"] . "/typeofitems.tab";
+	if (!is_file($file)) $file = $db_path . "circulation/def/" . $lang_db . "/typeofitems.tab";
+	if (is_file($file)) {
+		foreach (file($file) as $line) {
+			$t = explode("|", trim($line));
+			if (trim($line) != "" and isset($t[1])) $out[strtoupper(trim($t[0]))][strtoupper(trim($t[1]))] = trim($line);
+		}
+	}
+	return $out;
+}
+
+/**
+ * Loan policy: the 12th column (index 11) says whether the type of object
+ * can be reserved by the type of user. In Central, libraries that never
+ * filled that column keep reserving every title; the OPAC ($required)
+ * always needs a "Y".
+ */
+function circ_reserve_policy_allows(array $types, string $type_user, bool $required = false): bool
+{
+	$policy = circ_reserve_policy();
+	$used = $required;
+	foreach ($policy as $users) {
 		foreach ($users as $line) {
 			if (trim(explode("|", $line)[11] ?? "") == "Y") $used = true;
 		}
 	}
 	if (!$used) return true;
 	foreach ($types as $type) {
-		$line = $politica[strtoupper($type)][strtoupper($type_user)] ?? "";
+		$line = $policy[strtoupper($type)][strtoupper($type_user)] ?? "";
 		if (trim(explode("|", $line)[11] ?? "") == "Y") return true;
 	}
 	return false;
 }
 
-/** Creates the reserve record (and the log of the transactions, when the library keeps it). */
-function circ_reserve_create(string $user, string $type_user, string $base, string $cn): bool
+/**
+ * State of a user for a reserve, read from users, suspml and trans
+ * (formats of users/loans: loans_uskey.tab, loans_ustype.pft, loans_usvig.pft).
+ *
+ * @return array|null null when the user does not exist, else
+ *   ["type", "expiry", "suspensions", "fines", "overdue", "loans" => ["db|cn" => true]]
+ */
+function circ_reserve_user_state(string $user): ?array
+{
+	$user = trim($user);
+	if ($user == "" or preg_match('/[\s"$*+()^|<>]/', $user)) return null;
+	$uskey = trim(explode("\n", LeerPft("loans_uskey.tab", "users"))[0]);
+	if ($uskey == "") $uskey = "CO_";
+	$pft = circ_search_pft("loans_ustype.pft", "users", "v10") . ",'|'," . circ_search_pft("loans_usvig.pft", "users", "''") . ",'|'/";
+	$rows = circ_search_run("users", $uskey . circ_search_term($user, "users"), $pft, 1);
+	if (count($rows) == 0) return null;
+	$u = explode("|", $rows[0]);
+	$state = array("type" => strtoupper(trim($u[0])), "expiry" => trim($u[1] ?? ""), "suspensions" => 0, "fines" => 0, "overdue" => 0, "loans" => array());
+	$today = date("Ymd");
+	// suspml: TR_<S|M>_<user> only for the active ones (v10 = 0); a suspension ends at v60
+	$term = circ_search_term($user, "suspml");
+	foreach (circ_search_run("suspml", "TR_S_" . $term . " + TR_M_" . $term, "v1,'|',v60,'|'/", 500) as $line) {
+		$v = explode("|", $line);
+		if (trim($v[0]) == "S" and substr(trim($v[1]), 0, 8) >= $today) $state["suspensions"]++;
+		if (trim($v[0]) == "M") $state["fines"]++;
+	}
+	// trans: active loans (v40 due date, v95 control number, v98 database)
+	foreach (circ_search_run("trans", "TRU_P_" . circ_search_term($user, "trans"), "v40,'|',v98,'|',v95,'|'/", 500) as $line) {
+		$v = explode("|", $line);
+		$due = substr(trim($v[0]), 0, 8);
+		if ($due != "" and $due < $today) $state["overdue"]++;
+		$state["loans"][strtolower(trim($v[1] ?? "")) . "|" . trim($v[2] ?? "")] = true;
+	}
+	return $state;
+}
+
+/**
+ * Checks of a reserve, the same in Central and in the OPAC.
+ *
+ * @param array $state circ_reserve_user_state() of the user
+ * @param bool  $opac  the policy must allow the reserve explicitly (column 12 = Y)
+ * @return string "" when the title can be reserved, else the key of the message (prestamo.tab)
+ */
+function circ_reserve_check(string $user, array $state, string $base, string $cn, bool $opac = false): string
+{
+	if ($state["suspensions"] > 0 or $state["fines"] > 0) return "pending_sanctions";
+	if ($state["overdue"] > 0) return "useroverdued";
+	if ($state["expiry"] != "" and $state["expiry"] < date("Ymd")) return "limituserdate";
+	if (!in_array($base, circ_reserve_catalogs(), true)) return "cannot_be_reserved";
+	$title = circ_reserve_title($base, $cn);
+	if ($title["copies"] == 0 or $title["blocked"]) return "cannot_be_reserved";
+	if (!circ_reserve_policy_allows($title["types"], $state["type"], $opac)) return "cannot_be_reserved";
+	if (isset($state["loans"][$base . "|" . $cn]) or isset($state["loans"]["|" . $cn])) return "duploan";
+	$mine = circ_reserve_user_reservations($user);
+	if (isset($mine["titles"][$base . "|" . $cn])) return "yareservado";
+	if ($mine["total"] + 1 > circ_reserve_limit($state["type"])) return "no_more_reservations";
+	return "";
+}
+
+/**
+ * Reads records by MFN with an inline format (leer_mfnrange.xis).
+ *
+ * @return string[] one line per record
+ */
+function circ_reserve_read_mfn(string $base, int $mfn, string $pft): array
+{
+	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
+	if ($mfn < 1 or !circ_valid_name($base)) return array();
+	$IsisScript = $xWxis . "leer_mfnrange.xis";
+	$query = "&base=" . urlencode($base) . "&cipar=" . urlencode(abcd_par_path($base)) . "&from=" . $mfn . "&to=" . $mfn . "&Pft=" . urlencode($pft);
+	$contenido = array();
+	include(__DIR__ . "/../common/wxis_llamar.php");
+	$out = array();
+	foreach ($contenido as $line) {
+		$line = trim($line);
+		if ($line != "" and strpos($line, "|") !== false) $out[] = $line;
+	}
+	return $out;
+}
+
+/**
+ * Control number and title of a catalog record, by MFN (the OPAC knows the MFN).
+ *
+ * @return array|null ["cn", "title"]
+ */
+function circ_reserve_record(string $base, int $mfn): ?array
+{
+	if (!in_array($base, circ_reserve_catalogs(), true)) return null;
+	$pft = "'#|'," . circ_search_pft("loans_cn.pft", $base, "v1") . ",'|'," . circ_search_pft("loans_display.pft", $base, "v245^a") . ",'|'/";
+	$rows = circ_reserve_read_mfn($base, $mfn, $pft);
+	if (count($rows) == 0) return null;
+	$v = explode("|", $rows[0]);
+	$cn = trim($v[1] ?? "");
+	if ($cn == "") return null;
+	return array("cn" => $cn, "title" => trim(strip_tags(circ_search_utf8($v[2] ?? ""))));
+}
+
+/**
+ * Reserves of a user that are still active, with their place in the queue.
+ *
+ * @return array list of ["mfn", "base", "cn", "status" (0 waiting, 3 assigned),
+ *   "date", "until" (pickup deadline of an assigned reserve), "assigned", "position"]
+ */
+function circ_reserve_user_list(string $user): array
+{
+	$list = array();
+	$today = date("Ymd");
+	$expr = "CU_" . circ_search_term($user, "reserve") . " * (ST_0 + ST_3)";
+	$pft = "v130,'|',v200,'|',v40,'|',v15,'|',v20,'|',v1,'|',v30,'|',v60,'|',f(mfn,1,0),'|'/";
+	$titles = array();
+	foreach (circ_search_run("reserve", $expr, $pft, 1000) as $line) {
+		$v = explode("|", $line);
+		if (!circ_reserve_active($v, $today)) continue;
+		$key = strtolower(trim($v[3])) . "|" . trim($v[4]);
+		$titles[] = $key;
+		$list[] = array("mfn" => (int) trim($v[8] ?? "0"), "base" => strtolower(trim($v[3])), "cn" => trim($v[4]),
+			"status" => trim($v[5]), "date" => trim($v[6]), "until" => trim($v[2]), "assigned" => trim($v[7] ?? ""), "position" => 0);
+	}
+	if (count($titles)) {
+		$queues = circ_reserve_queues(array_unique($titles));
+		foreach ($list as $i => $r) {
+			$pos = array_search($user, $queues[$r["base"] . "|" . $r["cn"]] ?? array(), true);
+			$list[$i]["position"] = $pos === false ? 0 : $pos + 1;
+		}
+	}
+	return $list;
+}
+
+/**
+ * Cancels a reserve of a user (status 1, v130/v131/v132 as delete_reserve.php).
+ * Only an active reserve of that user is changed.
+ */
+function circ_reserve_cancel(int $mfn, string $user, string $operator): bool
+{
+	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
+	$rows = circ_reserve_read_mfn("reserve", $mfn, "v10,'|',v1,'|',v130,'|',v200,'|'/");
+	if (count($rows) == 0) return false;
+	$v = explode("|", $rows[0]);
+	if (trim($v[0]) !== $user or !in_array(trim($v[1]), array("0", "3"), true) or trim($v[2]) != "" or trim($v[3]) != "") return false;
+	$clean = str_replace(array("<", ">"), "", $operator);
+	$ValorCapturado = "d1d130d131d132<1 0>1</1><130 0>" . date("Ymd") . "</130><131 0>" . date("H:i:s") . "</131><132 0>" . $clean . "</132>";
+	$IsisScript = $xWxis . "actualizar_registro.xis";
+	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=" . urlencode($clean) . "&Mfn=" . $mfn . "&ValorCapturado=" . urlencode($ValorCapturado);
+	$contenido = array();
+	include(__DIR__ . "/../common/wxis_llamar.php");
+	$rows = circ_reserve_read_mfn("reserve", $mfn, "v1,'|'/");
+	return count($rows) > 0 and trim(explode("|", $rows[0])[0]) == "1";
+}
+
+/**
+ * Creates the reserve record (and the log of the transactions, when the library keeps it).
+ *
+ * @param string $operator v32: login of the operator, or "OPAC"
+ * @param array  $extra    more fields, tag => value (the OPAC keeps v41, days the reader can wait)
+ */
+function circ_reserve_create(string $user, string $type_user, string $base, string $cn, string $operator = "", array $extra = array()): bool
 {
 	global $db_path, $Wxis, $wxisUrl, $xWxis, $arrHttp;
-	$login = $_SESSION["login"];
+	$login = $operator != "" ? $operator : (string) ($_SESSION["login"] ?? "");
 	$clean = function ($s) {
-		return str_replace(array("<", ">"), "", $s);
+		return str_replace(array("<", ">"), "", (string) $s);
 	};
 	$ValorCapturado = "<1 0>0</1>";
 	$ValorCapturado .= "<10 0>" . $clean($user) . "</10>";
@@ -192,6 +366,9 @@ function circ_reserve_create(string $user, string $type_user, string $base, stri
 	$ValorCapturado .= "<30 0>" . date("Ymd") . "</30>";
 	$ValorCapturado .= "<31 0>" . date("H:i:s") . "</31>";
 	$ValorCapturado .= "<32 0>" . $clean($login) . "</32>";
+	foreach ($extra as $tag => $value) {
+		if (ctype_digit((string) $tag) and trim((string) $value) != "") $ValorCapturado .= "<" . $tag . " 0>" . $clean($value) . "</" . $tag . ">";
+	}
 	$IsisScript = $xWxis . "crear_registro.xis";
 	$Pft = "v10'|'v15'|'v20/";
 	$query = "&base=reserve&cipar=" . abcd_par_path("reserve") . "&login=" . urlencode($login) . "&Pft=" . urlencode($Pft) . "&ValorCapturado=" . urlencode($ValorCapturado);
@@ -200,7 +377,7 @@ function circ_reserve_create(string $user, string $type_user, string $base, stri
 		$query .= "&logtrans=" . GrabarLog("D", $datos_trans, $Wxis, $xWxis, $wxisUrl, $db_path, "RETORNAR");
 	}
 	$contenido = array();
-	include("../common/wxis_llamar.php");
+	include(__DIR__ . "/../common/wxis_llamar.php");
 	foreach ($contenido as $line) {
 		if (strpos($line, $cn) !== false) return true;
 	}

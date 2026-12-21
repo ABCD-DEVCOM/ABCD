@@ -34,26 +34,16 @@ function opac_account_date($fecha): ?string
 
 /**
  * Title of a reserved item: the record with control number $control_number of
- * $base in the format <base>/loans/<lang>/loans_display.pft.
+ * $base in the format <base>/loans/<lang>/loans_display.pft (WXIS search, as Central).
  */
 function opac_account_title(string $control_number, string $base): string
 {
-    global $converter_path, $lang, $db_path;
-
-    $formato_obj = $db_path . $base . "/loans/" . $lang . "/loans_display.pft";
-    $mx_tit = $converter_path . " " . $db_path . $base . "/data/" . $base . " \"CN_" . $control_number . "\" \"pft=@" . $formato_obj . "\"  now";
-    $outmx_tit = [];
-    exec($mx_tit, $outmx_tit);
-
-    if (!isset($outmx_tit[3])) {
+    if ($control_number === "" || !function_exists("circ_search_run") || !circ_valid_name($base)) {
         return "";
     }
-    $title = $outmx_tit[3];
-    // ANSI databases: convert to UTF-8
-    if (!mb_check_encoding($title, 'UTF-8')) {
-        $title = mb_convert_encoding($title, 'UTF-8', 'ISO-8859-1');
-    }
-    return $title;
+    $pft = circ_search_pft("loans_display.pft", $base, "v245^a") . ",'|'/";
+    $rows = circ_search_run($base, circ_search_conf($base, "NC", "CN_") . circ_search_term($control_number, $base), $pft, 1);
+    return trim(strip_tags(circ_search_utf8(explode("|", $rows[0] ?? "")[0])));
 }
 
 /**
@@ -126,6 +116,8 @@ function opac_account_data(array $status): array
             'confirmed_date'  => opac_account_date($reserve["confirmedDate"]),
             'expiration_date' => opac_account_date($reserve["expirationDate"]),
             'location'        => $reserve["location"],
+            'status'          => $reserve["status"] ?? "0",
+            'position'        => (int) ($reserve["position"] ?? 0),
         ];
     }
 

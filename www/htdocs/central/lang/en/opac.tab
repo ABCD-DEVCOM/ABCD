@@ -1149,3 +1149,14 @@ bg_dash_limits_help=Pages per minute of each address and pages built at the same
 cache_max_mb=Maximum size of the cache (MB)
 cache_max_mb_help=Expired files are removed automatically every 15 minutes. Above this size, the oldest ones too. 0 = no limit.
 cache_stats=Now: {files} files, {mb} MB (limit {max} MB). Last automatic cleaning: {last}.
+reserve_err_sanctions=You have suspensions or unpaid fines.
+reserve_err_expired=Your registration has expired. Please contact the library.
+reserve_err_on_loan=You already have a copy of this title on loan.
+reserve_err_user=Your user was not found in the circulation.
+reserve_err_failed=The reservation could not be saved.
+reserve_success_position=Reservation confirmed! Your place in the queue: {n}.
+reserve_queue_position=Your place in the queue: {n}
+reserve_status=Situation
+reserve_ready=Ready for pickup
+reserve_ready_until=until {date}
+reserve_waiting=Waiting

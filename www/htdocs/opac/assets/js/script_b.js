@@ -985,36 +985,9 @@ function SolicitarPrestamo(CN,Base,otro){
 // 1. Função para ABRIR o modal de confirmação
 // (Chamada pelo 'SendTo' quando o usuário está logado)
 function abrirModalReserva(base, mfn) {
-	// Pega as instâncias dos elementos do modal
-	const modalElement = document.getElementById('reserveConfirmModal');
-	if (!modalElement) {
-		console.error("Modal #reserveConfirmModal não encontrado.");
-		return;
-	}
-	const modal = new bootstrap.Modal(modalElement);
-
-	const modalBody = document.getElementById('reserveModalBodyContent');
-	const modalLoading = document.getElementById('reserveModalLoading');
-	const modalFeedback = document.getElementById('reserveModalFeedback');
-	const modalFooter = document.getElementById('reserveModalFooter');
-	const confirmButton = document.getElementById('reserveConfirmButton');
-
-	var msgstr = "";
-
-	// Reseta o modal para o estado inicial
-	modalBody.innerHTML = `<p>${msgstr["reserve_confirm_query"] || "Confirmar reserva?"}</p> 
-                           <p><strong>MFN:</strong> ${mfn}</p>`; // Simples, por enquanto
-	modalBody.style.display = 'block';
-	modalLoading.style.display = 'none';
-	modalFeedback.style.display = 'none';
-	modalFooter.style.display = 'block';
-
-	// Armazena os dados no botão de confirmação
-	confirmButton.dataset.base = base;
-	confirmButton.dataset.mfn = mfn;
-
-	// Abre o modal
-	modal.show();
+	// Same flow as SendTo('reserve'): the server checks the reservation first
+	// and the modal shows the title and the place in the queue before confirming.
+	ExecutarReserva(base, mfn);
 }
 
 // 2. Função para EXECUTAR a reserva (chamada pelo botão "Confirmar" do modal)
@@ -1637,7 +1610,7 @@ document.addEventListener('DOMContentLoaded', function () {
  * PASSO 2: Submete a reserva após a confirmação do usuário.
  * v2.0 - Passa CN e Título para o gravador.
  */
-function SubmitReservation(base, mfn, cn, title) { // <-- Recebe CN e Título
+function SubmitReservation(base, mfn) {
 	var modal = document.getElementById('abcdModal');
 	var modalLoading = modal.querySelector('.modal-loading-spinner');
 	var modalFeedback = modal.querySelector('.modal-feedback-area');
@@ -1654,9 +1627,7 @@ function SubmitReservation(base, mfn, cn, title) { // <-- Recebe CN e Título
 	var xhr = new XMLHttpRequest();
 	var formData = new FormData();
 	formData.append('base', base);
-	formData.append('mfn', mfn); // (O gravador não usa o MFN, mas enviamos)
-	formData.append('cn', cn); // <-- ENVIA O CN
-	formData.append('title', title); // <-- ENVIA O TÍTULO
+	formData.append('mfn', mfn); // the server reads the control number and the title again
 	formData.append('dias_espera', dias_espera);
 
 	if (typeof OpacContext !== 'undefined' && OpacContext !== "") {
@@ -1768,6 +1739,7 @@ function ExecutarReserva(base, mfn) {
 
 					var formHtml = '<p>' + (OpacMsgstr.reserve_confirm_query || 'Confirmar reserva para o item:') + '</p>'
 						+ '<strong>' + data.title + '</strong>'
+						+ (data.queue ? '<p class="mt-2 mb-0">' + data.queue + '</p>' : '')
 						+ '<hr class="my-3">'
 						+ '<div class="mb-3">'
 						+ '  <label for="dias_espera_input" class="form-label">' + (OpacMsgstr.reserve_wait_days || 'Estou disposto a esperar por (dias):') + '</label>'
@@ -1776,12 +1748,11 @@ function ExecutarReserva(base, mfn) {
 						+ '</div>';
 					message = formHtml;
 
-					// CORREÇÃO: Passa os dados (CN e Título) para o SubmitReservation
-					var cn_escaped = data.cn.replace(/'/g, "\\'");
-					var title_escaped = data.title.replace(/'/g, "\\'");
-
+					// The server identifies the title again by database and MFN
+					var safeBase = String(data.base).replace(/[^A-Za-z0-9_.-]/g, '');
+					var safeMfn = parseInt(data.mfn, 10) || 0;
 					footerHtml = '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' + (OpacMsgstr.front_cancelar || "Cancelar") + '</button>'
-						+ '<button type="button" class="btn btn-primary" onclick="SubmitReservation(\'' + data.base + '\', \'' + data.mfn + '\', \'' + cn_escaped + '\', \'' + title_escaped + '\')">'
+						+ '<button type="button" class="btn btn-primary" onclick="SubmitReservation(\'' + safeBase + '\', ' + safeMfn + ')">'
 						+ (OpacMsgstr.reserve_confirm_button || "Confirmar") + '</button>';
 
 				} else if (data.status === 'auth_required') {

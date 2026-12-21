@@ -2,6 +2,9 @@
 //foreach ($arrHttp as $var => $value) echo "$var = $value<br>";
 
 $userid = $_SESSION["user_id"] ?? ''; // Evita warning em includes
+
+// Reserves of the reader: read as in Central (central/circulation/inc_reserve.php)
+include_once(__DIR__ . "/../../central/circulation/inc_reserve.php");
 $converter_path = $cisis_path . "mx";
 
 // Date as "Y-m-d H:i:s" (functions/account.php), or "no date" in red
@@ -190,23 +193,12 @@ function getUserStatus() {
     }
 
 
-    //Reservas
-
-    //Search the reserve database
-    $mxr = $converter_path . " " . $db_path . "reserve/data/reserve \"pft=if v10='" . $userid . "' then if v1='0' then if v1<>'4' then mfn,'|',v30,' ',v31,'|',v60,'|',v15,'|',v20,'|',v40,'|','+~+', fi fi fi\" now";
-    
-    exec($mxr, $outmxr);
-    $textoutmx = "";
-    for ($i = 0; $i < count($outmxr); $i++) {
-        $textoutmx .= substr($outmxr[$i], 0);
-    }
-    $splittxt = explode("+~+", $textoutmx);
+    // Reserves still active (waiting or ready for pickup), with the place in the queue
     $waitslist = array();
-    for ($i = 0; $i < (count($splittxt) - 1); $i++) {
-        $values = explode("|", $splittxt[$i]);
-        $days = substr($values[1], 0, 8) - substr($values[0], 0, 8);
-        
-        $waitslist[] = array("date" => $values[1], "confirmedDate" => $values[2], "recordId" => "reserve " . $values[0], "location" => "-", "!id" => $values[0],"cdb" => $values[3],"CN" => $values[4], "expirationDate" => $values[5]);
+    foreach (circ_reserve_user_list((string) $userid) as $r) {
+        $waitslist[] = array("date" => $r["date"], "confirmedDate" => $r["assigned"], "recordId" => "reserve " . $r["mfn"], "location" => "-",
+            "!id" => $r["mfn"], "cdb" => $r["base"], "CN" => $r["cn"], "expirationDate" => $r["until"],
+            "status" => $r["status"], "position" => $r["position"]);
     }
     if (count($waitslist) > 0) {
         $vectorAbrev['waits'] = $waitslist;

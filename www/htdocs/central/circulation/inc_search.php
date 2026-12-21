@@ -48,7 +48,7 @@ function circ_search_run(string $base, string $expression, string $pft, int $cou
 	$query = "&base=" . urlencode($base) . "&cipar=" . urlencode(abcd_par_path($base))
 		. "&Expresion=" . urlencode($expression) . "&from=1&to=" . $count . "&Pft=" . urlencode($pft);
 	$contenido = array();
-	include("../common/wxis_llamar.php");
+	include(__DIR__ . "/../common/wxis_llamar.php");
 	$out = array();
 	foreach ($contenido as $line) {
 		$line = trim($line);

@@ -18,6 +18,7 @@
  * (typeofitems.tab, 12th column), a type of object that can be reserved.
  *
  * 2026-12-21 rogercgui Created.
+ * 2026-12-21 rogercgui Checks moved to inc_reserve.php (circ_reserve_check), shared with the OPAC.
  */
 include("../common/get_post.php");
 session_start();
@@ -51,61 +52,13 @@ if ($usuario == "" or $cn == "" or !circ_valid_name($base) or preg_match('/[\s"$
 }
 if (!in_array($base, circ_reserve_catalogs(), true)) reserve_answer(false, "notreserved");
 
-// The statement of the user is read as in the loan panel (sanctions, loans, overdue)
-ob_start();
-$arrHttp = array("usuario" => $usuario, "lang" => $_SESSION["lang"]);
-include("../circulation/loan_configuration.php");
-include_once("../circulation/leer_pft.php");
-include("../circulation/loanobjects_read.php");
-include("../circulation/fecha_de_devolucion.php");
-include("../circulation/calendario_read.php");
-include("../circulation/locales_read.php");
-include("../circulation/grabar_log.php");
-include("../circulation/borrowers_configure_read.php");
-include_once("../circulation/functions.php");
-$us_tab = LeerPft("loans_uskey.tab", "users");
-$t = explode("\n", $us_tab);
-$uskey = trim($t[0]);
-
-$formato = $pft_uskey . '\'$$\'' . $pft_ustype . '\'$$\'' . $pft_usvig;
-$query = "&Expresion=" . urlencode($uskey . $usuario) . "&base=users&cipar=" . abcd_par_path("users") . "&Pft=" . urlencode($formato);
-$contenido = array();
-$IsisScript = $xWxis . "cipres_usuario.xis";
-include("../common/wxis_llamar.php");
-$user = "";
-foreach ($contenido as $linea) $user .= trim($linea);
-if (trim($user) == "") reserve_answer(false, "userne");
-$u = explode('$$', $user);
-$type_user = strtoupper(trim($u[1] ?? ""));
-$vigency_user = trim($u[2] ?? "");
-
-$ec_output = "";
-$nsusp = 0;
-$nmulta = 0;
-$nv = 0;
-$prestamos = array();
-include("../circulation/ec_include.php");
-ob_end_clean();
-
-if ($nsusp > 0 or $nmulta > 0) reserve_answer(false, "pending_sanctions");
-if ($nv > 0) reserve_answer(false, "useroverdued");
-if ($vigency_user != "" and $vigency_user < date("Ymd")) reserve_answer(false, "limituserdate");
-
-// Copies of the title in the loan source and their types of object
-$title = circ_reserve_title($base, $cn);
-if ($title["copies"] == 0 or $title["blocked"]) reserve_answer(false, "cannot_be_reserved");
-if (!circ_reserve_policy_allows($title["types"], $type_user)) reserve_answer(false, "cannot_be_reserved");
-
-// A copy of the title with the user (loans_display.pft of trans: 12 control number, 13 database)
-foreach ($prestamos as $value) {
-	$p = explode('^', $value);
-	if (trim($p[12] ?? "") == $cn and (trim($p[13] ?? "") == "" or strtolower(trim($p[13])) == $base)) reserve_answer(false, "duploan");
-}
-
-$mine = circ_reserve_user_reservations($usuario);
-if (isset($mine["titles"][$base . "|" . $cn])) reserve_answer(false, "yareservado");
-$allowed = circ_reserve_limit($type_user);
-if ($mine["total"] + 1 > $allowed) reserve_answer(false, "no_more_reservations");
+// Same checks as the reserves of the OPAC (inc_reserve.php)
+include_once("../circulation/grabar_log.php");
+$state = circ_reserve_user_state($usuario);
+if ($state === null) reserve_answer(false, "userne");
+$error = circ_reserve_check($usuario, $state, $base, $cn);
+if ($error != "") reserve_answer(false, $error);
+$type_user = $state["type"];
 
 $queue = circ_reserve_queue($base, $cn);
 if (!circ_reserve_create($usuario, $type_user, $base, $cn)) reserve_answer(false, "notreserved");
