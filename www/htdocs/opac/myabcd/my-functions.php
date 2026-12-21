@@ -23,6 +23,8 @@
  *  2026-12-21 rogercgui Read with WXIS (indexes) instead of mx shell commands
  *                       over the whole databases; EmpWeb leftovers removed;
  *                       filter hook opac_user_status for loan plugins.
+ *  2026-12-21 rogercgui Renewed loans: due date from v40/v45 (it was read from
+ *                       v200, which keeps the due date before the renewal).
  * -------------------------------------------------------------------------
  */
 
@@ -110,7 +112,7 @@ function getUserStatus()
         return $status;
     }
 
-    // Loans (trans, TRU_P_<user>); the last renewal (v200) has the current dates
+    // Loans (trans, TRU_P_<user>): due date v40/v45; v200 keeps the dates before each renewal
     $types = opac_account_item_types();
     $pft = "v10,'|',v30,' ',v35,'|',v40,' ',v45,'|',f(mfn,1,0),'|',v80,'|',v100^a,' 'v100^b,'|',(v200^a,' ',v200^b,'~',v200^c,' ',v200^d,'+'),'|'/";
     $renewals = 0;
@@ -121,9 +123,9 @@ function getUserStatus()
         $renew = array_values(array_filter(explode("+", (string) ($v[6] ?? "")), 'strlen'));
         if (count($renew) > 0) {
             $renewals += count($renew);
-            $last = explode("~", end($renew));
-            if (trim($last[0]) != "") $start = trim($last[0]);
-            if (trim($last[1] ?? "") != "") $end = trim($last[1]);
+            // v30/v40 hold the dates of the last renewal; the first v200 keeps the original loan
+            $first = explode("~", $renew[0]);
+            if (trim($first[0]) != "") $start = trim($first[0]);
         }
         $type = trim($v[4] ?? "");
         $status['loans'][] = [
