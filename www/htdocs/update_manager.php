@@ -53,6 +53,7 @@
  * -- Standardized explicit JSON protocol statuses ('continue', 'step_done', 'done', 'reload_required', 'error').
  * -- Fixed 'Main config not found' error across AJAX batches by immediately calling restoreConfigs() after the 'central' folder is replaced.
  * -- Added fallback check to restore 'central/config.php' from backup at the start of each AJAX request if missing.
+ * 20261222 rogercgui The update steps refuse a request sent by another site
  */
 
 // Increases the maximum execution time per request (reset on every AJAX call)
@@ -418,6 +419,8 @@ if (isset($_POST['ajax_action'])) {
     }
 
     if (!isAdmin()) sendJsonResponse('error', 0, $msgstr["upd_access_denied"] ?? "Access Denied");
+    // Refuse a request sent by another site
+    if (is_file($root_dir . '/central/common/inc_access_guard.php')) include_once($root_dir . '/central/common/inc_access_guard.php');
 
     $action = $_POST['ajax_action'];
     $logs = [];

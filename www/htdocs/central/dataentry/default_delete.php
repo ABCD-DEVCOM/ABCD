@@ -1,12 +1,11 @@
 <?php
 /* modifications
 20250806 fho4abcd Improved html code
+20261222 rogercgui Shared login check
 */
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
-session_start();
-if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
-}
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 include("../config.php");
 include("../lang/admin.php");
 include("../common/header.php");
