@@ -23,6 +23,7 @@
  *  -----------------------------------------------------------------------
  *  2026-12-17 rogercgui Created (protection against crawlers, part 1)
  *  2026-12-17 rogercgui No new session for a visitor without one (part 2)
+ *  2026-12-22 rogercgui VALID_IP=None is a restriction too (opac_base_valid_ip)
  * -------------------------------------------------------------------------
  */
 
@@ -97,7 +98,7 @@ echo $xml;
  */
 function opac_sitemap_bases(): array
 {
-    global $bd_list, $db_path;
+    global $bd_list;
     static $bases = null;
     if ($bases !== null) {
         return $bases;
@@ -108,9 +109,7 @@ function opac_sitemap_bases(): array
         if (!preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $base)) {
             continue;
         }
-        $dr_path = $db_path . $base . "/dr_path.def";
-        $def = is_file($dr_path) ? (parse_ini_file($dr_path) ?: []) : [];
-        if (isset($def['VALID_IP']) && trim((string) $def['VALID_IP']) !== '' && strtolower(trim((string) $def['VALID_IP'])) !== 'none') {
+        if (opac_base_valid_ip($base) !== '') {
             continue;
         }
         $field = opac_sitemap_permalink_field($base);

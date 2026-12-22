@@ -23,6 +23,7 @@
  * 2026-11-29 rogercgui Loads the active theme stylesheet (theme_asset_url).
  * 2026-11-29 rogercgui HTML moved to the theme (layout/html_head.php, layout/page_start.php).
  * 2026-12-17 rogercgui Permalink looked up before the <head>: 404 and noindex when not found or restricted.
+ * 2026-12-22 rogercgui Database the address of the visitor may not use (VALID_IP): 403 and a message.
  * -------------------------------------------------------------------------
  */
 
@@ -62,6 +63,16 @@ $ActualDir = getcwd();
 // Restricted OPAC: redirect to login.php before any output.
 opac_require_login_if_restricted();
 
+// Database that the address of the visitor may not use (VALID_IP of dr_path.def):
+// the page is shown without the database, with a message instead of its content.
+$opac_ip_denied = !empty($actualbase) && (!is_string($actualbase) || !opac_base_ip_allowed(trim($actualbase)));
+if ($opac_ip_denied) {
+    http_response_code(403);
+    $opac_robots = 'noindex, follow';
+    $actualbase = '';
+    unset($_REQUEST['base'], $_REQUEST['k'], $_GET['base'], $GLOBALS['base']);
+}
+
 // Permalink (index.php?base=X&k=KEY): the record is looked up here, before the
 // <head>, so that a key that does not exist answers 404 and a hidden or
 // restricted record is not indexed. components/permalink.php uses the result.
@@ -90,6 +101,12 @@ $search_form_file = $Web_Dir . opac_search_form_component($search_form ?? null);
 // Page markup: <head>, top bar, containers, sidebar and search box.
 include get_template_file("layout/html_head.php");
 include get_template_file("layout/page_start.php");
+
+if ($opac_ip_denied) {
+    render_template('partials/record/ip_denied.php', ['message' => opac_ip_denied_message(), 'home' => $OpacHttp]);
+    include get_template_file("views/footer.php");
+    exit;
+}
 
 $_REQUEST["base"] = $actualbase ?? '';
 ?>

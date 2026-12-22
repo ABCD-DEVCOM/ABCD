@@ -84,6 +84,7 @@ function opac_VerificarReserva($user_id, $user_type, $item_mfn, $item_base)
     $mfn = trim((string) $item_mfn);
     if (!opac_service_enabled('WEBRESERVATION')) throw new Exception(opac_reserve_message("cannot_be_reserved"));
     if (!ctype_digit($mfn) || !circ_valid_name($base)) throw new Exception(opac_reserve_message("notfound"));
+    if (!opac_base_ip_allowed($base)) throw new Exception(opac_ip_denied_message());
     circ_reserve_housekeeping();
     $record = circ_reserve_record($base, (int) $mfn);
     if ($record === null) throw new Exception(opac_reserve_message("notfound"));

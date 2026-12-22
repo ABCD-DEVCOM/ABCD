@@ -4,8 +4,11 @@
  * -------------------------------------------------------------------------
  * ABCD - Validar Request e Ler Bases
  * Atualizado para suportar Arrays (Busca Detalhada)
+ * 2026-12-22 rogercgui Databases the address of the visitor may not use (VALID_IP) are left out
  * -------------------------------------------------------------------------
  */
+
+include_once __DIR__ . '/../functions/opac_ip_check.php';
 
 // Validar request (Segurança contra XSS)
 foreach ($_REQUEST as $var => $value) {
@@ -59,6 +62,7 @@ foreach ($fp as $value) {
 	$val = trim($value);
 	if ($val != "") {
 		$v = explode('|', $val);
+		if (!opac_base_ip_allowed($v[0])) continue; // VALID_IP of dr_path.def
 		$bd_list[$v[0]]["nombre"] = $v[0];
 		$bd_list[$v[0]]["titulo"] = $v[1];
 
@@ -82,6 +86,6 @@ foreach ($fp as $value) {
 
 // SE BASES.DAT TIVER UMA SÓ BASE, DESATIVA O MODO INTEGRADO
 if (count($bd_list) == 1) {
-	$_REQUEST["base"] = $bd_list[$v[0]]["nombre"] = $v[0];
+	$_REQUEST["base"] = $seq_bases[0];
 	$_REQUEST["modo"] = "1B";
 }

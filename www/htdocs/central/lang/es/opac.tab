@@ -365,6 +365,7 @@ front_hello=Hola
 front_indice=Índice
 front_indice_alfa=Índices alfabéticos
 front_inicio=Inicio
+front_ip_not_allowed=Acceso restringido: su dirección IP ($client_ip) no está autorizada para esta base de datos.
 front_ira=Ir a
 front_limpiar=Limpiar
 front_login=Iniciar sesión
