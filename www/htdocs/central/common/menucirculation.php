@@ -137,15 +137,6 @@ if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CI
 					</div>
 					<div class="sectionButtons">
 <?php
-if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCALL"]) or isset($_SESSION["permiso"]["CIRC_CIRADMIN"])){
-?>                      <!--
-						<a href="../circulation/menu_mantenimiento.php" class="menuButton databaseButton" on>
-							
-							<span><strong><?php echo $msgstr["basedatos"]?></strong></span>
-						</a-->
-<?php
-}
-
 if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCFG"])){
 ?>
 						<a href="../circulation/configure_menu.php?encabezado=s" class="menuButton toolsButton">

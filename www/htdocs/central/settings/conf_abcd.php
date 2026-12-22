@@ -6,12 +6,14 @@
 20250204 fho4abcd Improve UTF-8 display
 20250305 fho4abcd Improve link to edit abcd.def
 20260305 rogercgui Added backup management page, with backup creation, download and deletion functionalities. Backups are stored in a "backups" folder inside the "wrk" folder. The script detects the operating system to use the appropriate command for creating backups. It also checks if the backup folder exists and creates it if it doesn't. The backup creation logic uses the ZipArchive class to create a zip file containing the database files. The download and deletion logic uses the basename function to prevent directory traversal attacks. The script includes error handling for file operations and provides feedback messages for each action.
+20261221 rogercgui Button "Advanced services and resources" (advanced_services.php)
 */
 
 
 session_start();
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php");
+	exit;
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"] = "en";
 $lang = $_SESSION["lang"];
@@ -23,6 +25,7 @@ include("../common/inc_nodb_lang.php");
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
 include("../lang/prestamo.php");
+include("../lang/soporte.php");
 
 // VERIFICACION DE LA PERMISOLOTIA
 if (isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
@@ -103,6 +106,10 @@ include("../common/header.php");
 
 						<a href='Javascript:Ejecutar("../settings/admin_logs.php","")' class="menuButton">
 							<span><i class="fas fa-bug" style="font-size: 2em; margin: 0 10px 0 -30px; color: #d63031;"></i><strong><?php echo $msgstr["set_log_error"]; ?></strong></span>
+						</a>
+
+						<a href='Javascript:Ejecutar("../settings/advanced_services.php","")' class="menuButton">
+							<span><i class="fas fa-tools" style="font-size: 2em; margin: 0 10px 0 -30px; color: #e17055;"></i><strong><?php echo $msgstr["adv_title"]; ?></strong></span>
 						</a>
 
 						<a href='Javascript:Ejecutar("../settings/api_manager.php","")' class="menuButton">
