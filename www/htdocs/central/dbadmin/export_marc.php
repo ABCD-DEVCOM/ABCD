@@ -6,7 +6,8 @@
 
 <body>
 <?php
-session_start();
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 include ("../config.php");
 // se lee el archivo dbn.fdt
 $base="marc";

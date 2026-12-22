@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /* Modifications
 20210525 fho4abcd Created
 */
@@ -22,6 +24,10 @@ include("../common/header.php");
 <div class="middle form">
 <hr>
 <?php
+if (!abcd_path_inside($file, array($db_path)) or !is_file($file)) {
+	echo "<h4>".htmlspecialchars($file)." &rarr; ".($msgstr["invalidright"] ?? "Not allowed")."</h4>";
+	die;
+}
 $contents = file_get_contents($file);
 $contents=@mb_convert_encoding($contents,$targetcode,$encoding);
 if ($contents===false ) {

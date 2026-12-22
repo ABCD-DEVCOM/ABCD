@@ -8,6 +8,7 @@ include("../common/get_post.php");
 include("../config.php");
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php");
+	exit;
 }
 $lang = $_SESSION["lang"];
 

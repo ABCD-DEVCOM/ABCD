@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /*
 * @file        tables_generate.php
 * @author      Roger Craveiro Guilherme
@@ -7,7 +9,6 @@
 * @changelog   2026-05-20: Refactored by Roger C. Guilherme - Initial version.
 */
 
-session_start();
 include("../common/get_post.php");
 include("../config.php");
 include("../lang/admin.php");

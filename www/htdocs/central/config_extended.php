@@ -5,6 +5,9 @@
 20220128 fho4abcd Remove MULTIPLE_DB_FORMATS
 20261128 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
 */
+// Stop here when the page was already sent to error_page.php (user not logged in)
+include_once(__DIR__ . "/common/inc_access_guard.php");
+abcd_stop_if_denied();
 // Resolution of the location of the <base>.par files (see abcd_par_path())
 include_once(realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR . "common" . DIRECTORY_SEPARATOR . "inc_par_path.php");
 //SE LEEN PARÁMETROS ADICIONALES DE abcd.def

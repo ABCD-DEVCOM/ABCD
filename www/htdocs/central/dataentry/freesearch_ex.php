@@ -17,6 +17,7 @@ include("../config.php");
 $lang=$_SESSION["lang"];
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 //foreach ($arrHttp as $var=>$value) echo "$var=".htmlspecialchars($value)."<br>";//die;
 

@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /**
  * 20230424 rogercgui This script was remade to use WXIS and not MX. For some reason not yet understood, MX does not run on SSL-enabled servers.
  * 
@@ -7,7 +9,6 @@
  * 
  */
 
-session_start();
 ini_set('error_reporting', E_ALL);
 include("../config.php");
 $response="";

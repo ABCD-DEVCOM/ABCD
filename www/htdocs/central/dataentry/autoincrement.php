@@ -4,7 +4,12 @@
  * @file:      autoincrement.php
  * @desc:      Calculate the next number to be assigned in the autoincrement field
  *             [Refactored with atomic flock() to prevent Race Conditions]
+ *
+ * 20261222 rogercgui Refuse direct access: this fragment runs only when included
+ *             by a page that has set $db_path (and checked the login).
  */
+
+if (!isset($db_path)) { http_response_code(403); exit; }
 
 $cn = "";
 $archivo = $db_path . $arrHttp["base"] . "/data/control_number.cn";

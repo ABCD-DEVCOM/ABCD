@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /* Modifications
 2021-09-30 fho4abcd Created
 ** Test a list of jars given in the URL by tikajar0=..&tikajar1=..
@@ -10,6 +12,7 @@ $tikajar="tika.jar";
 while ( isset($_GET['tikajar'.$count]) ) {
     $tikajar = $_GET['tikajar'.$count];
     $count++;
+    if (!preg_match('/^[A-Za-z0-9._-]+\.jar$/', $tikajar)) die("Invalid file name");
     echo "<hr>Testing if the file <b>$tikajar</b> exists in cgi-bin";
     if  (!file_exists($cgibin_path.$tikajar)){
         echo "<br><span style='color:red'>missing $cgibin_path.$tikajar</span>";

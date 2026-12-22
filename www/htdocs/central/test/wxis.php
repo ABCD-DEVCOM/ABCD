@@ -10,12 +10,15 @@
 20220710 fho4abcd More and improved checks, improved html and readbility, fixed security problem, option to vary some parameters
 20221028 fho4abcd Show value of $postMethod + count number of entries with any expiration date (check is left to the user)
 20240515 fho4abcd Add new knowledge about allow_fopen_url. Improve layout and html
+20261222 rogercgui Access check in inc_test_access.php
 20251015 fho4abcd Test wrapper openssl. Add functionality to modify the postmethod.
          Improved parameter handling+show defaults. Replaced obsolete xmp tag by sample and formatting code
 */
 	$session_cookie_httponly=ini_set("session.cookie_httponly","1");
 include("../common/get_post.php");
 include(realpath("../config.php"));
+include("inc_test_access.php"); // administrator or emergency login
+
 ?>
 <!DOCTYPE html>
 
@@ -36,17 +39,8 @@ input[type=text] {border:0px;background-color:#F5FFB7;width:400px;}
 // $_POST is used as it shows also the empty form entries
 //foreach ($_POST as $var=>$value) echo "$var=$value<br>";
 $tstphp_step=0;
-$tstphp_check=0;
-if (isset($_POST["tstphp_step"])) $tstphp_step=$_POST["tstphp_step"];
-if ($tstphp_step==0) {
-    if (isset($_POST["emerg_login"]) && $_POST["emerg_login"]!="" && $_POST["emerg_login"]==$adm_login) $tstphp_check++;
-    if (isset($_POST["emerg_password"]) && $_POST["emerg_password"]!="" && $_POST["emerg_password"]==$adm_password) $tstphp_check++;
-    if ($tstphp_check==2) {
-        $tstphp_step=1;
-    }else {
-        echo "<div><font color=red>Please enter valid credentials<br></font><br></div>";
-    }
-}
+if (isset($_POST["tstphp_step"])) $tstphp_step=(int)$_POST["tstphp_step"];
+if ($tstphp_step==0) $tstphp_step=1;
 $tstphp_hostname=gethostname();
 $tstphp_logindatabase="acces";
 $tstphp_loginname="abcd";
@@ -75,34 +69,12 @@ if (isset($_POST["tstphp_wxis"]))       $tstphp_wxis      =$_POST["tstphp_wxis"]
 if (isset($_POST["tstphp_xwxis"]))      $tstphp_xwxis     =$_POST["tstphp_xwxis"];
 if (isset($_POST["tstphp_serverurl"]))  $tstphp_serverurl =$_POST["tstphp_serverurl"];
 //--------------------------------------------------------------------------------------
-if ($tstphp_step==0){
-    // show a form to request emergency login and password
-    ?>
-    <div>This script requires that the emergency login &amp; password are set in the configuration<br></div>
-    <div>Empty values will not work. No explicit message<br></div>
-    <form name=emergency action='' method='post' accept-charset=utf-8>
-        <input type=hidden name="tstphp_step" value="0" >
-        <table border=0>
-            <tr><td>Emergency Login</td><td><input type=text name="emerg_login" value="" ></td></tr>
-            <tr><td>Emergency Password</td><td><input type=text name="emerg_password" value= "" ></td></tr>
-            <tr><td colspan=2><input type='submit' value='Continue' title='Continue'></td></tr>
-        </table>
-    </form>
-    <?php
-	$inipath = php_ini_loaded_file();
-	if ($inipath) {
-		echo 'Loaded php.ini: ' . $inipath."<br>";
-	} else {
-		echo 'A php.ini file is not loaded';
-	}
-} elseif ($tstphp_step==1) {
+if ($tstphp_step==1) {
     ?>
     <div>This form allows testing with deviations from the configuration<br></div>
     <div>No checks on the validity of your entries here<br></div>
     <form name=setvalues action='' method='post' accept-charset=utf-8>
         <input type=hidden name="tstphp_step" value="2" >
-        <input type=hidden name="emerg_login" value="" >
-        <input type=hidden name="emerg_password" value="" >
         <table border=0>
 	    <tr><th>Parameter</th>
 	        <th>Value</th>
@@ -153,8 +125,6 @@ if ($tstphp_step==0){
     ?>
     <form name=reentervalues action='' method='post' accept-charset=utf-8>
         <input type=hidden name="tstphp_step" value="1" >
-        <input type=hidden name="emerg_login" value="" >
-        <input type=hidden name="emerg_password" value="" >
         <input type=hidden name="tstphp_loginname" value="<?php echo $tstphp_loginname;?>" >
         <input type=hidden name="tstphp_postmethod" value="<?php echo $tstphp_postmethod;?>" >
         <input type=hidden name="tstphp_wxisurl" value="<?php echo $tstphp_wxisurl;?>" >
