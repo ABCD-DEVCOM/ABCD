@@ -194,7 +194,7 @@ global $db_path;
 	// se lee el �ltimo n�mero asignado y se le agrega 1
 		$fp=file($archivo);
 		$cn=implode("",$fp);
-		$cn=$cn+1;
+		$cn=(int)trim($cn)+1; // the file may be empty
 	// se remueve el archivo .bak y se renombre el archivo .cn a .bak
 		if (file_exists($db_path.$base."/data/control_number.bak"))
 			unlink($db_path.$base."/data/control_number.bak");

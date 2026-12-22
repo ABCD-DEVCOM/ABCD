@@ -1008,7 +1008,7 @@ global $db_path,$max_cn_length, $msgstr;
     // Read the cn number from the .cn file and increment it
     $fp=file($archivo);
     $cn=implode("",$fp);
-    $cn=$cn+1;
+    $cn=(int)trim($cn)+1; // the file may be empty
     // Remove an existing .bak file and make the current file the .bak
     if (file_exists($archivobak)) unlink($archivobak);
     rename($archivo,$archivobak);

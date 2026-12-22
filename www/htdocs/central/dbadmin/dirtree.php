@@ -201,7 +201,7 @@ include("../config.php");
 include("../common/inc_nodb_lang.php");
 // in case of expanding a folder the ip check is already done
 if (! isset($arrHttp["folder"])){
-    include ("../common/inc_ip_check.php");
+    include_once ("../common/inc_ip_check.php");
     $_SESSION["clientIP"] = getClientIP();
 }
 

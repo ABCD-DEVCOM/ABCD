@@ -7,6 +7,7 @@
 20230705 fho4abcd add functionality to delete ignore files
 20230705 fho4abcd cnvfile (file with table of actual filenames) by parameter
 20230705 fho4abcd Improve feedback in case of non-standard situations
+20261222 rogercgui Fix fatal error when the conversion table is empty
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
@@ -57,9 +58,10 @@ if (file_exists($file)){
 }
 $cnvfile=$arrHttp["base"].$arrHttp["filesTableFile"];
 $fp=file($db_path.$cnvfile);
+$sal=array();
 foreach ($fp as $value) $sal[]=$value;
 if(count($sal)<=0 ) {
-    $res=unlink($fp);
+    $res=unlink($db_path.$cnvfile);
 	if (!$res){
 		echo "<font color=red>".$db_path.$cnvfile.": ".$msgstr["nodeleted"]."</font><br><br>";
 	}

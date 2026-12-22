@@ -158,7 +158,7 @@ echo "function AbrirIndice(Termino){\n";
 	foreach ($contenido as $linea){
 		$linea=trim($linea);
 		if ($linea=="") continue;		$b=explode('|',$linea);
-        $termino=$b[1];
+        $termino=isset($b[1])?$b[1]:"";
         $use="";
         if (isset($b[2])) {        	$use=$b[2];
         	$url="<a href='javascript:ObtenerTermino(\"$use\")'>";

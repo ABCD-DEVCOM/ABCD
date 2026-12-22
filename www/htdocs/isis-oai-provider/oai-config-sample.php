@@ -1,4 +1,4 @@
-<?php /**
+<?php
 // oai-config.php
 
 // --- OPERATING SYSTEM DETECTION ---

@@ -1022,14 +1022,9 @@ class OAIServer {
         # replace escaped chars with equivalents
         $Pieces[$Index] = preg_replace_callback(
                 "/~[a-fA-F0-9]{2,2}/",
-            create_function(
-            '$Matches',
-            'for ($Index = 0;  $Index < count($Matches);  $Index++)'
-                .'{'
-                .'    $Replacements = chr(intval(substr($Matches[$Index], 1, 2), 16));'
-                .'}'
-                .'return $Replacements;'
-            ),
+            function ($Matches) {
+                return chr(intval(substr($Matches[0], 1, 2), 16));
+            },
             $Pieces[$Index]);
     }
 

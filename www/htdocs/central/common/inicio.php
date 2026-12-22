@@ -332,7 +332,7 @@ if (isset($_SESSION["meta_encoding"])) $meta_encoding=$_SESSION["meta_encoding"]
 Check Client IP if a database is set
 */
 if ( isset($arrHttp['base'])) {
-	include ("inc_ip_check.php");
+	include_once ("inc_ip_check.php");
 	$clientIP = getClientIP();
 	if ( checkClientIP( $clientIP, $arrHttp['base'] ) === false ) {?>
 		<div id="ip_not_allowed" style="width: 100%; background-color: #ffc107; text-align: center;">

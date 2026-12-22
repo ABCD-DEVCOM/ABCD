@@ -112,7 +112,7 @@ if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"]!="Guardar"){
 			$ix=strpos($meta,'code=');
 		if ($ix) $meta=substr($meta,0,$ix-1);
 		switch ($meta){
-			case "marc:leader";
+			case "marc:leader":
 				if ($marc_leader!=""){
 					$ixpos1=strpos($value,'>');
 					$ixpos2=strpos($value,'<',2);
@@ -135,7 +135,7 @@ if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"]!="Guardar"){
 				echo "fi,\n";
 				break;
 
-        	case "marc:datafield";
+        	case "marc:datafield":
         		$cerrarParentesis="S";
         		$tt=strpos($value,'tag="');
 				$tag=substr($value,$tt+5);
@@ -157,7 +157,7 @@ if (!isset($_REQUEST["Opcion"]) or $_REQUEST["Opcion"]!="Guardar"){
 				echo "     '$value'/\n";
 				$fi = "fi/";
 				break;
-			case "marc:subfield";
+			case "marc:subfield":
 				$ixpos1=strpos($value,"code=\"");
 				$xsubc=substr($value,$ixpos1+6,1);
 				$tag_subc=$tag.'^'.$xsubc;

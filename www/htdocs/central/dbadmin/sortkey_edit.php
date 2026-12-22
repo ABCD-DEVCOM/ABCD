@@ -136,7 +136,7 @@ function Enviar(){
 </div>
 <?php
 $ayuda="sortkey.html";
-include "../common/inc_div-helper.php>";
+include "../common/inc_div-helper.php";
 ?>
 <div class="middle form">
 <div class="formContent">

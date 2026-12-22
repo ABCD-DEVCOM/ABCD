@@ -1,4 +1,4 @@
-<?php /**
+<?php
 // oai-databases.php
 
 $DATABASES_CONFIG = [

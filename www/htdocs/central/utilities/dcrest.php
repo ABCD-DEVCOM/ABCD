@@ -128,7 +128,6 @@ class Repository_api
                 "]</div>";
             }
         }
-        curl_close($ch);
         return $resultado;	   
     }
  
