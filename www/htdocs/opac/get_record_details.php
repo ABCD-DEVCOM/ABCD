@@ -22,6 +22,7 @@
  * 2026-12-17 rogercgui Only records anyone can see are cached: a restricted record opened
  *                      by an authorised user was cached and then served to every visitor
  * 2026-12-17 rogercgui No new session for a visitor without one (crawlers, part 2)
+ * 2026-12-22 rogercgui VALID_IP of the database checked before the cache
  * -------------------------------------------------------------------------
  */
 
@@ -41,6 +42,14 @@ $base = isset($_REQUEST['base']) ? trim(strip_tags($_REQUEST['base'])) : null;
 $mfn  = isset($_REQUEST['mfn'])  ? trim(strip_tags($_REQUEST['mfn']))  : null;
 $lang = isset($_REQUEST['lang']) ? trim(strip_tags($_REQUEST['lang'])) : $lang;
 $requested_format = isset($_REQUEST['Formato']) ? trim(strip_tags($_REQUEST['Formato'])) : null;
+
+// --- ADDRESS OF THE VISITOR (VALID_IP of dr_path.def): before the cache ---
+if (!empty($base) && !opac_base_ip_allowed($base)) {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['recordHtml' => '', 'availableFormats' => [], 'actionButtonsHtml' => '', 'error' => opac_ip_denied_message()]);
+    exit;
+}
 
 // --- START: CACHE CHECK ---
 // The theme is part of the key: without Formato, the format depends on the theme (RECORD_DETAIL_FORMAT)

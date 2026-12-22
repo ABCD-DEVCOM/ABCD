@@ -5,11 +5,21 @@
  * 2023-01-04 rogercgui Uncommented line 19 "$filename=strtolower.."Reason: files with the uppercase extension are not working on updated Linux servers.
  * 2026-02-28 rogercgui Added security checks to prevent path traversal attacks. The script now verifies that the requested file is within the allowed base directory before serving it.
  * 2026-11-18 rogercgui Introduce 'if (ob_get_length()) ob_clean();' immediately before any 'header()' and image output functions ('readfile', 'imagejpeg', etc.) to guarantee a pristine binary stream.
+ * 2026-12-22 rogercgui VALID_IP of the database (dr_path.def) checked before the file is sent
  * **/
 
 session_start();
 include("get_post.php");
 include("../../central/config.php");
+
+// Address of the visitor (trusted proxies are read from bot_guard.json)
+include_once __DIR__ . "/../functions/bot_guard.php";
+include_once __DIR__ . "/../functions/opac_ip_check.php";
+$arrHttp["base"] = trim($arrHttp["base"] ?? "", " /\\");
+if (!preg_match('/^[A-Za-z0-9_][A-Za-z0-9_. -]*$/', $arrHttp["base"]) || !opac_base_ip_allowed($arrHttp["base"])) {
+    header("HTTP/1.0 403 Forbidden");
+    die($msgstr["img_access_denied"] ?? "Access denied.");
+}
 
 // Sets the default path
 $img_path = $db_path . $arrHttp["base"] . "/";

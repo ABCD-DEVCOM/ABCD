@@ -67,7 +67,8 @@ function opac_selection_items(string $cookie): array
 }
 
 /**
- * Databases of the OPAC: first column of opac_conf/<lang>/bases.dat.
+ * Databases of the OPAC (first column of opac_conf/<lang>/bases.dat) that the
+ * address of the visitor may use (VALID_IP).
  *
  * @return array [base => true]
  */
@@ -79,7 +80,7 @@ function opac_selection_bases(): array
     if (is_file($file)) {
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
             $name = trim(explode('|', $line)[0]);
-            if ($name !== "") $bases[$name] = true;
+            if ($name !== "" && opac_base_ip_allowed($name)) $bases[$name] = true;
         }
     }
     return $bases;

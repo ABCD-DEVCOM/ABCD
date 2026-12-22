@@ -12,6 +12,7 @@ include_once realpath(__DIR__ . '/../central/common/inc_par_path.php');
 // Crawlers that must stay out get a 403 (functions/bot_guard.php)
 include_once __DIR__ . '/functions/bot_guard.php';
 opac_bot_guard($db_path);
+include_once __DIR__ . '/functions/opac_ip_check.php';
 
 // PERFORMANCE: this script only reads the session. Releasing the lock lets the
 // autocomplete run while a search is still being built (PHP locks the session
@@ -38,7 +39,7 @@ function buscarIndiceBase($base, $letra, $db_path, $xWxis, $ABCD_scripts_path, $
     $query_param .= "&count=1000";
     $query_param .= "&cipar=" . abcd_par_path($arrHttp["cipar"], $db_path);
     $query_param .= "&prefijo=" . $prefixo;
-    $query_param .= "&letra=" . $letra;
+    $query_param .= "&letra=" . urlencode($letra);
     $query_param .= "&Opcion=diccionario";
 
     $query= $query_param;
@@ -90,6 +91,8 @@ if (!empty($_GET['base'])) {
 
 // Now run through all the bases
 foreach ($bases as $base) {
+    // Database that does not exist, or that the address of the visitor may not use (VALID_IP)
+    if (!is_string($base) || !preg_match('/^[A-Za-z0-9_][A-Za-z0-9_. -]*$/', $base) || !opac_base_ip_allowed($base)) continue;
     $contenido = buscarIndiceBase($base, $letra, $db_path, $xWxis, $ABCD_scripts_path, $prefixo);
 
     foreach ($contenido as $linha) {
