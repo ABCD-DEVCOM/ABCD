@@ -97,7 +97,6 @@ function abcd_ext_http_get(string $url, int $timeout = 10, int $max_bytes = ABCD
                 $result['error'] .= ' (PHP cannot check the certificate: set curl.cainfo in php.ini)';
             }
         }
-        curl_close($ch);
         $result['body'] = $body;
     } elseif (filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
         $context = stream_context_create([

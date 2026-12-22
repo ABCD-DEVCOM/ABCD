@@ -184,8 +184,6 @@ try {
     elseif ($f_ext == "gif") imagegif($resized);
     else imagejpeg($resized, null, 85);
 
-    if ($resized !== $img && $img instanceof GdImage) imagedestroy($img);
-    if ($resized instanceof GdImage) imagedestroy($resized);
 } catch (Exception $e) {
     // Exit Point 3: Security fallback
     if (ob_get_length()) ob_clean(); // Ensures original file doesn't get corrupted

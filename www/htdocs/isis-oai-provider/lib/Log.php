@@ -150,9 +150,9 @@ class Log
     function logAccess()
     {
         $this->setFileName("access_log.txt");
-        $ip   = getenv(REMOTE_ADDR); //guarda o endereco ip do host
+        $ip   = isset($_SERVER["REMOTE_ADDR"]) ? $_SERVER["REMOTE_ADDR"] : "127.0.0.1"; //guarda o endereco ip do host
         $host = gethostbyaddr($ip); //guarda o mome do host
-        $text = "[".date('d/m/Y h:i:s')."] - $host;$ip;$data\n";
+        $text = "[".date('d/m/Y h:i:s')."] - $host;$ip\n";
         $this->writeFile($text);
     }
 }

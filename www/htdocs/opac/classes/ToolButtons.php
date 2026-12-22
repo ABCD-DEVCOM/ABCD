@@ -17,41 +17,6 @@ class ToolButtons
         $this->buttons = $buttons;
     }
 
-    function Show() {
-        $html = "";
-        if (isset($this->buttons) and count($this->buttons) > 0) {
-            foreach ($this->buttons as $key => $value) {
-                $linkjs = 'javascript:SendTo("reserve_one","c_=\',mstname,\'_=\'f(mfn,1,0)\'")';
-                if ($value == "Y") {
-                    if ($key == "print")     $html .= " <a href=\"javascript:void(0)\" onclick=\"print_one()\" class=\"btn btn-light\" title=\"" . msg("print") . "\"><i class=\"fas fa-print\"></i></a>\n";
-                    if ($key == "iso")       $html .= " <a href=\"javascript:void(0)\" onclick=\"download()\" class=\"btn btn-light\" title=\"" . msg("download") . " ISO\"><i class=\"fas fa-download\"></i></a>\n";
-                    if ($key == "word")      $html .= " <a href=\"". $linkjs."\" onclick=\"ms_word()\" class=\"btn btn-light\" title=\"MS Word\"><i class=\"fas fa-file-word\"></i></a>\n";
-                    if ($key == "email")     $html .= " <a href=\"javascript:void(0)\" onclick=\"email()\" class=\"btn btn-light\" title=\"" . msg("send_email") . "\"><i class=\"fas fa-envelope\"></i></a>\n";
-                    // --- INÍCIO DA CORREÇÃO ---
-                    if ($key == "reserve") {
-                        if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
-                            // 1. USUÁRIO LOGADO: Mostra o botão de reserva original
-                            $html .= " <a href=\"javascript:void(0)\" onclick=\"reserve()\" class=\"btn btn-light\" title=\"" . msg("reserve") . "\"><i class=\"fas fa-book\"></i></a>\n";
-                        } else {
-                            // 2. USUÁRIO DESLOGADO: Mostra um botão que abre o MODAL DE LOGIN
-
-                            // Define a URL para onde o usuário deve voltar após o login
-                            // (Presumivelmente, a página de seleção)
-                            $redirectUrl = "view_selection.php";
-
-                            $html .= " <a href=\"#\" class=\"btn btn-light\" title=\"" . msg("reserve") . "\" " .
-                                " data-bs-toggle=\"modal\" data-bs-target=\"#loginModal\" " .
-                                " data-redirect-url=\"" . htmlspecialchars($redirectUrl) . "\" " .
-                                " onclick=\"setLoginRedirect(this)\">" . // JS para passar a URL ao modal
-                                " <i class=\"fas fa-book\"></i></a>\n";
-                        }
-                    }
-                    } 
-                }
-        }
-        return $html;
-    }
-
     /**
      * New function to generate the buttons HTML based on the Record_Toolbar.tab file
      *

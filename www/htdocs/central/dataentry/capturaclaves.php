@@ -97,8 +97,8 @@ $Prefijo=$arrHttp["prefijo"];
 $Pref=$arrHttp["pref"];
 $ver="";
 if ($cisis_ver=="unicode/"){
-    $Prefijo=utf8_encode($Prefijo);
-    $Pref=utf8_encode($Pref);
+    $Prefijo=mb_convert_encoding($Prefijo,'UTF-8','ISO-8859-1');
+    $Pref=mb_convert_encoding($Pref,'UTF-8','ISO-8859-1');
     $ver="&cisis_ver=".$cisis_ver;
 }
 

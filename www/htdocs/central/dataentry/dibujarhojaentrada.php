@@ -632,7 +632,6 @@ function PrepararFormato()
 									} else {
 										echo "\n<td width=150><a href=internal_html.php?base=" . $arrHttp["base"] . "&Mfn=" . $arrHttp["Mfn"] . "&tag=$tag target=_blank>$titulo</a>\n";
 									}
-									//echo "<!-- &nbsp; &nbsp;<a href=javascript:CopiarHtml(".$tag.",'B','".$arrHttp["Mfn"]."')>upload file</a>-->";
 									echo "</td><td>";
 									echo "</td></tr>";
 									break;

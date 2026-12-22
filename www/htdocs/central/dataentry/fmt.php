@@ -886,10 +886,6 @@ switch ($arrHttp["Opcion"]) {
 	    include("../common/footer.php");
 	die;
 	break;
-    case "presentarformulario":
-	PresentarFormulario("nuevo");
-	return;
-	break;
     case "presentar_captura":	// Edit for new and copy at end
 	$ver="";
 	if (isset($arrHttp["cnvtabsel"])){

@@ -110,7 +110,6 @@ function validarCaptchaCloudflare($secretKey)
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postData));
     $response = curl_exec($ch);
-    curl_close($ch);
 
     if ($response === false) {
         return false;

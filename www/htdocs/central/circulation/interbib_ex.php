@@ -52,6 +52,7 @@ include("fecha_de_devolucion.php");
 include ('../dataentry/leerregistroisispft.php');
 require_once("../circulation/grabar_log.php");
 include("leer_pft.php");
+include("functions.php");
 //Calendario de d�as feriados
 include("calendario_read.php");
 //Horario de la biblioteca, unidades de multa, moneda
@@ -97,7 +98,7 @@ if ($Formato!=""){
 }
 
 
-function ProcesarPrestamo($usuario,$inventario,$signatura,$item,$usrtype,$copies,$ppres,$prefix_in,$prefix_cn,$mfn_reserva,$codusuario_reserva,$tr,$user_data,$agreement){
+function ProcesarPrestamoILL($usuario,$inventario,$signatura,$item,$usrtype,$copies,$ppres,$prefix_in,$prefix_cn,$mfn_reserva,$codusuario_reserva,$tr,$user_data,$agreement){
 global $db_path,$Wxis,$wxisUrl,$xWxis,$pr_loan,$pft_storobj,$recibo_arr,$recibo_list,$arrHttp,$ILL,$lang_db;
 	$item_data=explode('||',$item);
 	$nc=$inventario;                  // Control number of the object
@@ -242,6 +243,7 @@ $link_u="";
 if (isset($arrHttp["usuario"])) $link_u="&usuario=".$arrHttp["usuario"];
 if (isset($arrHttp["inventory"])) $presentar_reservas="N";
 $nmulta=0;
+$nsusp=0;
 $cont="";
 $np=0;
 $nv=0;
@@ -499,7 +501,7 @@ if (isset($arrHttp["inventory"]) and $vig=="" and !isset($arrHttp["prestado"]) a
 							}
 							$a=explode('|',$arrHttp["agreement"]);
 							$agreement='^a'.$a[0].'^b'.$a[1];
-							$devolucion=ProcesarPrestamo($arrHttp["usuario"],$arrHttp["inventory"],$arrHttp["inventory"],$obj_store,$tipo_us,$from_copies,$ppres,$prefix_in,$prefix_cn,$mfn_reserva,$codusuario_reserva,$tr,$us_more,$agreement);
+							$devolucion=ProcesarPrestamoILL($arrHttp["usuario"],$arrHttp["inventory"],$arrHttp["inventory"],$obj_store,$tipo_us,$from_copies,$ppres,$prefix_in,$prefix_cn,$mfn_reserva,$codusuario_reserva,$tr,$us_more,$agreement);
 
 						}else{
 							$devolucion=array();
@@ -725,7 +727,7 @@ if ($xnum_p==0 and $nmulta==0 and $nsusp==0){
 </div></div>
 <?php
 include("../common/footer.php");
-include("functions.php");?>
+?>
 </body>
 </html>
 

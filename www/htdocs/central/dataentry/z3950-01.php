@@ -7,6 +7,7 @@
 2023-07-04 fho4abcd Replace marc-8 substition code (not dependent on sequence in the file)
 2023-07-04 fho4abcd Improve marc-8 substitution code, attempt to use authentication
 2023-07-05 fho4abcd Add ignore fields table
+2026-12-22 rogercgui Replace functions removed in PHP 8 (each, ereg_replace)
 */
 
 /**
@@ -20,9 +21,8 @@
 session_start();
 /* =========== functions =========== */
 function print_structured_record($ar) {
-    reset($ar);
-    while(list($key,list($tagpath,$data))=each($ar)) {
-        echo $tagpath . $data . "<br>\n";
+    foreach ($ar as $item) {
+        echo $item[0] . (isset($item[1]) ? $item[1] : "") . "<br>\n";
     }
 }
 /* --------------------------------- */
@@ -409,7 +409,7 @@ for ($reintentar=0;$reintentar<$intentos;$reintentar++){
                 if ($syntax == "XML") {
                     $rec = htmlspecialchars($rec);
                 }
-                $br_rec = ereg_replace("\n", "<br>\n", $rec);
+                $br_rec = str_replace("\n", "<br>\n", $rec);
                 echo "3006 $typeOfrec\n".$br_rec;
             }
             ?>

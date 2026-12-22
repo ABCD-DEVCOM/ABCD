@@ -64,7 +64,7 @@ Check Client IP if a database is set for all scripts except the home page
 $including_file = pathinfo(debug_backtrace()[0]['file'])['basename'];
 if ($including_file != "homepage.php") {
 	if (isset($arrHttp['base'])) {
-		include("inc_ip_check.php");
+		include_once("inc_ip_check.php");
 		$clientIP = getClientIP();
 		if (checkClientIP($clientIP, $arrHttp['base']) === false) { ?>
 			<div id="ip_not_allowed" style="width: 100%; background-color: #ffc107; text-align: center;">

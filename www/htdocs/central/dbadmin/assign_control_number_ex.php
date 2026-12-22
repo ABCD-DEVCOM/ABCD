@@ -2,6 +2,7 @@
 /*
 20220203 fho4abcd backbutton+div-helper
 20220713 fho4abcd Use $actparfolder as location for .par files
+20261222 rogercgui First number when control_number.cn is empty
 */
 //ASSIGN CONTROL NUMBERS TO A DATABASE
 session_start();
@@ -127,7 +128,7 @@ include "../common/footer.php";
 
 // =================== Functions ==============================
 function LeerFdt($base){
-global $tag_ctl,$pref_ctl,$arrHttp,$db_path,$msgstr;
+global $tag_ctl,$pref_ctl,$arrHttp,$db_path,$msgstr,$lang_db;
 // se lee la FDT para conseguir la etiqueta del campo donde se coloca la numeración automática y el prefijo con el cual se indiza el número de control
 
 	$archivo=$db_path.$base."/def/".$_SESSION["lang"]."/".$base.".fdt";
@@ -171,7 +172,7 @@ global $db_path,$max_cn_length;
 	// se lee el último número asignado y se le agrega 1
 		$fp=file($archivo);
 		$cn=implode("",$fp);
-		$cn=$cn+1;
+		$cn=(int)trim($cn)+1; // the file is empty the first time
 	// se remueve el archivo .bak y se renombre el archivo .cn a .bak
 		if (file_exists($db_path.$base."/data/control_number.bak"))
 			unlink($db_path.$base."/data/control_number.bak");

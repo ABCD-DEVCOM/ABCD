@@ -21,7 +21,7 @@ switch ($arrHttp["format"]){
 	case "endf"  :
 		$ext=".end";
 		break;
-	case "recdel_val" ;
+	case "recdel_val" :
 		$ext=".pft";
 		break;
 }

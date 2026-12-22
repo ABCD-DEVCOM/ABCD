@@ -100,7 +100,6 @@ imagettftext($image, $font_size, 0, $x, $y, $text_color, $font , $code);
 /* Show captcha image in the html page */
 header('Content-Type: image/jpeg');// defining the image type to be shown in browser window
 imagejpeg($image);                 //showing the image
-imagedestroy($image);              //destroying the image instance
 
 $_SESSION['6_letters_code'] = $code;
 

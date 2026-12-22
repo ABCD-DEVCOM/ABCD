@@ -26,6 +26,7 @@
  * == END LICENSE ==
 */
 $desde_opac="N";
+$prestamos=array(); // the including pages count the loans, also when no user is given
 if ((isset($desde_opac)) and ($desde_opac==="Y")){
 	 include 'functions.php';
 }

@@ -632,28 +632,6 @@ function CancelarActualizacion(){
 
 	}
 
-	function CopiarHtml(Tag, Tipo, Mfn) {
-		// tipo B=External HTM
-		msgwin = window.open("", "Upload", "status=yes,resizable=yes,toolbar=no,menu=no,scrollbars=yes,width=750,height=180,top=100,left=5");
-		msgwin.document.close();
-		msgwin.document.writeln("<html><title><?php echo $msgstr["uploadfile"] ?></title><body link=black vlink=black bgcolor=white>\n");
-		msgwin.document.writeln("<form name=upload action=upload_html.php method=POST enctype=multipart/form-data>\n");
-		msgwin.document.writeln("<input type=hidden name=base value=<?php echo $arrHttp["base"] ?>>\n");
-		msgwin.document.writeln("<input type=hidden name=Tag value=" + Tag + ">")
-		msgwin.document.writeln("<input type=hidden name=Tipo value=" + Tipo + ">")
-		msgwin.document.writeln("<input type=hidden name=Mfn value=" + Mfn + ">")
-		msgwin.document.writeln("<br>");
-		msgwin.document.writeln("<table style='width:100%'>");
-		msgwin.document.writeln("<tr><td class=menusec1><?php echo $msgstr["archivo"] ?></td>\n");
-		msgwin.document.writeln("<tr><td><input name=userfile[] type=file size=50></td></td>\n");
-		msgwin.document.writeln("</table>\n");
-		msgwin.document.writeln("  <input type=submit value='<?php echo $msgstr["uploadfile"] ?>'>\n");
-		msgwin.document.writeln("</form>\n");
-		msgwin.document.writeln("</body>\n");
-		msgwin.document.writeln("</html>\n");
-		msgwin.focus();
-	}
-
 	function Undelete(Mfn) {
 		top.Menu("editar")
 	}
