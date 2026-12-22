@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 
 /**
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
@@ -13,7 +15,6 @@
  * 20240610 - Updated to use Bootstrap 5 and Font Awesome 5, and to improve the layout and styling of the page.
  */
 
-session_start();
 include("../common/get_post.php");
 include("../config.php");
 include("../common/header.php");

@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /* Modifications
 2021-07-18 fho4abcd Show error if curl is not installed. Errors to screen and not to file
 20220717 fho4abcd Use $actparfolder as location for .par files

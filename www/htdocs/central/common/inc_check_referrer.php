@@ -39,7 +39,8 @@ function Check_Referrer(){
 	*/
 	if ($refer_is_opac===false ) {
 		if (!isset($_SESSION["permiso"]) || !isset($_SESSION["profile"])){
-			header("Location: ../common/error_page.php") ;// logs out
+			header("Location: ../common/error_page.php") ;
+			exit;// logs out
 		}
 	}
 }

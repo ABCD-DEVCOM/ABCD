@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 include("../common/get_post.php");
 include("../config.php");
 require_once ("../lang/admin.php");

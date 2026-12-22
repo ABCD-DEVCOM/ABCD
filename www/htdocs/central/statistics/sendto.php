@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /*
 20240612 fho4abcd Default (open in new window) with correct html and stylesheet
 */
@@ -6,7 +8,6 @@
 // GENERA LOS CUADROS ESTADÍSTICOS
 // ==================================================================================================
 //
-session_start();
 include("../common/get_post.php");
 include ("../config.php");
 include ("../lang/statistics.php");

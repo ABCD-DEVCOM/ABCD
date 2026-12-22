@@ -15,6 +15,7 @@ include("conf_opac_top.php");
 
 if (!isset($_SESSION["permiso"])) {
     header("Location: ../common/error_page.php");
+    exit;
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"] = "en";
 

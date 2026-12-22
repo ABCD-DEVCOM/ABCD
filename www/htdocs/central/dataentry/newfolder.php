@@ -46,7 +46,7 @@ $folder .= "/" . $arrHttp["folder"];
 $folder = str_replace(array('\\', '//'), '/', $folder);
 
 // Cria a estrutura de pastas respeitando o caminho absoluto traduzido
-$res = @mkdir($folder, 0777, true);
+if (abcd_path_inside($folder, array($root))) $res = @mkdir($folder, 0777, true);
 
 echo "<script>
 history.back()

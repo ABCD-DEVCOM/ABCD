@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../common/inc_access_guard.php");
+abcd_require_login();
 /* Modifications
 20210608 fho4abcd Created
 20210625 fho4abcd better output
@@ -12,6 +14,10 @@ if (isset($_GET['cnvexe'])) {
     die;
 }
 echo "Testing if the file <b>$cnvexe</b> exists<br>";
+if (!abcd_path_inside($cnvexe, array($cgibin_path)) or !preg_match('/^[a-z0-9_]+(\.exe)?$/i', basename($cnvexe))) {
+	echo "<h4>".htmlspecialchars($cnvexe)." &rarr; ".($msgstr["invalidright"] ?? "Not allowed")."</h4>";
+	die;
+}
 if  (!file_exists($cnvexe)){
 	echo "<font color=red>missing $cnvexe</font>";
 	die;

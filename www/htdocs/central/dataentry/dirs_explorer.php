@@ -24,6 +24,7 @@ include("../config.php");
 // BUILT-IN AJAX UPLOAD ENGINE (Path + Source Correction)
 // =========================================================================
 if (isset($_FILES['arquivo_upload_ajax'])) {
+	include("../lang/admin.php");
 
 	$db_ajax = isset($_POST['base']) ? $_POST['base'] : (isset($_GET['base']) ? $_GET['base'] : "");
 	$path_ajax = isset($_POST['path']) ? $_POST['path'] : (isset($_GET['path']) ? $_GET['path'] : "");
@@ -52,6 +53,17 @@ if (isset($_FILES['arquivo_upload_ajax'])) {
 
 	$pasta_final = $destino_base . $sub_pasta;
 	$pasta_final = str_replace(array('\\', '//'), '/', $pasta_final);
+
+	$perm_ok = false;
+	foreach (array("CENTRAL_ALL", $db_ajax . "_CENTRAL_ALL", "CENTRAL_CREC", $db_ajax . "_CENTRAL_CREC", "CENTRAL_EDREC", $db_ajax . "_CENTRAL_EDREC") as $perm) {
+		if (isset($_SESSION["permiso"][$perm])) $perm_ok = true;
+	}
+	$ext = strtolower(pathinfo($_FILES['arquivo_upload_ajax']['name'], PATHINFO_EXTENSION));
+	$blocked = array("", "php", "phtml", "phar", "php3", "php4", "php5", "php7", "phps", "pht", "cgi", "pl", "py", "sh", "bat", "cmd", "exe", "com", "htaccess", "ini");
+	if (!$perm_ok or in_array($ext, $blocked) or !preg_match('/^[A-Za-z0-9_-]+$/', $db_ajax) or !abcd_path_inside($pasta_final, array($destino_base))) {
+		echo "<abcd_ajax>" . json_encode(['status' => 'error', 'message' => strip_tags($msgstr["invalidright"] ?? "Not allowed")]) . "</abcd_ajax>";
+		exit;
+	}
 
 	if (!is_dir($pasta_final)) @mkdir($pasta_final, 0777, true);
 
