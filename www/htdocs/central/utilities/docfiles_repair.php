@@ -3,6 +3,7 @@
 20210903 fho4abcd Created
 20211215 fho4abcd Backbutton by included file
 20240104 fho4abcd Use correct filename for reading the collection configuration file
+20261222 rogercgui Corrected call of read_dd_cfg (endless loop with warnings), default return script
 **
 ** This file contains functionality for the mitigation of
 ** - Field url: v98 contains no url but only a filename
@@ -27,7 +28,7 @@ include("../lang/importdoc.php");
 /*
 ** Set defaults
 */
-$backtoscript="../dataentry/incio_main.php"; // The default return script
+$backtoscript="../dataentry/inicio_main.php"; // The default return script
 $inframe=1;                      // The default runs in a frame
 $repdoc_cnfcnt=1;
 if ( isset($arrHttp["backtoscript"]))  $backtoscript=$arrHttp["backtoscript"];
@@ -103,10 +104,10 @@ if ($repdoc_cnfcnt==1) {
     <input type=hidden name=Accion>
     <?php
     $actualField=array();
-    $retval= read_dd_cfg("operate", $tagConfigFull, $metadataMapCnt,$actualField );//$tagConfigFull set in inc_coll_chk_init.php
+    $retval= read_dd_cfg("operate", $tagConfigFull, $actualField );//$tagConfigFull set in inc_coll_chk_init.php
     if ($retval!=0) die;
-    for ($i=0;$i<$metadataMapCnt;$i++) {
-        echo "<input type=hidden name=".$actualField[$i]["term"]." value='".$actualField[$i]["field"]."'>\n";
+    foreach ($actualField as $tagMap) {
+        echo "<input type=hidden name=".$tagMap["term"]." value='".$tagMap["field"]."'>\n";
     }
     ?>
 <table cellpadding=5 border=0 background=../dataentry/img/fondo0.jpg >
