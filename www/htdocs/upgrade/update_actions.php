@@ -21,6 +21,7 @@
  * 2026-10-22 rogercgui Added dual-path upgrade compatibility (v3.9.x -> v4.x and v4.0.0 -> v4.0.1+):
  * -- Added detection for 'ABCD_CENTRAL_PATH' in 'central/config.php' to skip template merging and shutdown hooks when the configuration file is already on v4.
  * -- Added localized fallback messages for v4 config detection ('mig_config_v4') and incomplete update rollback ('mig_config_not_applied').
+ * 2026-12-22 rogercgui config.php of 4.0/4.1: only the lines that select the databases folder are updated (abcd_db_path_select), the rest is kept
  */
 
 if (!defined('ABCD_UPDATE_MODE')) die("Direct access not allowed.");
@@ -54,6 +55,83 @@ if (!function_exists('migrationLog')) {
     function migrationLog(string $msg, string $type = "info"): void
     {
         if (function_exists('writeLog')) writeLog("MIGRATION: " . $msg, $type);
+    }
+}
+
+/**
+ * Updates the lines of a 4.0/4.1 config.php that select the databases folder, so they use
+ * abcd_db_path_select() as config.php.template does. Everything else is kept byte by byte.
+ *
+ * @return array{status: string, content: string} status:
+ *         "current" (nothing to do), "updated" (use content) or "manual" (lines not recognized)
+ */
+if (!function_exists('abcd_migrate_db_path_block')) {
+    function abcd_migrate_db_path_block(string $config): array
+    {
+        $result = ['status' => 'manual', 'content' => $config];
+
+        // Look only at the code: comments may mention the same names
+        $code = '';
+        try {
+            foreach (token_get_all($config, TOKEN_PARSE) as $token) {
+                if (is_array($token) && ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT)) continue;
+                $code .= is_array($token) ? $token[1] : $token;
+            }
+        } catch (Throwable $e) {
+            return $result;
+        }
+        $from_request = '/\$_(?:REQUEST|GET|POST)\s*\[\s*["\']db_path["\']\s*\]/';
+        if (!preg_match($from_request, $code)) {
+            $result['status'] = 'current';
+            return $result;
+        }
+
+        // The block as shipped in 4.0 and 4.1. Spaces, quotes and comments may differ.
+        $_ = '(?:\s|\/\/[^\r\n]*|\#[^\r\n]*|\/\*.*?\*\/)*+';
+        $session = '\$_SESSION' . $_ . '\[' . $_ . '["\']db_path["\']' . $_ . '\]';
+        $request = '\$_REQUEST' . $_ . '\[' . $_ . '["\']db_path["\']' . $_ . '\]';
+        $pattern = '/(?:\/\/IF THERE ARE MULTIPLE BASES FOLDERS[^\r\n]*\s*)?'
+            . 'if' . $_ . '\(' . $_ . 'isset' . $_ . '\(' . $_ . $session . $_ . '\)' . $_ . '(?:and|&&)' . $_ . $session . $_ . '(?:!=|<>|!==)' . $_ . '(?:""|\'\')' . $_ . '\)' . $_
+            . '\{?' . $_ . '\$db_path' . $_ . '=' . $_ . $session . $_ . ';' . $_ . '\}?' . $_
+            . 'if' . $_ . '\(' . $_ . 'isset' . $_ . '\(' . $_ . $request . $_ . '\)' . $_ . '\)' . $_ . '\{' . $_
+            . $request . $_ . '=' . $_ . 'urldecode' . $_ . '\(' . $_ . $request . $_ . '\)' . $_ . ';' . $_
+            . '\$db_path' . $_ . '=' . $_ . $request . $_ . ';' . $_
+            . 'if' . $_ . '\(' . $_ . 'isset' . $_ . '\(' . $_ . '\$_SESSION' . $_ . '\)' . $_ . '\)' . $_
+            . '\{?' . $_ . $session . $_ . '=' . $_ . '\$db_path' . $_ . ';' . $_ . '\}?' . $_
+            . '\}/is';
+
+        // is_file(): if the update stops halfway, this config.php also works with the older central/
+        $eol = strpos($config, "\r\n") !== false ? "\r\n" : "\n";
+        $block = implode($eol, [
+            '// Multiple databases folders: the folder chosen at login (htdocs/dbpath.dat)',
+            '// or by the OPAC is used only when it is one of the configured folders.',
+            '// A db_path sent in the request is never used as it comes.',
+            'if (is_file(__DIR__ . "/common/inc_db_path.php")) {',
+            "\tinclude_once __DIR__ . \"/common/inc_db_path.php\";",
+            "\t\$db_path = abcd_db_path_select(\$db_path);",
+            '} elseif (!empty($_SESSION["db_path"])) {',
+            "\t\$db_path = \$_SESSION[\"db_path\"];",
+            '}',
+        ]);
+
+        $content = preg_replace_callback($pattern, function () use ($block) {
+            return $block;
+        }, $config, -1, $count);
+        if ($content === null || $count !== 1) return $result;
+
+        // The new file must be valid and must not read db_path from the request anywhere else
+        try {
+            $code = '';
+            foreach (token_get_all($content, TOKEN_PARSE) as $token) {
+                if (is_array($token) && ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT)) continue;
+                $code .= is_array($token) ? $token[1] : $token;
+            }
+        } catch (Throwable $e) {
+            return $result;
+        }
+        if (preg_match($from_request, $code)) return $result;
+
+        return ['status' => 'updated', 'content' => $content];
     }
 }
 
@@ -207,8 +285,41 @@ $template_path   = $source_root . '/www/htdocs/central/config.php.template';
 if (!file_exists($old_config_path)) {
     migrationLog($msgstr["mig_config_skip"] ?? "Skipping config.php update: Old config not found.");
 } elseif (strpos(file_get_contents($old_config_path), 'ABCD_CENTRAL_PATH') !== false) {
-    // Already a v4 config (4.0.x -> 4.0.y): keep the user's config.php untouched
-    migrationLog($msgstr["mig_config_v4"] ?? "config.php is already v4: kept as is.");
+    // Already a v4 config (4.0.x -> 4.x): the user's config.php is kept. Only the block that
+    // selects the databases folder is updated, when it is still the one of 4.0/4.1.
+    $v4_config = file_get_contents($old_config_path);
+    $v4_result = abcd_migrate_db_path_block($v4_config);
+
+    if ($v4_result['status'] === 'updated') {
+        $bkp_folder = (isset($backup_dir) && is_dir($backup_dir)) ? rtrim($backup_dir, '/\\') : '';
+        $saved_name = 'config.php.bak_' . date('Ymd_His');
+
+        // The manager puts <backup>/config.php in place right after it replaces central/, so the
+        // updated file goes there. The current config.php is not touched before that moment.
+        if ($bkp_folder === ''
+            || !@copy($old_config_path, $bkp_folder . '/' . $saved_name)
+            || @file_put_contents($bkp_folder . '/config.php', $v4_result['content'], LOCK_EX) !== strlen($v4_result['content'])) {
+            // Never leave an incomplete file to be restored
+            if ($bkp_folder !== '') @copy($old_config_path, $bkp_folder . '/config.php');
+            error_clear_last();
+            $v4_result['status'] = 'manual';
+        } else {
+            migrationLog(sprintf($msgstr["mig_config_backup"] ?? "Backed up old config.php to %s", $saved_name));
+            migrationLog($msgstr["mig_config_dbpath"] ?? "config.php: databases folder selection updated. Your settings were kept.");
+        }
+    }
+
+    if ($v4_result['status'] === 'manual') {
+        $msg_manual = $msgstr["mig_config_dbpath_manual"] ?? "config.php was NOT updated. Copy the lines that set \$db_path with abcd_db_path_select() from config.php.template to your config.php.";
+        // Shown on the screen too: the administrator has to act
+        if (isset($logs) && is_array($logs) && function_exists('writeLog')) {
+            $logs[] = writeLog($msg_manual, "warning");
+        } else {
+            migrationLog($msg_manual, "warning");
+        }
+    } elseif ($v4_result['status'] === 'current') {
+        migrationLog($msgstr["mig_config_v4"] ?? "config.php is already v4: kept as is.");
+    }
 } elseif (!file_exists($template_path)) {
     throw new Exception($msgstr["mig_config_err_template"] ?? "config.php.template not found in the package (www/htdocs/central/).");
 } else {
