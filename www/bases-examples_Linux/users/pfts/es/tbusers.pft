@@ -1,1 +1,1 @@
-f(mfn,1,0)'|'v1102'|'v1001'|'v1002'|<a href=../circulation/usuario.php?usuario=' if p(v20) then v20 else v35 fi,'>'v30'</a>|'v10^*,". "v10^b,'|',mdl,v20'|',v35'|',v45/
+f(mfn,1,0)'|'v1102'|'v1001'|'v1002'|<a href=../circulation/panel_loans.php?usuario=' if p(v20) then v20 else v35 fi,'>'v30'</a>|'v10^*,". "v10^b,'|',mdl,v20'|',v35'|',v45/

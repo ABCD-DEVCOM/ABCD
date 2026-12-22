@@ -1,1 +1,1 @@
-'<tr><td><a target="_blank" href=../circulation/usuario.php?usuario=' if p(v20) then v20 else v35 fi,'>'v30'</a></td><td>'mdl,v10,'</td><td>',mdl,v20'</td><td>',v35'</td><td>',v45'</td></tr>'/
+'<tr><td><a target="_blank" href=../circulation/panel_loans.php?usuario=' if p(v20) then v20 else v35 fi,'>'v30'</a></td><td>'mdl,v10,'</td><td>',mdl,v20'</td><td>',v35'</td><td>',v45'</td></tr>'/
