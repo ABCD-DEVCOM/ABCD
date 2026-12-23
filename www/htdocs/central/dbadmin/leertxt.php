@@ -3,6 +3,7 @@
 ** 2026-12-21 rogercgui Exit after the redirect to the error page; base and file names are checked
 **                      (they were used in paths: any .pft could be read or written); the unused
 **                      "guardar" branch (wrote to <base>/www/) is removed; values are escaped.
+** 2026-12-23 fho4abcd Remove duplicate function call, remove duplicate header, add standard top lines
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
@@ -11,7 +12,6 @@ if (!isset($_SESSION["permiso"])){
 }
 include("../common/get_post.php");
 include("../common/inc_check_referrer.php");
-Check_Referrer();
 // Database and file names only (no paths)
 foreach (array("base","archivo") as $key) {
 	if (isset($arrHttp[$key]) and $arrHttp[$key]!="") {
@@ -40,7 +40,18 @@ error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 
 //foreach ($arrHttp as $var=>$value)  echo "$var=$value<br>";
 //die;
-echo "Script: leertxt.php";
+?>
+<div class="sectionInfo">
+	<div class="breadcrumb">
+		<strong><?php echo $msgstr["edit"]." ".$msgstr["pft"].": ".htmlspecialchars((string) ($arrHttp["archivo"] ?? ""), ENT_QUOTES, "ISO-8859-1")?></strong>
+	</div>
+	<div class="actions">
+      &nbsp;<?php $smallbutton=true;include "../common/inc_close.php";?>
+	</div>
+	<div class="spacer">&#160;</div>
+</div>
+<?php
+include "../common/inc_div-helper.php";
 
 $fp="";
 if (isset($arrHttp["archivo"])) {
@@ -75,19 +86,8 @@ if (isset($arrHttp["archivo"])) {
 
 }
 ?>
-<html><head>
-<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
-<title>ABCD. Display format edit</title>
-<meta http-equiv="content-language" content="en">
-<meta name="robots" content="all">
-<meta name="robots" content="index">
-<meta name="robots" content="follow">
-<meta http-equiv="expires" content="Mon, 01 Jan 1990 00:00:00 GMT">
-<meta http-equiv="cache-control" content="no-cache">
-<meta http-equiv="pragma" content="no-cache">
-<meta name="revisit-after" content="1 day">
-<meta http-equiv="content-script-type" content="text/javascript">
-<script languaje=javascript>
+
+<script language=javascript>
 
 function ActualizarFormato(){
 	document.forma1.action="pft_update.php"
@@ -112,7 +112,6 @@ function Enviar(){
 }
 </script>
 
-<body>
 
 <form name="forma1" action="leertxt.php" method="post">
 	<?php
@@ -125,7 +124,6 @@ function Enviar(){
 	if (isset($arrHttp["descripcion"]))
 		echo "<input type=hidden name=descripcion value=\"".htmlspecialchars((string) $arrHttp["descripcion"], ENT_QUOTES, "ISO-8859-1")."\">\n";
 
-	echo $msgstr["edit"]." ".$msgstr["pft"].": ".htmlspecialchars((string) ($arrHttp["archivo"] ?? ""), ENT_QUOTES, "ISO-8859-1");
 	if (isset($arrHttp["archivo"])) {
 	//    echo   " Al terminar de clic sobre </font> <b>enviar</b> <font color=black> para almacenar los cambios</span>  <br>";
 	}else{

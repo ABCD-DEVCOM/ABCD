@@ -24,6 +24,7 @@ if (!isset($_SESSION["permiso"])) {
 }
 
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 
 $basearr = explode('|', $arrHttp["base"]);
 $base = $basearr[0];
