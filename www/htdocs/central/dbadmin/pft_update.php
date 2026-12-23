@@ -6,6 +6,7 @@
 20231228 fho4abcd remove unused code
 20240115 fho4abcd Store extra options
 20261221 rogercgui Exit after the redirect; check base and file name (no paths); one-line description
+20261223 fho4abcd Remove duplicate function call, add body tag
 /**
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
  * @copyright:  Copyright (C) 2009 BIREME/PAHO/WHO - VLIR/UOS
@@ -41,7 +42,6 @@ if (!isset($_SESSION["permiso"])){
 $lang=$_SESSION["lang"];
 include("../common/get_post.php");
 include("../common/inc_check_referrer.php");
-Check_Referrer();
 // Database and format names only (no paths)
 foreach (array("base","nombre") as $key) {
 	$value=str_replace(".pft","",trim(strtolower($arrHttp[$key] ?? "")));
@@ -57,7 +57,11 @@ include("../lang/admin.php");
 
 if (!isset($arrHttp["Modulo"])) $arrHttp["Modulo"]="";
 include("../common/header.php");
+
 if (isset($arrHttp["encabezado"])){
+    ?>
+    <body>
+    <?php
 	include("../common/institutional_info.php");
 }
 if (!isset($arrHttp["Opcion"])) $arrHttp["Opcion"]="";

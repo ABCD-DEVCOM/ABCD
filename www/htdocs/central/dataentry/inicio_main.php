@@ -29,6 +29,7 @@ $arrHttp = array();
 global $arrHttp, $xFormato, $valortag, $nombre;
 include("../common/get_post.php");
 require_once("../config.php");
+include("../common/inc_check_referrer.php");
 
 $SW = 1366;
 $Menu_H = 85;

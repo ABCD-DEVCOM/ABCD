@@ -8,6 +8,7 @@
 2021-03-27 fho4abcd add path to return script
 2021-06-05 fho4abcd Always preselect mx for iso. translations
 20211215 fho4abcd Backbutton by included file
+20261223 fho4abcd Test referrer+ translation
 */
 error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 global $arrHttp;
@@ -23,6 +24,7 @@ $lang = $_SESSION["lang"];
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
 include("../lang/soporte.php");
+include("../common/inc_check_referrer.php");
 
 // ==================================================================================================
 // INICIO DEL PROGRAMA
@@ -377,7 +379,7 @@ include("../common/header.php");
 							<div class="params-field">
 								<input type="text" name="archivo" size="25" title="Filename (no extension)" class="textEntry">&nbsp;
 								<a href="javascript:EnviarForma('S')" class="bt bt-green" title="<?php echo $msgstr["cnv_export"] ?>">
-									<i class="fas fa-download"></i> Salvar
+									<i class="fas fa-download"></i> <?php echo $msgstr["download"] ?>
 								</a>
 							</div>
 						</div>

@@ -15,6 +15,7 @@ session_start();
 $Permiso=$_SESSION["permiso"];
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include ("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 
 if (!isset($arrHttp["base"])) $arrHttp["base"]="";
 

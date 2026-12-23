@@ -22,6 +22,7 @@ include("../common/get_post.php");
 include('../config.php');
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
+include("../common/inc_check_referrer.php");
 
 unset($_SESSION["tagsel"]);
 unset($_SESSION["count"]);
