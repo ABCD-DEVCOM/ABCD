@@ -41,6 +41,7 @@
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-05 rogercgui Created (external sources, part 7: harvesting)
+ *  2026-12-22 rogercgui One harvest at a time (scheduled task and page of Central)
  * -------------------------------------------------------------------------
  */
 
@@ -382,6 +383,12 @@ function abcd_ext_harvest_run(array $harvest, ?string $db_path = null, array $op
 		$info = abcd_ext_replica_info($db_path);
 	}
 	if (!is_dir($info['dir'] . 'harvest')) @mkdir($info['dir'] . 'harvest', 0775, true);
+	// Every harvest writes in the same base; the lock ends with this function
+	$lock = @fopen($info['dir'] . 'harvest/harvest.lock', 'c');
+	if ($lock && !flock($lock, LOCK_EX | LOCK_NB)) {
+		$out['error'] = 'Another harvest is running';
+		return $out;
+	}
 
 	$all_state = abcd_ext_harvest_state($db_path);
 	$state = $all_state[$harvest['id']] ?? [];

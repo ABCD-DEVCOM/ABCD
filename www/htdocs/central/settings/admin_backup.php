@@ -7,6 +7,8 @@
  * 20261207 fho4abcd  Added inc_check_referrer.php + removed superfluous tags after footer+translate text+
  *                    Moved translations to soporte.tab
  *                    Warnings for wrong expectations in Full Backup options
+ * 20261222 rogercgui Only administrators. The single backup was empty when ROOT or
+ *                    COLLECTION is the folder of the database (common/jobs/backup.php)
  * 
  */
 
@@ -28,6 +30,15 @@ include("../lang/admin.php");
 include("../lang/dbadmin.php");
 include("../lang/soporte.php");
 include("../common/inc_check_referrer.php");
+include("../common/jobs/backup.php");
+
+// The files have all the data of the readers and the settings of ABCD
+if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+    include("../common/header.php");
+    echo "<h2>" . $msgstr["invalidright"] . "</h2>";
+    include("../common/footer.php");
+    exit;
+}
 
 // Define the backup path
 $backup_path = $db_path . "wrk/backups/";
@@ -104,7 +115,6 @@ if (isset($_POST['accion']) && $_POST['accion'] == 'backup') {
                 new RecursiveDirectoryIterator($db_path, RecursiveDirectoryIterator::SKIP_DOTS),
                 RecursiveIteratorIterator::SELF_FIRST
             );
-            $drpath_checked="no";
             foreach ($files as $file) {
                 $filePath = str_replace('\\', '/', $file);
                 $rootPath = str_replace('\\', '/', $db_path);
@@ -121,44 +131,11 @@ if (isset($_POST['accion']) && $_POST['accion'] == 'backup') {
                     }
                 } elseif ($tipo == 'single') {
                     $base_folder = $rootPath . $base_sel . "/";
-                    if ($drpath_checked=="no") {
-                        if (file_exists($base_folder."/dr_path.def")){
-                            $def = parse_ini_file($base_folder."/dr_path.def");
-                            if (isset($def["ROOT"]) ) {
-                                // Cleanup root
-                                $dr_root=$def["ROOT"];
-                                // Replace %path_database% by real path
-                                $dr_root=str_replace("%path_database%",$rootPath,$dr_root);
-                                // Continue if the full root is inside the basefolder
-                                if ( str_contains( $dr_root, $base_folder)==true) {
-                                    // Remove the basefolder from full root
-                                    $dr_root=str_replace($base_folder,"",$dr_root);
-                                    // select only the first part (=name of top folder)
-                                    $dr_root=strtok($dr_root,"/\\");
-                                }
-                            }
-                             if (isset($def["COLLECTION"]) ) {
-                                // Cleanup collection
-                                $dr_coll=$def["COLLECTION"];
-                                // Replace %path_database% by real path
-                                $dr_coll=str_replace("%path_database%",$rootPath,$dr_coll);
-                                // Continue if the full collection is inside the basefolder
-                                if ( str_contains( $dr_coll, $base_folder)==true) {
-                                    // Remove the basefolder from full collection
-                                    $dr_coll=str_replace($base_folder,"",$dr_coll);
-                                    // select only the first part (=name of top folder)
-                                    $dr_coll=strtok($dr_coll,"/\\");
-                                }
-                            }
-                       } else {
-                            echo "nodr_pathin ".$base_folder."<br>";
-                        }
-                        $drpath_checked="yes";
-                    }
+                    if (!isset($media)) $media = abcd_backup_media($rootPath, $base_sel)["inside"];
                     if (strpos($filePath, $base_folder) === 0) {
-                        if ( ( !isset($dr_root) || strpos($filePath, '/'.$dr_root) === false) &&
-                             ( !isset($dr_coll) || strpos($filePath, '/'.$dr_coll) === false)    ) {
-                                $add = true;
+                        $add = true;
+                        foreach ($media as $folder) {
+                            if (strpos($filePath . "/", $rootPath . $folder . "/") === 0) $add = false;
                         }
                     }
                 }

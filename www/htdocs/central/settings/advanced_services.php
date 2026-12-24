@@ -6,11 +6,13 @@
  *              reserve, suspml and logtrans (all of them or one), for example to
  *              remove the sample data before the library starts using ABCD.
  *              The bibliographic databases are not touched.
+ *              Scheduled tasks (abcd-jobs): settings/inc_jobs.php.
  *
  * CHANGE LOG:
  * 2026-12-21 rogercgui Created. Replaces circulation/menu_mantenimiento.php and
  *                      circulation/bases_inicializar.php (hidden in the circulation menu),
  *                      so that this task is out of the loan desk.
+ * 2026-12-22 rogercgui Scheduled tasks (abcd-jobs).
  */
 session_start();
 if (!isset($_SESSION["permiso"])) {
@@ -80,6 +82,23 @@ if (empty($_SESSION["adv_token"])) $_SESSION["adv_token"] = bin2hex(random_bytes
 
 $messages = array();
 $errors = array();
+include("inc_jobs.php");
+$jobs_message = null;
+if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST" and in_array($_POST["accion"] ?? "", array("jobs_save", "jobs_run", "jobs_dry", "jobs_mail", "jobs_ack", "jobs_ignore"), true)) {
+	if (!hash_equals($_SESSION["adv_token"], (string) ($_POST["token"] ?? ""))) {
+		$errors[] = "Invalid request";
+	} else {
+		$jobs_message = jobs_handle();
+		if (isset($_POST["jobs_ajax"])) {
+			jobs_json(array("message" => jobs_message($jobs_message)));
+			exit;
+		}
+	}
+}
+if (isset($_GET["jobs_status"])) {
+	jobs_status();
+	exit;
+}
 if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST" and ($arrHttp["accion"] ?? "") == "clear") {
 	if (!hash_equals($_SESSION["adv_token"], (string) ($arrHttp["token"] ?? ""))) {
 		$errors[] = "Invalid request";
@@ -150,6 +169,8 @@ function AdvClear(target, word) {
 			foreach ($errors as $m) echo "<div style='color:red; padding:10px; border:1px solid red; margin-bottom:10px; background:#ffeaea;'>" . adv_h($m) . "</div>";
 			?>
 
+			<?php jobs_render($_SESSION["adv_token"], $jobs_message); ?>
+			<hr>
 			<h2><i class="fas fa-eraser"></i> <?php echo $msgstr["adv_circ_title"]; ?></h2>
 			<p><?php echo $msgstr["adv_circ_desc"]; ?>
 				<a href="admin_backup.php" class="bt bt-blue bt-sm"><i class="fas fa-file-archive"></i> <?php echo $msgstr["adv_backup_first"]; ?></a>
