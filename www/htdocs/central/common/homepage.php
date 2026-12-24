@@ -11,6 +11,7 @@
 2026-09-04 rogercgui Add hook for plugins to inject central_menu items
 2026-09-22 rogercgui Safe initialisation to prevent the ‘Undefined variable’ error in PHP 8.1+
 2026-11-15 fho4abcd Add missing body tag, unset unused session variable
+2026-12-22 rogercgui Administrators see here the scheduled tasks that failed
 */
 //foreach ($_SESSION as $var => $value) echo "$var = $value<br>";
 //foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";
@@ -284,6 +285,11 @@ require_once ('institutional_info.php');
     </form>
 <?php
 $Permiso=$_SESSION["permiso"];
+// Scheduled tasks (settings/advanced_services.php) that failed or that the server does not call
+if (isset($Permiso["CENTRAL_ALL"]) and file_exists($db_path."jobs.json")) {
+	include_once(__DIR__."/../settings/inc_jobs.php");
+	jobs_home_alert();
+}
 switch ($_SESSION["MODULO"]){
 	case "catalog":
 		AdministratorMenu();

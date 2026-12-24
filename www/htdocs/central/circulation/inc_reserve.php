@@ -22,6 +22,7 @@
  *            events circulation_reserve_created/_cancelled/_assigned/_expired.
  * 2026-12-21 rogercgui Cancelling a reserve whose copy was already set aside passes the
  *            copy to the next reader of the queue.
+ * 2026-12-22 rogercgui Only one circ_reserve_expire() at a time, and it tells the e-mails sent.
  *
  * Hooks (central/common/hooks.php), for plugins that keep loans elsewhere
  * (for example a relational database):
@@ -493,12 +494,15 @@ function circ_reserve_assign_next(string $base, string $cn, string $operator): i
  * are cancelled (status 1, v130 date, v132 operator) and the title goes to
  * the next reader of the queue, who gets the notice e-mail.
  *
- * @return array ["expired" => [mfn, ...], "assigned" => [mfn, ...]]
+ * @return array ["expired" => [mfn, ...], "assigned" => [mfn, ...], "notified" => e-mails sent]
  */
 function circ_reserve_expire(string $operator = "AUTO"): array
 {
 	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
-	$done = array("expired" => array(), "assigned" => array());
+	$done = array("expired" => array(), "assigned" => array(), "notified" => 0);
+	// The scheduled task and a page may come here at the same time; the lock ends with this function
+	$lock = @fopen($db_path . "log/reserve_expire.lock", "c");
+	if ($lock and !flock($lock, LOCK_EX | LOCK_NB)) return $done;
 	$today = date("Ymd");
 	$titles = array();
 	foreach (circ_search_run("reserve", "ST_3", "v130,'|',v200,'|',v40,'|',v15,'|',v20,'|',f(mfn,1,0),'|',v1,'|'/", 5000) as $line) {
@@ -522,7 +526,7 @@ function circ_reserve_expire(string $operator = "AUTO"): array
 		$mfn = circ_reserve_assign_next($base, $cn, $operator);
 		if ($mfn > 0) {
 			$done["assigned"][] = $mfn;
-			circ_reserve_notice($mfn);
+			if (circ_reserve_notice($mfn)["sent"]) $done["notified"]++;
 		}
 	}
 	return $done;
@@ -530,7 +534,8 @@ function circ_reserve_expire(string $operator = "AUTO"): array
 
 /**
  * circ_reserve_expire() at most every 10 minutes (Central pages of the
- * circulation and the user area of the OPAC call it: ABCD has no scheduler).
+ * circulation and the user area of the OPAC call it, for the libraries that do
+ * not use the scheduled tasks, common/jobs/).
  */
 function circ_reserve_housekeeping(): void
 {
