@@ -1,10 +1,14 @@
 <?php
+/* Modifications
+20261224 fho4abcd Improve html+Test referrer
+*/
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include("../config.php");
 $lang=$_SESSION["lang"];
 include("../lang/admin.php");
@@ -20,6 +24,9 @@ if (file_exists($file_cn)){
 }
 
 include("../common/header.php");
+?>
+<body>
+<?php
 echo "<script language=\"JavaScript\" type=\"text/javascript\" src=../dataentry/js/lr_trim.js></script>"
 ?>
 <script>
@@ -40,7 +47,6 @@ function Enviar(){
 
 </script>
 <?php
-echo "<body>\n";
 if (isset($arrHttp["encabezado"])) {
 	include("../common/institutional_info.php");
 	$encabezado="&encabezado=s";
@@ -76,8 +82,8 @@ include "../common/inc_div-helper.php"
 
 <?php 
 if (isset($arrHttp["encabezado"]))  echo "<input type=hidden name=encabezado value=s>\n";
-echo "<table>
-	<td>".$msgstr["lastcn"]."</td><td><input type=text name=control_n value=$cn_val></td>";
+echo "<table><tr>
+	<td>".$msgstr["lastcn"]."</td><td><input type=text name=control_n value=$cn_val></td></tr>";
 echo "<tr><td colspan=2>&nbsp;</td>";
 echo "</table>";
 echo "<p><input type=submit name=send value=".$msgstr["update"]." onclick=Enviar()>";
