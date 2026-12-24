@@ -1,10 +1,14 @@
 <?php
+/* Modifications
+20261224 fho4abcd Improve html+Test referrer
+*/
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
 }
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include ("../config.php");
 include ("../lang/admin.php");
 include("../lang/soporte.php");
@@ -60,14 +64,7 @@ foreach($contenido as $linea) {
 	  	}
 	}
 }
-?>
 
-
-<script>
-Maxmfn=<?php echo $tag["MAXMFN"];?>;
-</script>
-
-<?php
 //GET LAST CONTROL NUMBER
 $archivo=$db_path.$arrHttp["base"]."/data/control_number.cn";
 if (!file_exists($archivo)){
@@ -81,6 +78,10 @@ if (!file_exists($archivo)){
 
 include("../common/header.php");
 ?>
+<body>
+<script>
+Maxmfn=<?php echo $tag["MAXMFN"];?>;
+</script>
 <script language="JavaScript" type="text/javascript" src="../dataentry/js/lr_trim.js"></script>
 <script language="JavaScript" type="text/javascript" src="../dataentry/js/selectbox.js"></script>
 
@@ -156,9 +157,6 @@ if (isset($arrHttp["encabezado"])){
 <?php include "../common/inc_div-helper.php" ?>
 <div class="middle form">
 <div class="formContent">
-
-	<h3><?php echo $msgstr["assigncn"];?></h3>
-
     <form name="cnFrm" method="post" action="assign_control_number_ex.php" onsubmit="Javascript:return false">
     <input type="hidden" name="encabezado" value="s">
     <input type="hidden" name="base" value="<?php echo $arrHttp["base"]?>">

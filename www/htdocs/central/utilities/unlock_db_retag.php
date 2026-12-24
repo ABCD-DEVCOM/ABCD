@@ -3,6 +3,7 @@
 20210412 fho4abcd Rewrite(helper code fragment,integrate confirm, show status, correct execution&feedback,..)
 20211215 fho4abcd Backbutton by included file
 20250924 fho4abcd Honour backtoscript, new buttons
+20261224 fho4abcd Test referrer
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
@@ -10,6 +11,7 @@ if (!isset($_SESSION["permiso"])){
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include("../config.php");
 $lang=$_SESSION["lang"];
 include("../common/header.php");

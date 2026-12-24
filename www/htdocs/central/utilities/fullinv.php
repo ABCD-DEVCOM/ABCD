@@ -29,6 +29,7 @@
 20220127 fho4abcd Improve gizmo help text
 20240626 fho4abcd Check line endings isisuc.tab, add gizmo support, improve output
 20260523 rogercgui Refactor interface, add %path_database% support for actab/uctab/stw, add option to control verbosity of messages, add option to control number of records between messages, add test buttons for mx and .par file, add hints for htmlgizmo, add check for 9876 tag in FST
+20261224 fho4abcd Improve backbutton behaviour+Test referrer
 */
 
 /**
@@ -61,6 +62,7 @@ if (!isset($_SESSION["permiso"])) {
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"] = "en";
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include("../config.php");
 $lang = $_SESSION["lang"];
 include("../common/header.php");
@@ -858,7 +860,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
-                        <a href="fullinv.php?base=<?php echo $arrHttp["base"]; ?>" class="bt bt-blue"><i class="fas fa-undo"></i> <?php echo $msgstr["back"] ?? "Voltar"; ?></a>
+                        <a href="fullinv.php?base=<?php echo $arrHttp["base"]."&backtoscript=".$backtoscript; ?>" class="bt bt-blue"><i class="fas fa-undo"></i> <?php echo $msgstr["back"] ?? "Voltar"; ?></a>
                     </div>
                 </div>
 
