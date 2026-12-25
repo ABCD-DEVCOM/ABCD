@@ -37,11 +37,13 @@ if (!isset($_SESSION["login"]) || empty($_SESSION["login"])) {
 
 // 4. Refuse Emergency User and LDAP
 // Emergency users do not have an MFN in their active session
-if (!isset($_SESSION["mfn_admin"]) || $_SESSION["mfn_admin"] == "") {
+// Users of another login provider (see inc_login_scripts.php): hook abcd_password_change
+$provider_user = ($_SESSION["login_source"] ?? "") === "provider";
+if (!$provider_user && (!isset($_SESSION["mfn_admin"]) || $_SESSION["mfn_admin"] == "")) {
     echo "<script>alert('" . addslashes($msgstr["emergnochgpwd"]) . "'); window.location.href='inicio.php';</script>";
     exit;
 }
-if (isset($use_ldap) && $use_ldap) {
+if (!$provider_user && isset($use_ldap) && $use_ldap) {
     echo "<script>alert('" . addslashes($msgstr["nochgpwdldap"]) . "'); window.location.href='inicio.php';</script>";
     exit;
 }

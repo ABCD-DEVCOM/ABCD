@@ -4,6 +4,8 @@
 2025-02-21 fho4abcd div layout->table layout. Standard back button, check valid chars (like scripts_dataentry.php),
 2025-02-21 fho4abcd Only blur (=check pwd) for new pwd, original user/pwd readonly,
 2025-02-21 fho4abcd Refuse emergency user, refuse ldap
+2026-12-24 rogercgui Users of another login provider can change the password (hook abcd_password_change)
+2026-12-25 rogercgui Keep the language chosen in the login form
 */
 global $Permiso, $arrHttp;
 $arrHttp = array();
@@ -11,6 +13,9 @@ session_start();
 include("../common/get_post.php");
 if (isset($arrHttp["db_path"]))
 	$_SESSION["DATABASE_DIR"] = $arrHttp["db_path"];
+// The language chosen in the login form. The session already has the default one of config.php
+if (isset($arrHttp["lang"]))
+	$_SESSION["lang"] = $arrHttp["lang"];
 include("../config.php");
 //foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";
 if (isset($_SESSION["lang"])) {
@@ -132,9 +137,11 @@ include("../common/inc_login_scripts.php");
 	// The pop-up message and redirection are in the <body> to prevent all kinds of browser errors
 	// Verify that we have a correct user for which the password might be modified
 	// If incorrect: returns to the caller
+	$had_session = isset($_SESSION["permiso"]);
 	VerificarUsuario();
 	// Validation might be of the emergency login.
-	if (!isset($arrHttp["Mfn"]) || $arrHttp["Mfn"] == "") {
+	$provider_user = ($_SESSION["login_source"] ?? "") === "provider";
+	if (!$provider_user && (!isset($arrHttp["Mfn"]) || $arrHttp["Mfn"] == "")) {
 	?>
 		<script>
 			alert("<?php echo $msgstr["emergnochgpwd"] ?>")
@@ -143,7 +150,7 @@ include("../common/inc_login_scripts.php");
 	<?php
 	}
 	// LDAP cannot be used with this script
-	if ($use_ldap) {
+	if (!$provider_user && $use_ldap) {
 	?>
 		<script>
 			alert("<?php echo $msgstr["nochgpwdldap"] ?>")
@@ -151,6 +158,8 @@ include("../common/inc_login_scripts.php");
 		</script>
 	<?php
 	}
+	// This page only checks the password: the session is opened by inicio.php, that checks it again
+	if (!$had_session) unset($_SESSION["permiso"], $_SESSION["profile"], $_SESSION["login"], $_SESSION["mfn_admin"], $_SESSION["login_source"]);
 	// The normal execution starts with display of the page
 	?>
 	<div class="heading">
