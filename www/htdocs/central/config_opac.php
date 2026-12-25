@@ -22,6 +22,7 @@
 *                      visitor; no session for crawlers
 * 2026-12-18 rogercgui Crawler check and limits only for scripts outside central/ (the OPAC
 *                      settings pages include this file too)
+* 2026-12-24 rogercgui Filter abcd_db_path also for the db_path asked in the request
 * 
 */
 
@@ -116,11 +117,12 @@ if ($abcd_db_path_asked !== null && isset($db_path)) {
 	$abcd_db_path_list = abcd_db_path_allowed_list($db_path, $opac_context_map ?? []);
 	if (abcd_db_path_is_allowed($abcd_db_path_asked, $abcd_db_path_list)) {
 		$abcd_db_path_before = $db_path;
-		$db_path = abcd_db_path_normalize($abcd_db_path_asked);
+		$db_path = abcd_db_path_filter(abcd_db_path_normalize($abcd_db_path_asked), $abcd_db_path_asked);
 		$_REQUEST['db_path'] = $db_path;
 		if (isset($msg_path) && $msg_path === $abcd_db_path_before) $msg_path = $db_path;
 		if (isset($img_path) && $img_path === $abcd_db_path_before) $img_path = $db_path;
-		if (session_status() == PHP_SESSION_ACTIVE) $_SESSION['db_path'] = $db_path;
+		// Same folder: nothing to remember, config.php already did when needed
+		if (session_status() == PHP_SESSION_ACTIVE && $db_path !== $abcd_db_path_before) $_SESSION['db_path'] = $db_path;
 	}
 }
 

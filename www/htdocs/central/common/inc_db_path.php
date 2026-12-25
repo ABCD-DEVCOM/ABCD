@@ -13,11 +13,14 @@
  *            Any other value is ignored, so a request cannot point Central,
  *            the OPAC or its settings to another folder of the server.
  *            config.php calls abcd_db_path_select() for Central pages.
+ *            Plugins can add folders to the list (abcd_db_path_allowed) and
+ *            have the last word about the folder (abcd_db_path).
  *
  *  Changelog:
  *  -----------------------------------------------------------------------
  *  2026-12-03 rogercgui Created (OPAC settings access fix)
  *  2026-12-03 rogercgui abcd_db_path_select() for config.php
+ *  2026-12-24 rogercgui Early plugins; filters abcd_db_path_allowed and abcd_db_path
  * -------------------------------------------------------------------------
  */
 
@@ -32,6 +35,48 @@ function abcd_db_path_normalize($path): string
         $path .= '/';
     }
     return $path;
+}
+
+/**
+ * The db_path written in config.php, kept by abcd_db_path_select().
+ */
+function abcd_db_path_configured(?string $set = null): string
+{
+    static $configured = '';
+    if ($set !== null) {
+        $configured = $set;
+    }
+    return $configured;
+}
+
+/**
+ * Filter abcd_db_path: a plugin may choose another databases folder, e.g. by
+ * the library of the operator.
+ *
+ * The page stops when that folder cannot be used: opening the folder of
+ * config.php instead could show the data of another library.
+ *
+ * @param string      $path  folder chosen so far
+ * @param string|null $asked folder asked in the request
+ */
+function abcd_db_path_filter(string $path, ?string $asked): string
+{
+    if (!function_exists('abcd_run_hook')) {
+        return $path;
+    }
+    $chosen = abcd_run_hook('abcd_db_path', $path, abcd_db_path_configured(), $asked);
+    if (!is_string($chosen) || trim($chosen) === '' || $chosen === $path) {
+        return $path;
+    }
+    $chosen = abcd_db_path_normalize($chosen);
+    if (!is_file($chosen . 'abcd.def')) {
+        error_log("ABCD: filter abcd_db_path returned a folder without abcd.def: $chosen");
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            http_response_code(500);
+        }
+        die('The databases folder chosen by a plugin does not exist or has no abcd.def. The folder is in the PHP error log.');
+    }
+    return $chosen;
 }
 
 /**
@@ -72,6 +117,13 @@ function abcd_db_path_allowed_list(string $current, array $context_map = []): ar
             $list[] = abcd_db_path_normalize($folder);
         }
     }
+    if (function_exists('abcd_run_hook')) {
+        $filtered = abcd_run_hook('abcd_db_path_allowed', $list, abcd_db_path_configured());
+        if (is_array($filtered)) {
+            $list = array_map('abcd_db_path_normalize', array_filter($filtered, 'is_string'));
+            $list = array_filter($list, 'strlen');
+        }
+    }
     return array_values(array_unique($list));
 }
 
@@ -92,7 +144,8 @@ function abcd_db_path_is_allowed(?string $path, array $allowed): bool
  * Order: the folder already chosen in this session (set only by the server:
  * login, OPAC context), then a db_path asked in the request when it is one of
  * the configured folders (config.php or dbpath.dat), else the folder of
- * config.php. A folder that is not accepted is ignored.
+ * config.php. A folder that is not accepted is ignored. At the end the filter
+ * abcd_db_path may choose another one.
  *
  * @param string $configured db_path written in config.php
  */
@@ -101,6 +154,10 @@ function abcd_db_path_select(string $configured): string
     if (!defined('ABCD_DB_PATH_CHECKED')) {
         define('ABCD_DB_PATH_CHECKED', true);
     }
+    abcd_db_path_configured($configured);
+    require_once __DIR__ . '/hooks.php';
+    abcd_load_active_plugins('early');
+
     $db_path = $configured;
     $session_on = session_status() === PHP_SESSION_ACTIVE;
     if ($session_on && !empty($_SESSION['db_path']) && is_string($_SESSION['db_path'])) {
@@ -111,13 +168,16 @@ function abcd_db_path_select(string $configured): string
         $allowed = abcd_db_path_allowed_list($configured);
         $allowed[] = abcd_db_path_normalize($db_path);
         if (abcd_db_path_is_allowed($asked, $allowed)) {
-            $db_path = abcd_db_path_normalize($asked);
+            $asked = abcd_db_path_normalize($asked);
+            $db_path = abcd_db_path_filter($asked, $asked);
             // Pages that read $_REQUEST["db_path"] get the checked folder
             $_REQUEST['db_path'] = $db_path;
-            if ($session_on) {
+            // Not kept for the next pages when a plugin chose another folder
+            if ($session_on && $db_path === $asked) {
                 $_SESSION['db_path'] = $db_path;
             }
+            return $db_path;
         }
     }
-    return $db_path;
+    return abcd_db_path_filter($db_path, $asked);
 }
