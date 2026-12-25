@@ -17,6 +17,7 @@
 20251124 fho4abcd Add button To OPAC
 20260701 rogercgui Added support for cascading translation system using LanguageManager.
 20261018 rogercgui Redirect already authenticated users to the system (inicio.php) instead of showing the login form. The session is only cleaned for unauthenticated users.
+20261224 rogercgui Hook abcd_login_form (inside and after the form). Change password also without captcha
 */
 
 session_start();
@@ -50,7 +51,7 @@ if (isset($_SESSION["lang"])) {
 	$_SESSION["lang"] = $lang;
 }
 $user = "";
-if (isset($arrHttp["user"])) $user = $arrHttp["user"];
+if (isset($arrHttp["user"])) $user = htmlspecialchars($arrHttp["user"], ENT_QUOTES, $meta_encoding);
 include("$app_path/lang/admin.php");
 include("$app_path/lang/lang.php");
 ?>
@@ -111,7 +112,7 @@ include("$app_path/lang/lang.php");
 		function CambiarClave() {
 			login = Trim(document.administra.login.value)
 			password = Trim(document.administra.password.value)
-			captcha = Trim(document.administra.captcha.value)
+			captcha = document.administra.captcha ? Trim(document.administra.captcha.value) : "none"
 			if (login == "" || password == "") {
 				alert("<?php echo $msgstr["datosidentificacion"] ?>")
 				return
@@ -326,10 +327,12 @@ include("$app_path/lang/lang.php");
 									<i class="fas fa-sign-in-alt"></i> &nbsp; <?php echo $msgstr["login"] ?> &nbsp; </a>
 							</td>
 					</table>
+					<?php if (function_exists('abcd_run_hook')) echo abcd_run_hook('abcd_login_form', '', 'form'); ?>
 				</div>
 			</div>
 		</div>
 	</form>
+	<?php if (function_exists('abcd_run_hook')) echo abcd_run_hook('abcd_login_form', '', 'after'); ?>
 	<form name="cambiarPass" action="<?php echo $app_path ?>/dataentry/change_password.php" method="post">
 		<input type="hidden" name="login">
 		<input type="hidden" name="password">

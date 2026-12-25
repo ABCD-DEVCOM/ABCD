@@ -10,6 +10,7 @@
 20251014 fho4abcd Cope with expired SESSION variables
 2025-11-24 fho4abcd return page set for architecture with OPAC
 20261117 fho4abcd open login window with header + better deletion of session
+20261224 rogercgui Event abcd_logout
 */
 session_start();
 include("../config.php");
@@ -28,6 +29,9 @@ else {
 	} else {
 		$retorno="../../index.php";
 	}
+}
+if (isset($_SESSION["permiso"]) and function_exists("abcd_do_action")) {
+	abcd_do_action("abcd_logout", array("login"=>$_SESSION["login"] ?? "", "profile"=>$_SESSION["profile"] ?? ""));
 }
 $_SESSION=array();
 unset($_SESSION);

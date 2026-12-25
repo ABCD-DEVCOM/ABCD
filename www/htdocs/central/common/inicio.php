@@ -19,6 +19,7 @@
 2026-03-17 fho4abcd IP check shows message (was in function)
 2026-10-06 rogercgui Add check session status before starting a new session to avoid warnings in the log file. Fixes a bug where the script was trying to start a new session even if one was already active, causing a warning message to be logged.
 2026-12-24 rogercgui Emergency login with LDAP: same check as without LDAP (EsLoginEmergencia); return page known in LoginNLDAP
+2026-12-24 rogercgui The session is opened by abcd_session_establish() (inc_login_scripts.php); hooks for login providers and abcd_password_change
 */
 global $Permiso, $arrHttp,$valortag,$nombre;
 $arrHttp=Array();
@@ -57,16 +58,12 @@ Global $arrHttp,$msgstr,$retorno,$setcaptcha;
 	if ($setcaptcha=="N") return;
 	// a faked case
 	if ($setcaptcha=="Y" && $cap_code=="") {
-		header("Location: ".$retorno."?login=C");
-		die;
+		abcd_login_refuse("C","captcha");
 	}
 	$testcaptcha="";
 	if ( isset($arrHttp["captcha"])) $testcaptcha=$arrHttp["captcha"];
-	$user="";
-	if (isset($arrHttp["login"])) $user=$arrHttp["login"];
 	if ($testcaptcha=="" || $testcaptcha!=$cap_code){
-		header("Location: ".$retorno."?login=C&user=$user");
-		die;
+		abcd_login_refuse("C","captcha");
 	}
 	return;
 }
@@ -123,133 +120,38 @@ global $llamada, $valortag,$maxmfn,$arrHttp,$OS,$Bases,$xWxis,$Wxis,$Mfn,$db_pat
 
 function Session($llave)
 {
-   Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per,$adm_login,$adm_password;
-
- 		$res=explode('|',$llave);
-		//si el usuario no tiene pass pq es un usuario de ldap
-		if($res[2] == ""){
-		   $llave = "clave|".$llave;
-		   $res=explode('|',$llave);
-		}
-  		$userid=$res[0];
-  		$_SESSION["mfn_admin"]=$res[1];
-  		$mfn=$res[1];
-		$nombre=$res[2];
-		$arrHttp["Mfn"]=$mfn;
-  		$Permiso="|";
-  		$Per="";
-  		$value=$valortag[40];
-  		if (isset($valortag[60]))
-  			$fecha=$valortag[60];
-  		else
-  			$fecha="";
-  		$today=date("Ymd");
-  		if (trim($fecha)!=""){
-  			if ($today>$fecha){
-  				header("Location: ".$retorno."login=N");
-  				die;
-  			}
-  		}
-  		$value=substr($value,2);
-  		$ix=strpos($value,'^');
-  		$Perfil=substr($value,0,$ix);
-    	if (!file_exists($db_path."par/profiles/".$Perfil)){
-    		echo "missing ". $db_path."par/profiles/".$Perfil;
-    		die;
-    	}
-    	$profile=file($db_path."par/profiles/".$Perfil);
-    	unset($_SESSION["profile"]);
-    	unset($_SESSION["permiso"]);
-    	unset($_SESSION["login"]);
-    	$_SESSION["profile"]=$Perfil;
-    	$_SESSION["login"]=$arrHttp["login"];
-    	foreach ($profile as $value){
-    		$value=trim($value);
-    		if ($value!=""){
-    			$key=explode("=",$value);
-    			$_SESSION["permiso"][$key[0]]=$key[1];
-    		}
-    	}
-        if (isset($valortag[70])){
-        	$library=$valortag[70];
-        	$_SESSION["library"]=$library;
-        }else{
-        	unset ($_SESSION["library"]);
-        }
-
-}
-
-
-function LoginNLDAP()
-{
-
-Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per,$adm_login,$adm_password,$retorno;
-
-   if (EsLoginEmergencia()){
- 			$Perfil="adm";
- 			unset($_SESSION["profile"]);
-    		unset($_SESSION["permiso"]);
-    		unset($_SESSION["login"]);
- 			$profile=file($db_path."par/profiles/".$Perfil);
-    		$_SESSION["profile"]=$Perfil;
-    		$_SESSION["login"]=$arrHttp["login"];
-    		foreach ($profile as $value){
-    			$value=trim($value);
-
-    			if ($value!=""){
-    				$key=explode("=",$value);
-    				$_SESSION["permiso"][$key[0]]=$key[1];
-    			}
-    		}
-    	}else{
- 			echo "<script>\n";
- 				echo "self.location.href=\"".$retorno."?login=N\";\n";
- 			echo "</script>\n";
-  			die;
-  		}
+	$res=explode('|',$llave);
+	//si el usuario no tiene pass pq es un usuario de ldap
+	if(($res[2] ?? "") == ""){
+		array_unshift($res,"clave");
+	}
+	abcd_login_from_acces($res);
 }
 
 function VerificarUsuarioLDAP(){
-    Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per,$adm_login,$adm_password;
+	Global $arrHttp;
 
-
-	//echo Auth($arrHttp["login"], $arrHttp["password"],false);
+	if (abcd_login_by_provider()) return;
 	try {
-
-	         /*echo Auth($arrHttp["login"], $arrHttp["password"],false);
-			 exit;*/
-
-			$login = false;
-			$llave=LeerRegistro();
-
-
-			if($llave != ""){
-		 		Session($llave);
-				$login = true;
-		    }
-			else
-				{
-
-					//Auth($arrHttp["login"], $arrHttp["password"],false);
-					if(Auth($arrHttp["login"], $arrHttp["password"],false)){
-						  $llave= LeerRegistroLDAP();
-
-						  if($llave != ""){
-								 Session($llave);
-								 $login = true;
-							 }
-					}
+		$login = false;
+		$llave=LeerRegistro();
+		if($llave != ""){
+			Session($llave);
+			$login = true;
+		} else {
+			if(Auth($arrHttp["login"], $arrHttp["password"],false)){
+				$llave= LeerRegistroLDAP();
+				if($llave != ""){
+					Session($llave);
+					$login = true;
 				}
-
-
-			 if(!$login)
-				 LoginNLDAP();
-
-	 } catch (Exception $e) {
-         echo $e->getMessage();
-		 exit;
-     }
-
+			}
+		}
+		if(!$login) abcd_login_emergency();
+	} catch (Exception $e) {
+		echo $e->getMessage();
+		exit;
+	}
 }
 
 /////
@@ -287,10 +189,33 @@ include("../lang/acquisitions.php");
 
 // Change password before other options
 if (isset($arrHttp["Opcion"]) and $arrHttp["Opcion"]=="chgpsw" ){
-	$user=$arrHttp["login"];
+	$user=$arrHttp["login"] ?? "";
+	$had_session=isset($_SESSION["permiso"]);
 	VerificarUsuario();
-	CambiarPassword($arrHttp["Mfn"],$arrHttp["new_password"]);
-	header("Location: $retorno?login=P&user=$user");
+	if (!$had_session) abcd_login_complete();
+	$new_password=(string)($arrHttp["new_password"] ?? "");
+	// A login provider may change the password itself (handled); otherwise it is written in acces
+	$change=array("handled"=>false, "ok"=>false, "message"=>"");
+	if (function_exists('abcd_run_hook')) {
+		$answer=abcd_run_hook('abcd_password_change', $change, $_SESSION["login"], (string)($arrHttp["password"] ?? ""), $new_password);
+		if (is_array($answer)) $change=$answer+$change;
+	}
+	if (empty($change["handled"])) {
+		$change["ok"]=isset($arrHttp["Mfn"]) && $new_password!=="";
+		if ($change["ok"]) {
+			CambiarPassword($arrHttp["Mfn"],$new_password);
+		} else {
+			$change["message"]=$new_password==="" ? $msgstr["pass_error"] : $msgstr["emergnochgpwd"];
+		}
+	}
+	if (empty($change["ok"])) {
+		$message=(string)$change["message"];
+		if ($message==="") $message=$msgstr["pass_error"];
+		if (!mb_check_encoding($message,"UTF-8")) $message=mb_convert_encoding($message,"UTF-8","ISO-8859-1");
+		echo "<script>alert(".json_encode($message, JSON_HEX_TAG).");self.location.href=".json_encode($retorno).";</script>";
+		die;
+	}
+	header("Location: $retorno?login=P&user=".urlencode($user));
 	die;
 }
 
@@ -306,7 +231,7 @@ if (isset($arrHttp["login"])) {
 	}
 
 	// Refreshes only at the exact moment of a successful login
-	session_regenerate_id(true);
+	abcd_login_complete();
 
 	if (isset($arrHttp["lang"]) && $arrHttp["lang"] != "") {
 		$_SESSION["lang"] = $arrHttp["lang"];
@@ -314,8 +239,11 @@ if (isset($arrHttp["login"])) {
 		$_SESSION["lang"] = $lang;
 	}
 
-	$_SESSION["login"] = $arrHttp["login"];
-	$_SESSION["nombre"] = $nombre;
+	// The operator works in another databases folder (filter abcd_db_path): open the page again there
+	if (abcd_login_folder() !== $db_path) {
+		header("Location: inicio.php");
+		die;
+	}
 }
 
 if (!isset($_SESSION["permiso"])){
