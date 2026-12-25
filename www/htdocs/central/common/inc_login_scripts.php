@@ -3,6 +3,7 @@
 2025-02-18 fho4abcd created by copy the functions from inicio.php
 2025-02-18 fho4abcd formatted, return also user if validation fails
 2025-11-24 fho4abcd return page set for architecture with OPAC
+2026-12-24 rogercgui The emergency login needs $adm_login and $adm_password filled in config.php; login without user or password refused
 */
 if (isset($_SESSION["HOME"])) {
 	$retorno = $_SESSION["HOME"];
@@ -27,6 +28,7 @@ function LeerRegistro() {
 	//foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";
 	$tag= "";
 	$IsisScript=$xWxis."login.xis";
+	if (!isset($arrHttp["login"]) or !isset($arrHttp["password"])) return "";
 	$pass=$arrHttp["password"];
 	if (!isset($MD5) or  $MD5!=0){
 		$pass=md5($pass);
@@ -61,6 +63,17 @@ function LeerRegistro() {
 	}
 	return $llave_ret;
 
+}
+/*
+** Is it the emergency user of config.php? Not when one of the two is empty in
+** config.php (the default) or in the request.
+*/
+function EsLoginEmergencia(){
+	global $arrHttp,$adm_login,$adm_password;
+	$login=(string)($arrHttp["login"] ?? "");
+	$password=(string)($arrHttp["password"] ?? "");
+	if ($login==="" or $password==="") return false;
+	return $login===(string)$adm_login and $password===(string)$adm_password;
 }
 function VerificarUsuario(){
 	Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per;
@@ -118,7 +131,7 @@ function VerificarUsuario(){
 		}
  	}else{
 		// This is the emergency login
- 		if ($arrHttp["login"]==$adm_login and $arrHttp["password"]==$adm_password){
+ 		if (EsLoginEmergencia()){
  			$Perfil="adm";
 			$nombre="!!Emergency/Emergencia!!"; // The displayed name of the emergency user
  			unset($_SESSION["profile"]);
@@ -141,7 +154,7 @@ function VerificarUsuario(){
 			}
 		}else{
 			echo "<script>\n";
-			echo "self.location.href=\"".$retorno."?login=N&user=".$arrHttp["login"]."\";\n";
+			echo "self.location.href=\"".$retorno."?login=N&user=".urlencode($arrHttp["login"] ?? "")."\";\n";
 			echo "</script>\n";
 			die;
 		}
