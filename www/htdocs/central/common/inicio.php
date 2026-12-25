@@ -18,6 +18,7 @@
 2026-03-12 fho4abcd Improved ip check
 2026-03-17 fho4abcd IP check shows message (was in function)
 2026-10-06 rogercgui Add check session status before starting a new session to avoid warnings in the log file. Fixes a bug where the script was trying to start a new session even if one was already active, causing a warning message to be logged.
+2026-12-24 rogercgui Emergency login with LDAP: same check as without LDAP (EsLoginEmergencia); return page known in LoginNLDAP
 */
 global $Permiso, $arrHttp,$valortag,$nombre;
 $arrHttp=Array();
@@ -182,9 +183,9 @@ function Session($llave)
 function LoginNLDAP()
 {
 
-Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per,$adm_login,$adm_password;
+Global $arrHttp,$valortag,$Path,$xWxis,$session_id,$Permiso,$msgstr,$db_path,$nombre,$Per,$adm_login,$adm_password,$retorno;
 
-   if ($arrHttp["login"]==$adm_login and $arrHttp["password"]==$adm_password){
+   if (EsLoginEmergencia()){
  			$Perfil="adm";
  			unset($_SESSION["profile"]);
     		unset($_SESSION["permiso"]);
