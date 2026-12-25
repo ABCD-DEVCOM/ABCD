@@ -9,6 +9,8 @@
  * 20260701 rogercgui Initial creation of LanguageManager class.
  * 20261128 rogercgui Extra context arguments for abcd_run_hook(); new abcd_do_action() for event hooks
  *          (circulation, statistics, acquisitions).
+ * 20261224 rogercgui Plugins with "load": "early" are loaded before the databases folder is chosen;
+ *          filter abcd_plugin_should_load
  * 
  * */
 
@@ -102,38 +104,85 @@ function abcd_do_action(string $hook, array $context = []): void
 
 
 /**
- * Loads all active plugins based on the central registry (plugins.json).
+ * Content of plugins.json (slug => data), or an empty array.
  */
-function abcd_load_active_plugins(): void
+function abcd_plugin_registry(): array
 {
-    // Determine content path. Fallback to default directory structure if constant is missing
-    $contentPath = defined('ABCD_CONTENT_PATH') ? ABCD_CONTENT_PATH : realpath(__DIR__ . '/../../content');
-    $registryPath = $contentPath . '/plugins/plugins.json';
-
-    if (!file_exists($registryPath)) {
-        return;
+    $registryPath = abcd_plugin_content_path() . '/plugins/plugins.json';
+    if (!is_file($registryPath)) {
+        return [];
     }
+    $plugins = json_decode((string) file_get_contents($registryPath), true);
+    return is_array($plugins) ? $plugins : [];
+}
 
-    $registryData = file_get_contents($registryPath);
-    if ($registryData === false) {
-        return;
+function abcd_plugin_content_path(): string
+{
+    // The constant does not exist yet when the early plugins are loaded
+    return rtrim(defined('ABCD_CONTENT_PATH') ? ABCD_CONTENT_PATH : dirname(__DIR__, 2) . '/content', '/\\');
+}
+
+/**
+ * Is it an early plugin ("load": "early" in plugins.json or in its plugin.json)?
+ */
+function abcd_plugin_is_early(string $slug, array $info): bool
+{
+    if (!isset($info['load'])) {
+        $manifestPath = abcd_plugin_content_path() . "/plugins/{$slug}/plugin.json";
+        $manifest = is_file($manifestPath) ? json_decode((string) file_get_contents($manifestPath), true) : null;
+        $info['load'] = is_array($manifest) ? ($manifest['load'] ?? '') : '';
     }
+    return $info['load'] === 'early';
+}
 
-    $plugins = json_decode($registryData, true);
-    if (!is_array($plugins)) {
-        return;
+/**
+ * Is an active plugin used in this request? The filter abcd_plugin_should_load
+ * may switch it off for some users or databases folders. Early plugins are
+ * always used: only they can register that filter in time.
+ */
+function abcd_plugin_should_load(string $slug, array $info): bool
+{
+    if (abcd_plugin_is_early($slug, $info)) {
+        return true;
     }
+    return (bool) abcd_run_hook('abcd_plugin_should_load', true, $slug, $info);
+}
 
-    foreach ($plugins as $slug => $info) {
-        if (!isset($info['active']) || $info['active'] !== true) {
+/**
+ * Loads the active plugins of the central registry (plugins.json).
+ *
+ * Called twice in each request: with 'early' by abcd_db_path_select(), before
+ * the databases folder is chosen, and without arguments at the end of
+ * config.php, for all the others.
+ *
+ * @param string $phase 'early' = only the early plugins; '' = all that are not loaded yet
+ */
+function abcd_load_active_plugins(string $phase = ''): void
+{
+    static $loaded = [];
+
+    $early = [];
+    $normal = [];
+    foreach (abcd_plugin_registry() as $slug => $info) {
+        if (!is_array($info) || ($info['active'] ?? false) !== true) {
             continue;
         }
-
         // Sanitize slug to prevent directory traversal attacks
-        $safeSlug = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$slug);
-        $bootstrap = $contentPath . "/plugins/{$safeSlug}/plugin-bootstrap.php";
+        $safeSlug = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $slug);
+        if (isset($loaded[$safeSlug])) {
+            continue;
+        }
+        if (abcd_plugin_is_early($safeSlug, $info)) {
+            $early[$safeSlug] = $info;
+        } else {
+            $normal[$safeSlug] = $info;
+        }
+    }
 
-        if (file_exists($bootstrap)) {
+    foreach ($phase === 'early' ? $early : $early + $normal as $slug => $info) {
+        $bootstrap = abcd_plugin_content_path() . "/plugins/{$slug}/plugin-bootstrap.php";
+        if (is_file($bootstrap) && abcd_plugin_should_load((string) $slug, $info)) {
+            $loaded[$slug] = true;
             require_once $bootstrap;
         }
     }

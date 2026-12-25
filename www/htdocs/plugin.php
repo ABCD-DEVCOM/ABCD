@@ -12,6 +12,7 @@
  * 
  * changelog:
  * 20260701 rogercgui Initial creation of LanguageManager class.
+ * 20261224 rogercgui Filter abcd_plugin_should_load
  * 
  * */
 
@@ -34,7 +35,7 @@ $isActive = false;
 
 if (file_exists($registryPath)) {
     $plugins = json_decode(file_get_contents($registryPath), true);
-    if (isset($plugins[$pluginId]) && ($plugins[$pluginId]['active'] === true)) {
+    if (isset($plugins[$pluginId]) && ($plugins[$pluginId]['active'] === true) && abcd_plugin_should_load($pluginId, $plugins[$pluginId])) {
         $isActive = true;
     }
 }

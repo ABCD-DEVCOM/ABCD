@@ -7,6 +7,7 @@
  * This file acts as a secure wrapper for plugin configuration pages, ensuring admin authentication, UI consistency, and core variable access. It validates the requested plugin, checks its activation status, and includes the plugin's settings page within a standardized ABCD interface.
  * changelog:
  * 20260701 rogercgui Initial creation of LanguageManager class.
+ * 20261224 rogercgui Filter abcd_plugin_should_load
  * 
  * */
 
@@ -35,7 +36,7 @@ if (empty($pluginSlug)) {
 $registryFile = ABCD_CONTENT_PATH . '/plugins/plugins.json';
 $registry = file_exists($registryFile) ? json_decode(file_get_contents($registryFile), true) : [];
 
-if (!isset($registry[$pluginSlug]) || $registry[$pluginSlug]['active'] !== true) {
+if (!isset($registry[$pluginSlug]) || $registry[$pluginSlug]['active'] !== true || !abcd_plugin_should_load($pluginSlug, $registry[$pluginSlug])) {
     die($msgstr['plugin_err_not_active'] ?? "Error: Plugin is not active or does not exist.");
 }
 
