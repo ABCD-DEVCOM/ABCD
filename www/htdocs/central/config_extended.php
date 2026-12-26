@@ -4,10 +4,14 @@
 20210801 fho4abcd MULTIPLE_DB_FORMATS always "Y
 20220128 fho4abcd Remove MULTIPLE_DB_FORMATS
 20261128 rogercgui Include inc_par_path.php (abcd_par_path) for the par folder migration
+20261225 rogercgui Check the rights of the operator for the page and the database
 */
 // Stop here when the page was already sent to error_page.php (user not logged in)
 include_once(__DIR__ . "/common/inc_access_guard.php");
 abcd_stop_if_denied();
+// Rights of the operator for this page and for the databases of the request
+include_once(__DIR__ . "/common/inc_page_access.php");
+abcd_check_page_access($db_path);
 // Resolution of the location of the <base>.par files (see abcd_par_path())
 include_once(realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR . "common" . DIRECTORY_SEPARATOR . "inc_par_path.php");
 //SE LEEN PARÁMETROS ADICIONALES DE abcd.def
