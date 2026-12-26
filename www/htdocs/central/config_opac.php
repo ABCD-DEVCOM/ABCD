@@ -23,6 +23,8 @@
 * 2026-12-18 rogercgui Crawler check and limits only for scripts outside central/ (the OPAC
 *                      settings pages include this file too)
 * 2026-12-24 rogercgui Filter abcd_db_path also for the db_path asked in the request
+* 2026-12-25 rogercgui Contexts in content/opac/config_opac_local.php; filter opac_resolve_context; the OPAC
+*                      keeps its folder in its own session keys and never changes the one of Central
 * 
 */
 
@@ -107,54 +109,82 @@ $opac_context_map = array(
 	// Add others here...
 );
 
+/*
+ * Do not change the three variables above: an update of ABCD replaces this file.
+ * Set them in content/opac/config_opac_local.php, which is not part of the package.
+ */
+if (defined('ABCD_CONTENT_PATH') && is_file(ABCD_CONTENT_PATH . 'opac/config_opac_local.php')) {
+	include ABCD_CONTENT_PATH . 'opac/config_opac_local.php';
+}
+
 // =========================================================================
 //  BLOCK 3: CONTEXT AND PATH RESOLUTION ($db_path)
 // =========================================================================
 
 // A db_path asked in the request is used only when it is a configured folder
 // (config.php, dbpath.dat or a context of the map); otherwise it is ignored.
+// The pages of Central keep the folder in db_path. The OPAC shares the session
+// with Central, so it has its own keys: opac_db_path and opac_ctx.
+$abcd_is_opac_page = !$is_central_context && !$is_central_script;
+$abcd_db_path_central = $db_path ?? '';
 if ($abcd_db_path_asked !== null && isset($db_path)) {
 	$abcd_db_path_list = abcd_db_path_allowed_list($db_path, $opac_context_map ?? []);
+	if ($abcd_is_opac_page && !empty($_SESSION['opac_db_path'])) $abcd_db_path_list[] = $_SESSION['opac_db_path'];
 	if (abcd_db_path_is_allowed($abcd_db_path_asked, $abcd_db_path_list)) {
 		$abcd_db_path_before = $db_path;
 		$db_path = abcd_db_path_filter(abcd_db_path_normalize($abcd_db_path_asked), $abcd_db_path_asked);
 		$_REQUEST['db_path'] = $db_path;
-		if (isset($msg_path) && $msg_path === $abcd_db_path_before) $msg_path = $db_path;
-		if (isset($img_path) && $img_path === $abcd_db_path_before) $img_path = $db_path;
-		// Same folder: nothing to remember, config.php already did when needed
-		if (session_status() == PHP_SESSION_ACTIVE && $db_path !== $abcd_db_path_before) $_SESSION['db_path'] = $db_path;
+		if ($abcd_is_opac_page) {
+			$_SESSION['opac_db_path'] = $db_path;
+			unset($_SESSION['opac_ctx']);
+		} elseif (session_status() == PHP_SESSION_ACTIVE && $db_path !== $abcd_db_path_before) {
+			// Same folder: nothing to remember, config.php already did when needed
+			$_SESSION['db_path'] = $db_path;
+		}
 	}
 }
 
-if (!$is_central_context) {
+if ($abcd_is_opac_page) {
 	$db_path_resolved = false;
 	$actual_context = "";
 
+	// 0. PLUGINS: another way to know the folder, e.g. by the database (?base=)
+	$abcd_ctx_asked = isset($_REQUEST['ctx']) && is_string($_REQUEST['ctx']) ? $_REQUEST['ctx'] : '';
+	$abcd_ctx_folder = null;
+	if (function_exists('abcd_run_hook')) {
+		$abcd_base_asked = isset($_REQUEST['base']) && is_string($_REQUEST['base']) ? $_REQUEST['base'] : '';
+		$abcd_ctx_folder = abcd_run_hook('opac_resolve_context', null, $abcd_base_asked, $abcd_ctx_asked);
+	}
+	if (is_string($abcd_ctx_folder) && trim($abcd_ctx_folder) !== '') {
+		$db_path = abcd_db_path_check($abcd_ctx_folder, 'opac_resolve_context');
+		$actual_context = $abcd_ctx_asked;
+		$db_path_resolved = true;
+		$_SESSION['opac_ctx'] = $actual_context;
+		$_SESSION['opac_db_path'] = $db_path;
+	}
+
 	// 1. ATTEMPT VIA URL (?ctx=...)
-	if ($opac_multi_context === true && isset($_REQUEST['ctx']) && !empty($_REQUEST['ctx'])) {
-		if (array_key_exists($_REQUEST['ctx'], $opac_context_map)) {
-			$actual_context = $_REQUEST['ctx'];
+	if (!$db_path_resolved && $opac_multi_context === true && $abcd_ctx_asked !== '') {
+		if (array_key_exists($abcd_ctx_asked, $opac_context_map)) {
+			$actual_context = $abcd_ctx_asked;
 			$db_path = $opac_context_map[$actual_context];
 			$db_path_resolved = true;
-			$_SESSION["current_ctx_name"] = $actual_context;
-			$_SESSION["db_path"] = $db_path;
+			$_SESSION['opac_ctx'] = $actual_context;
+			$_SESSION['opac_db_path'] = $db_path;
 		}
 	}
 
 	// 2. ATTEMPT VIA SESSION
-	if (!$db_path_resolved && isset($_SESSION["db_path"]) && isset($_SESSION["current_ctx_name"])) {
-		$db_path = $_SESSION["db_path"];
-		$actual_context = $_SESSION["current_ctx_name"];
+	if (!$db_path_resolved && !empty($_SESSION['opac_db_path'])) {
+		$db_path = $_SESSION['opac_db_path'];
+		$actual_context = $_SESSION['opac_ctx'] ?? '';
 		$db_path_resolved = true;
 	}
 
 	// 3. FINAL DECISION
 	if (!$db_path_resolved) {
-		if ($opac_multi_context === true && $opac_strict_mode === true && !isset($is_opac_admin)) {
+		if ($opac_multi_context === true && $opac_strict_mode === true && !isset($is_opac_admin) && !isset($opac_public_file)) {
 			die("<h1>Access Denied</h1><p>It is necessary to specify a library context (e.g., ?ctx=demo).</p>");
-		}
-		if (isset($_REQUEST["db_path"])) {
-			$db_path = $_REQUEST["db_path"];
 		}
 	}
 
@@ -165,7 +195,19 @@ if (!$is_central_context) {
 			$db_path .= '/';
 		}
 	}
+
+	// A reader is logged in only in the databases folder where the login was made
+	if (!isset($_SESSION['user_id'])) {
+		unset($_SESSION['opac_user_db_path']);
+	} elseif (!isset($_SESSION['opac_user_db_path'])) {
+		$_SESSION['opac_user_db_path'] = $db_path;
+	} elseif ($_SESSION['opac_user_db_path'] !== $db_path) {
+		unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['user_photo'], $_SESSION['user_type'], $_SESSION['opac_user_db_path']);
+	}
 }
+// Paths that config.php took from its own folder
+if (isset($msg_path) && $msg_path === $abcd_db_path_central) $msg_path = $db_path;
+if (isset($img_path) && $img_path === $abcd_db_path_central) $img_path = $db_path;
 
 // Define derived path variables
 $actualScript = basename($_SERVER['PHP_SELF']);
@@ -187,7 +229,7 @@ if (!$is_central_context) {
 		$actualbase = $_REQUEST["base"];
 	} else {
 		// NEW LOCK: If strict mode is enabled and there is no base, it blocks access (iAH style)
-		if (isset($opac_strict_mode) && $opac_strict_mode === true && !isset($is_opac_admin)) {
+		if (isset($opac_strict_mode) && $opac_strict_mode === true && !isset($is_opac_admin) && !isset($opac_public_file)) {
 			die("<h1>Access Denied</h1><p>It is strictly necessary to specify a database parameter (e.g., ?base=your_db).</p>");
 		}
 

@@ -15,6 +15,7 @@
  *  2026-09-29 rogercgui Added a hook for additional topbar menu items if the function exists.
  *  2026-11-29 rogercgui Menu, Home link and login data come from the engine (functions/layout.php).
  *  2026-12-02 rogercgui Theme selector (THEME_SWITCH in opac.def).
+ *  2026-12-25 rogercgui Address of the logo by opac_image_url().
  * -------------------------------------------------------------------------
  */
 
@@ -26,8 +27,8 @@
 <header id="header" class="navbar navbar-primary custom-top-link <?php if ($topbar == "sticky-top") echo "sticky-top"; ?> p-1 mb-3 d-flex shadow bg-white">
   <div class="container<?php echo $container; ?>">
     <a id="logo" href="<?php echo MontarUrlOpac($link_logo); ?>" class="navbar-brand p-0 me-0 me-lg-2">
-      <?php if (isset($logo)) { ?>
-        <img class="p-2" style="max-height:70px;" src="<?php echo $link_logo . "/" . $logo ?>" title="<?php echo $TituloEncabezado; ?>">
+      <?php if (!empty($logo)) { ?>
+        <img class="p-2" style="max-height:70px;" src="<?php echo htmlspecialchars(opac_image_url((string) $logo), ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo $TituloEncabezado; ?>">
       <?php } else { ?>
         <span class="fs-4"><?php echo $TituloEncabezado; ?></span>
       <?php } ?></a>

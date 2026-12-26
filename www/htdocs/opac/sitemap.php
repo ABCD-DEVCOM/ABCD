@@ -59,7 +59,7 @@ if ($base_req !== '' && !isset(opac_sitemap_bases()[$base_req])) {
 }
 
 $public_url = opac_public_url();
-$cache_file = CACHE_DIR . 'sitemap_' . md5($public_url . '|' . $base_req . '|' . $page . '|' . ($home ? 'home' : '') . '|' . $lang) . '.xml';
+$cache_file = CACHE_DIR . 'sitemap_' . md5($db_path . '|' . $public_url . '|' . $base_req . '|' . $page . '|' . ($home ? 'home' : '') . '|' . $lang) . '.xml';
 if (is_file($cache_file) && (time() - (int) filemtime($cache_file)) < OPAC_SITEMAP_TTL) {
     header('Content-Type: application/xml; charset=UTF-8');
     readfile($cache_file);

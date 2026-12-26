@@ -24,12 +24,22 @@
  * 2026-12-18 rogercgui Automatic cleaning and size limit (CACHE_MAX_MB),
  *                      writes through a temporary file, statistics and
  *                      clearing for the OPAC settings; comments in English
+ * 2026-12-25 rogercgui The databases folder is part of the key: two folders may have a
+ *                      database with the same name
  */
 
 define('CACHE_DIR', dirname(dirname(__FILE__)) . '/cache/');
 define('CACHE_TTL', 3600); // seconds (1 hour)
 define('CACHE_GC_INTERVAL', 900); // seconds between two cleanings
 define('CACHE_MAX_MB_DEFAULT', 256);
+
+/**
+ * File of a key, without extension. Each databases folder has its own items.
+ */
+function opac_cache_name($key): string
+{
+    return CACHE_DIR . md5(($GLOBALS['db_path'] ?? '') . '|' . $key);
+}
 
 /**
  * Reads an item of the cache.
@@ -39,7 +49,7 @@ define('CACHE_MAX_MB_DEFAULT', 256);
  */
 function opac_cache_get($key)
 {
-    $cache_file = CACHE_DIR . md5($key) . '.cache';
+    $cache_file = opac_cache_name($key) . '.cache';
 
     $file_time = is_file($cache_file) ? @filemtime($cache_file) : false;
     if ($file_time === false) {
@@ -66,11 +76,11 @@ function opac_cache_set($key, $data, $ttl = null)
     if (!is_dir(CACHE_DIR) || !is_writable(CACHE_DIR)) {
         return;
     }
-    $cache_file = CACHE_DIR . md5($key) . '.cache';
+    $cache_file = opac_cache_name($key) . '.cache';
 
     // Written to a temporary file and renamed: a request that reads at the
     // same time never gets half a file
-    $tmp = CACHE_DIR . md5($key) . '.' . getmypid() . '.tmp';
+    $tmp = opac_cache_name($key) . '.' . getmypid() . '.tmp';
     if (@file_put_contents($tmp, $data) === false || !@rename($tmp, $cache_file)) {
         @unlink($tmp);
         return;

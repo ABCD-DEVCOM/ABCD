@@ -21,6 +21,7 @@
  *  2026-12-03 rogercgui Created (OPAC settings access fix)
  *  2026-12-03 rogercgui abcd_db_path_select() for config.php
  *  2026-12-24 rogercgui Early plugins; filters abcd_db_path_allowed and abcd_db_path
+ *  2026-12-25 rogercgui abcd_db_path_check()
  * -------------------------------------------------------------------------
  */
 
@@ -50,11 +51,29 @@ function abcd_db_path_configured(?string $set = null): string
 }
 
 /**
+ * Checks a databases folder chosen by a plugin and returns it normalized.
+ *
+ * The page stops when the folder cannot be used: opening the folder of
+ * config.php instead could show the data of another library.
+ *
+ * @param string $hook name of the filter, for the error log
+ */
+function abcd_db_path_check(string $chosen, string $hook): string
+{
+    $chosen = abcd_db_path_normalize($chosen);
+    if (!is_file($chosen . 'abcd.def')) {
+        error_log("ABCD: filter $hook returned a folder without abcd.def: $chosen");
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            http_response_code(500);
+        }
+        die('The databases folder chosen by a plugin does not exist or has no abcd.def. The folder is in the PHP error log.');
+    }
+    return $chosen;
+}
+
+/**
  * Filter abcd_db_path: a plugin may choose another databases folder, e.g. by
  * the library of the operator.
- *
- * The page stops when that folder cannot be used: opening the folder of
- * config.php instead could show the data of another library.
  *
  * @param string      $path  folder chosen so far
  * @param string|null $asked folder asked in the request
@@ -68,15 +87,7 @@ function abcd_db_path_filter(string $path, ?string $asked): string
     if (!is_string($chosen) || trim($chosen) === '' || $chosen === $path) {
         return $path;
     }
-    $chosen = abcd_db_path_normalize($chosen);
-    if (!is_file($chosen . 'abcd.def')) {
-        error_log("ABCD: filter abcd_db_path returned a folder without abcd.def: $chosen");
-        if (PHP_SAPI !== 'cli' && !headers_sent()) {
-            http_response_code(500);
-        }
-        die('The databases folder chosen by a plugin does not exist or has no abcd.def. The folder is in the PHP error log.');
-    }
-    return $chosen;
+    return abcd_db_path_check($chosen, 'abcd_db_path');
 }
 
 /**
@@ -142,7 +153,7 @@ function abcd_db_path_is_allowed(?string $path, array $allowed): bool
  * db_path for config.php (Central pages and OPAC).
  *
  * Order: the folder already chosen in this session (set only by the server:
- * login, OPAC context), then a db_path asked in the request when it is one of
+ * login), then a db_path asked in the request when it is one of
  * the configured folders (config.php or dbpath.dat), else the folder of
  * config.php. A folder that is not accepted is ignored. At the end the filter
  * abcd_db_path may choose another one.

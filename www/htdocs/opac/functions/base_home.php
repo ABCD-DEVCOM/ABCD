@@ -150,19 +150,13 @@ function opac_home_safe_url(string $url): string
 
 /**
  * Address of an image of a home page. Images sent in the editor are kept as
- * "uploads/home/<file>", in content/opac/uploads/home/ (files of the user,
- * outside the package); other relative paths are paths of the OPAC.
+ * "uploads/home/<file>" (see functions/uploads.php); other relative paths are
+ * paths of the OPAC.
  */
-function opac_home_image_url(string $image, ?string $opac_url = null): string
+function opac_home_image_url(string $image, ?string $opac_url = null, bool $central = false): string
 {
-    $image = trim($image);
-    if ($image === '' || preg_match('#^(https?:)?//#i', $image) || $image[0] === '/') {
-        return $image;
-    }
-    if (strpos($image, 'uploads/') === 0) {
-        return opac_user_content_url('uploads', $opac_url) . substr($image, 8);
-    }
-    return rtrim($opac_url ?? (string) ($GLOBALS['OpacHttp'] ?? ''), '/') . '/' . $image;
+    require_once __DIR__ . '/uploads.php';
+    return opac_image_url($image, $opac_url, $central);
 }
 
 /**

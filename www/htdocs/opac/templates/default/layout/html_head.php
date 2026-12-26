@@ -46,7 +46,7 @@
     <?php endforeach; ?>
 
     <?php if (!empty($shortIcon)) : ?>
-        <link rel="icon" href="<?php echo htmlspecialchars($shortIcon, ENT_QUOTES, 'UTF-8'); ?>">
+        <link rel="icon" href="<?php echo htmlspecialchars(opac_image_url($shortIcon), ENT_QUOTES, 'UTF-8'); ?>">
     <?php endif; ?>
 
 

@@ -152,7 +152,7 @@ $ext_allowed = array("jpg", "gif", "png", "pdf", "doc", "docx", "xls", "xlsx", "
 if (isset($def["INSTITUTION_NAME"])) {
 	$institution_name = $def["INSTITUTION_NAME"];  // Institution name defined by abcd.def 'INSTITUTION_NAME'
 } else {
-	$institution_name = "Free software for library automation";
+	$institution_name = "ABCD Automation of Libraries and Documentation Centres";
 }
 
 

@@ -22,6 +22,7 @@
  * -- Added detection for 'ABCD_CENTRAL_PATH' in 'central/config.php' to skip template merging and shutdown hooks when the configuration file is already on v4.
  * -- Added localized fallback messages for v4 config detection ('mig_config_v4') and incomplete update rollback ('mig_config_not_applied').
  * 2026-12-22 rogercgui config.php of 4.0/4.1: only the lines that select the databases folder are updated (abcd_db_path_select), the rest is kept
+ * 2026-12-25 rogercgui Contexts of the OPAC in central/config_opac.php: copied to content/opac/config_opac_local.php
  */
 
 if (!defined('ABCD_UPDATE_MODE')) die("Direct access not allowed.");
@@ -135,6 +136,56 @@ if (!function_exists('abcd_migrate_db_path_block')) {
     }
 }
 
+/**
+ * Contexts of the OPAC written by hand in central/config_opac.php, as the content of
+ * content/opac/config_opac_local.php (that file is not replaced by the updates).
+ *
+ * The code is only read, never run: a value that is not plain (a variable, a function)
+ * is not copied.
+ *
+ * @return array{status: string, content: string} status:
+ *         "none" (contexts not in use), "migrated" (use content) or "manual" (not recognized)
+ */
+if (!function_exists('abcd_migrate_opac_contexts')) {
+    function abcd_migrate_opac_contexts(string $config): array
+    {
+        $names = ['$opac_multi_context', '$opac_strict_mode', '$opac_context_map'];
+        $plain = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_ARRAY, T_DOUBLE_ARROW, T_CONSTANT_ENCAPSED_STRING, T_LNUMBER];
+        try {
+            $tokens = token_get_all($config, TOKEN_PARSE);
+        } catch (Throwable $e) {
+            return ['status' => 'manual', 'content' => ''];
+        }
+        $found = [];
+        $isplain = [];
+        for ($i = 0, $total = count($tokens); $i < $total; $i++) {
+            if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_VARIABLE || !in_array($tokens[$i][1], $names, true)) continue;
+            $name = $tokens[$i][1];
+            $next = $i + 1;
+            while (is_array($tokens[$next] ?? null) && $tokens[$next][0] === T_WHITESPACE) $next++;
+            if (($tokens[$next] ?? '') !== '=') continue; // read, not set
+            $value = '';
+            $isplain[$name] = true;
+            for ($i = $next + 1; $i < $total && $tokens[$i] !== ';'; $i++) {
+                $token = $tokens[$i];
+                $value .= is_array($token) ? $token[1] : $token;
+                if (is_array($token)
+                    ? !in_array($token[0], $plain, true) && !in_array(strtolower($token[1]), ['true', 'false'], true)
+                    : !in_array($token, ['(', ')', '[', ']', ','], true)) $isplain[$name] = false;
+            }
+            $found[$name] = trim($value);
+        }
+        if (strtolower($found['$opac_multi_context'] ?? 'false') === 'false') return ['status' => 'none', 'content' => ''];
+        if (!isset($found['$opac_context_map']) || in_array(false, $isplain, true)) return ['status' => 'manual', 'content' => ''];
+
+        $content = "<?php\n// Contexts of the OPAC. This file is not replaced by the updates of ABCD.\n";
+        foreach ($names as $name) {
+            if (isset($found[$name])) $content .= $name . ' = ' . $found[$name] . ";\n";
+        }
+        return ['status' => 'migrated', 'content' => $content];
+    }
+}
+
 migrationLog($msgstr["mig_checking"] ?? "Checking for structural changes...");
 
 // Copies only the files that do not exist yet at the destination (never overwrites)
@@ -190,6 +241,37 @@ migrationLog($msgstr["mig_content_created"] ?? "content/ structure ensured (uplo
 $content_src = $source_root . '/www/htdocs/content';
 if (is_dir($content_src)) {
     $safeCopyNewFiles($content_src, $content_dir);
+}
+
+// ==================================================================
+// CASE 1c: CONTEXTS OF THE OPAC - from central/config_opac.php to content/opac/
+// ==================================================================
+// central/ is still the old one here; it is replaced later
+$old_opac_config = $dest['htdocs'] . '/central/config_opac.php';
+$opac_local_config = $content_dir . '/opac/config_opac_local.php';
+
+if (is_file($old_opac_config) && !file_exists($opac_local_config)) {
+    $opac_contexts = abcd_migrate_opac_contexts((string) file_get_contents($old_opac_config));
+    if ($opac_contexts['status'] === 'migrated') {
+        if (!is_dir(dirname($opac_local_config))) @mkdir(dirname($opac_local_config), 0755, true);
+        if (@file_put_contents($opac_local_config, $opac_contexts['content'], LOCK_EX) === strlen($opac_contexts['content'])) {
+            migrationLog($msgstr["mig_opac_contexts"] ?? "The contexts of the OPAC (?ctx=) are now in content/opac/config_opac_local.php.");
+        } else {
+            @unlink($opac_local_config);
+            error_clear_last();
+            $opac_contexts['status'] = 'manual';
+        }
+    }
+    if ($opac_contexts['status'] === 'manual') {
+        // The old file is about to be replaced: keep a copy for the administrator
+        if (isset($backup_dir) && is_dir($backup_dir)) @copy($old_opac_config, rtrim($backup_dir, '/\\') . '/config_opac.php.bak');
+        $msg_manual = $msgstr["mig_opac_contexts_manual"] ?? "The contexts of the OPAC (?ctx=) were NOT copied. Write them in content/opac/config_opac_local.php. The old file is in upgrade/backup/config_opac.php.bak.";
+        if (isset($logs) && is_array($logs) && function_exists('writeLog')) {
+            $logs[] = writeLog($msg_manual, "warning");
+        } else {
+            migrationLog($msg_manual, "warning");
+        }
+    }
 }
 
 // ==================================================================

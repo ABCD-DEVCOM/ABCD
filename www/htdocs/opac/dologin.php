@@ -102,6 +102,7 @@ if ($login_ok) {
     // SUCCESS!
     unset($_SESSION['login_error']);
     $_SESSION["user_id"] = $user_id;
+    $_SESSION["opac_user_db_path"] = $db_path; // see config_opac.php
     $_SESSION["user_name"] = $user_name;
     $_SESSION["user_photo"] = $user_photo;
     $_SESSION["user_type"] = $user_type;

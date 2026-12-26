@@ -15,9 +15,10 @@
 * 2026-12-03 rogercgui Moved from presentacion_base.php; used also by pagina_inicio.php
 * 2026-12-04 rogercgui Featured slides section (image, heading, text, link; images
 *                      uploaded to content/opac/uploads/home/). Replaces slide_integrada.php
+* 2026-12-25 rogercgui Images of the slides kept in opac_conf/uploads/home/ of the databases folder
 */
 
-include_once($ABCD_scripts_path . $opac_path . "functions/theme.php");
+include_once($ABCD_scripts_path . $opac_path . "functions/uploads.php");
 
 $page_charset=strtoupper($charset ?? "UTF-8");
 
@@ -64,11 +65,11 @@ $bh_upload_errors=[];
 
 /**
  * Image of a slide sent in slide_upload[<section>][<row>]: saved in
- * content/opac/uploads/home/ with a new name. Returns "uploads/home/slide_....jpg"
+ * opac_conf/uploads/home/ of the databases folder with a new name. Returns "uploads/home/slide_....jpg"
  * (see opac_home_image_url()) or "" when nothing valid was sent.
  */
 function bh_slide_upload($key,$row){
-	global $bh_upload_errors;
+	global $bh_upload_errors,$db_path;
 	$f=$_FILES["slide_upload"] ?? null;
 	if (!$f or !isset($f["error"][$key][$row]) or $f["error"][$key][$row]==UPLOAD_ERR_NO_FILE) return "";
 	$name=(string)$f["name"][$key][$row];
@@ -83,7 +84,7 @@ function bh_slide_upload($key,$row){
 		$bh_upload_errors[]=$name;
 		return "";
 	}
-	$dir=opac_user_content_dir("uploads/home");
+	$dir=opac_uploads_dir($db_path)."home/";
 	if (!is_dir($dir)) @mkdir($dir,0755,true);
 	$new="slide_".date("Ymd_His")."_".bin2hex(random_bytes(4)).".".$ext;
 	if (!is_dir($dir) or !move_uploaded_file($tmp,$dir.$new)){
@@ -99,7 +100,7 @@ function bh_slide_upload($key,$row){
  */
 function bh_image_src($image){
 	global $server_url,$opac_path;
-	return opac_home_image_url((string)$image,rtrim((string)$server_url,"/")."/".rtrim((string)$opac_path,"/")."/");
+	return opac_home_image_url((string)$image,rtrim((string)$server_url,"/")."/".rtrim((string)$opac_path,"/")."/",true);
 }
 
 /**
