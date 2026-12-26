@@ -19,6 +19,7 @@
 * 2026-12-17 rogercgui The keys of OPAC settings > Robots and indexing are kept on save
 * 2026-12-18 rogercgui Size limit of the cache (CACHE_MAX_MB) and its statistics; clearing with opac_cache_clear()
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
+* 2026-12-25 rogercgui Logo and icon kept in opac_conf/uploads/ of the databases folder
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -28,13 +29,14 @@ $update_message = ""; // Variável para feedback
 $cache_dir_relative = "opac/cache/"; // Relativo ao htdocs (ABCD_scripts_path)
 $cache_dir = $ABCD_scripts_path . $cache_dir_relative;
 require_once $ABCD_scripts_path . "opac/functions/opac_cache.php";
+require_once $ABCD_scripts_path . "opac/functions/uploads.php";
 
 /**
  * Processes the upload of an image file (logo or icon).
  *
  * @param string $file_key The $_FILES key (e.g. “upload_logo”).
  * @param string $new_base_name The base name for saving the file (e.g. “opac_logo”).
- * @param string $upload_dir_physical The full physical path of the directory on the server (e.g. /var/www/htdocs/opac/uploads/).
+ * @param string $upload_dir_physical The full physical path of the directory on the server (opac_conf/uploads/ of the databases folder).
  * @param string $upload_dir_relative_to_opac The relative path that will be saved in .def (e.g. “uploads/”).
  * @param string &$update_message Reference to the feedback message.
  * @return string|null The new relative URL of the file if the upload is successful, or null if it fails.
@@ -108,7 +110,7 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	// $opac_path vem de conf_opac_top.php (que inclui config_opac.php)
 
 	$upload_dir_relative_to_opac = "uploads/"; // Caminho a ser salvo no .def
-	$upload_dir_physical = $ABCD_scripts_path . $opac_path . $upload_dir_relative_to_opac; // Caminho físico no servidor
+	$upload_dir_physical = opac_uploads_dir($db_path); // Caminho físico no servidor
 
 	// 1. Inicia com os valores dos campos de texto
 	$logo_to_save = $_REQUEST['conf_logo'];
@@ -402,11 +404,7 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 
 					<?php
 					$logo_src = isset($opac_gdef['logo']) ? htmlspecialchars($opac_gdef['logo']) : '';
-					$logo_src_url = $logo_src;
-					// Se for relativo, constrói a URL absoluta para o preview
-					if (!empty($logo_src) && strpos($logo_src, 'http') !== 0) {
-						$logo_src_url = $opac_base_url . $logo_src;
-					}
+					$logo_src_url = htmlspecialchars(opac_image_url($opac_gdef['logo'] ?? '', $opac_base_url, true));
 					?>
 					<div style="margin-top: 10px; padding: 10px; background: #f4f4f4; border: 1px solid #ddd; max-width: 300px; <?php if (empty($logo_src)) echo 'display:none;'; ?>" id="logo_preview_container">
 						<strong><?php echo $msgstr['cfg_current_image_preview']; ?>:</strong><br>
@@ -430,11 +428,7 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 
 					<?php
 					$icon_src = isset($opac_gdef['shortIcon']) ? htmlspecialchars($opac_gdef['shortIcon']) : '';
-					$icon_src_url = $icon_src;
-					// Se for relativo, constrói a URL absoluta para o preview
-					if (!empty($icon_src) && strpos($icon_src, 'http') !== 0) {
-						$icon_src_url = $opac_base_url . $icon_src;
-					}
+					$icon_src_url = htmlspecialchars(opac_image_url($opac_gdef['shortIcon'] ?? '', $opac_base_url, true));
 					?>
 					<div style="margin-top: 10px; padding: 10px; background: #f4f4f4; border: 1px solid #ddd; width: 100px; <?php if (empty($icon_src)) echo 'display:none;'; ?>" id="icon_preview_container">
 						<strong><?php echo $msgstr['cfg_current_image_preview']; ?>:</strong><br>

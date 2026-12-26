@@ -276,3 +276,5 @@ include "../../common/inc_div-helper.php";
         </form>
     </div>
 </div>
+
+<?php include("../../common/footer.php"); ?>

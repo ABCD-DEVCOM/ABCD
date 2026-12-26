@@ -33,7 +33,7 @@ include("../$app_path/lang/opac.php");
 include("../$app_path/lang/lang.php");
 
 // Recupera o contexto atual para garantir que o formulário o envie
-$actual_context = isset($_REQUEST['ctx']) ? $_REQUEST['ctx'] : (isset($_SESSION['current_ctx_name']) ? $_SESSION['current_ctx_name'] : '');
+$actual_context = isset($_REQUEST['ctx']) ? $_REQUEST['ctx'] : (isset($_SESSION['opac_ctx']) ? $_SESSION['opac_ctx'] : '');
 
 // Login error of the last attempt (dologin.php), shown once
 $login_error = isset($_SESSION['login_error']) ? $_SESSION['login_error'] : null;
