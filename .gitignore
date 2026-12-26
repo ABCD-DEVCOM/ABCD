@@ -10,3 +10,8 @@ www/htdocs/content/opac/themes/*
 www/htdocs/content/opac/uploads/*
 !www/htdocs/content/opac/uploads/.htaccess
 !www/htdocs/content/opac/uploads/index.php
+
+# Contexts of the OPAC of this installation (see central/config_opac.php)
+www/htdocs/content/opac/config_opac_local.php
+
+www/htdocs/content/opac/config_opac_local.php
