@@ -16,6 +16,7 @@
 20221028 fho4abcd Log stamp in 24 hour format
 20250310 fho4abcd Write log controlled by $log (set in abcd.def parameter REG_LOG)
 20261130 rogercgui OPAC: query values converted to ISO-8859-1 for ANSI databases (as the output is converted to UTF-8)
+20261225 rogercgui Hooks abcd_wxis_before (a plugin can refuse the operation) and abcd_wxis_after
 */
 global $def_db,$server_url, $wxis_exec, $wxisUrl, $unicode,$charset,$cgibin_path,$postMethod,$meta_encoding,$def,$arrHttp;
 global $ABCD_scripts_path,$app_path, $log;
@@ -28,6 +29,15 @@ if (isset($arrHttp["lock"]) and $arrHttp["lock"]=="S"){
 
 parse_str($query, $arr_query);
 $actual_db=$arr_query["base"];
+
+// Plugins can refuse the operation: array('allow'=>false, 'message'=>..., 'status'=>403)
+if (function_exists('abcd_run_hook')) {
+    $abcd_wxis_gate = abcd_run_hook('abcd_wxis_before', array('allow' => true), $IsisScript, $arr_query);
+    if (is_array($abcd_wxis_gate) && empty($abcd_wxis_gate['allow'])) {
+        include_once __DIR__."/inc_access_guard.php";
+        abcd_refuse_request((int)($abcd_wxis_gate['status'] ?? 403), (string)($abcd_wxis_gate['message'] ?? 'Operation not allowed.'));
+    }
+}
 
 // Always read dr_path.def
 if (file_exists($db_path.$actual_db."/dr_path.def")){
@@ -212,5 +222,14 @@ if (isset($log) && $log=="Y" && is_writable($db_path."log") && is_dir($db_path."
     $out.="\n";
     fwrite($fp,$out);
     fclose($fp);
+}
+// Plugins are told about the operation
+if (function_exists('abcd_do_action')) {
+    abcd_do_action('abcd_wxis_after', array(
+        'script' => basename($IsisScript),
+        'base'   => $actual_db,
+        'option' => $arr_query['Opcion'] ?? '',
+        'error'  => $err_wxis,
+    ));
 }
 ?>

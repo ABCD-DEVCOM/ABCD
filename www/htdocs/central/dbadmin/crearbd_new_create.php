@@ -307,6 +307,7 @@ foreach ($fp as $value){
 $contenido=trim($contenido);
 $contenido.="\n".$bd."|".$descripcion;
 $ce=CrearArchivo($filename,$contenido);
+abcd_allow_new_base($bd); // for the profile of this session
 
 //Archivo .par
 $filename=abcd_par_new_path($bd);
