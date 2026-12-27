@@ -363,7 +363,7 @@ function NewProfile($profile)
 							foreach ($profile_usr as $key => $value) {
 								if (substr($key, 0, 7) == "CENTRAL") {
 									$k = explode("_", $key);
-									if (in_array($k[1], ["CRDB", "TRANSLATE", "USRADM", "EDHLPSYS"])) continue;
+									if (in_array($k[1], ["CRDB", "TRANSLATE", "USRADM", "EDHLPSYS", "OPACCONF"])) continue;
 
 									$chk = isset($profile_usr[$dbn . "_" . $key]) ? "checked" : "";
 									echo "<label class='abcd-checkbox-item'><input type='checkbox' name='{$dbn}_{$key}' value='Y' data-db='{$dbn}' class='chk-cen-{$dbn}' {$chk}> " . $msgstr[$k[1]] . "</label>";

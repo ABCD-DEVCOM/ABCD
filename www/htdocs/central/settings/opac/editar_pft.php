@@ -11,9 +11,11 @@
 *                      (it used to write any file named in the request).
 * 2026-12-03 rogercgui Token of the session in the form (inc_security.php)
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
+* 2026-12-27 rogercgui Access also with the right CENTRAL_OPACCONF
 */
 session_start();
-if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+include_once __DIR__ . "/../../common/inc_page_access.php";
+if (!abcd_has_right(array("CENTRAL_OPACCONF"))) {
 	header("Location: ../../common/error_page.php");
 	exit;
 }

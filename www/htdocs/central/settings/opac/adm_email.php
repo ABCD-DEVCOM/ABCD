@@ -10,6 +10,8 @@
 *                      password not shown, "=" kept in values, the form stays
 *                      open after saving.
 */
+// About the whole server, not only the OPAC of the databases folder: CENTRAL_ALL
+$opac_cfg_rights = array("CENTRAL_ALL");
 include("conf_opac_top.php");
 include_once(dirname(__DIR__, 3) . "/opac/functions/send_mails.php");
 

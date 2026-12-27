@@ -8,6 +8,7 @@
 * CHANGE LOG:
 * 2026-12-03 rogercgui Dashboard in place of the README (whats_new.php)
 * 2026-12-03 rogercgui Links to the theme manager (themes.php)
+* 2026-12-27 rogercgui Diagnostics, e-mail and themes only with CENTRAL_ALL
 */
 if (isset($_REQUEST["conf_level"])) unset($_REQUEST["conf_level"]);
 include("conf_opac_top.php");
@@ -44,7 +45,7 @@ if (is_file($bases_dat)) {
 		$line = trim($line);
 		if ($line === "") continue;
 		$b = explode("|", $line, 2);
-		if (!opac_cfg_valid_name($b[0])) continue;
+		if (!opac_cfg_valid_name($b[0]) or !abcd_can_use_base($b[0])) continue;
 		$base_theme = "";
 		$theme_def = $db_path . $b[0] . "/opac/theme.def";
 		if (is_file($theme_def)) {
@@ -154,6 +155,7 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 		<p><?php echo $msgstr["dash_intro"]; ?></p>
 
 		<div class="dash-grid">
+			<?php if ($opac_cfg_server_pages) { ?>
 			<div class="dash-card">
 				<h5><i class="fas fa-stethoscope"></i> <?php echo $msgstr["cfg_diagnosis"]; ?></h5>
 				<?php if ($count["error"] == 0 and $count["warn"] == 0) { ?>
@@ -164,12 +166,15 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 				<?php } ?>
 				<a class="dash-link" href="<?php echo dash_go("diagnostico.php"); ?>"><?php echo $msgstr["dash_see_details"]; ?></a>
 			</div>
+			<?php } ?>
 
 			<div class="dash-card">
 				<h5><i class="fas fa-palette"></i> <?php echo $msgstr["dash_theme"]; ?></h5>
 				<div class="dash-value"><?php echo htmlspecialchars(dash_theme_name($templates_dir, $theme)); ?></div>
 				<small><?php echo htmlspecialchars($theme); ?></small><br>
+				<?php if ($opac_cfg_server_pages) { ?>
 				<a class="dash-link" href="<?php echo dash_go("themes.php"); ?>"><?php echo $msgstr["thm_manage"]; ?></a>
+				<?php } ?>
 			</div>
 
 			<div class="dash-card">
@@ -197,6 +202,7 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 				<a class="dash-link" href="<?php echo dash_go("parametros.php"); ?>"><?php echo $msgstr["dx_edit"]; ?></a>
 			</div>
 
+			<?php if ($opac_cfg_server_pages) { ?>
 			<div class="dash-card">
 				<h5><i class="fas fa-envelope"></i> <?php echo $msgstr["cfg_email"]; ?></h5>
 				<?php if (empty($mail)) { ?>
@@ -210,12 +216,15 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 				<?php } ?>
 				<a class="dash-link" href="<?php echo dash_go("adm_email.php"); ?>"><?php echo $msgstr["dx_edit"]; ?></a>
 			</div>
+			<?php } ?>
 		</div>
 
 		<h4><?php echo $msgstr["dash_shortcuts"]; ?></h4>
 		<div class="dash-shortcuts">
 			<a href="<?php echo dash_go("parametros.php"); ?>"><i class="fas fa-cog"></i> <?php echo $msgstr["parametros"]; ?></a>
+			<?php if ($opac_cfg_server_pages) { ?>
 			<a href="<?php echo dash_go("themes.php"); ?>"><i class="fas fa-palette"></i> <?php echo $msgstr["thm_menu"]; ?></a>
+			<?php } ?>
 			<a href="<?php echo dash_go("presentacion.php"); ?>"><i class="fas fa-paint-brush"></i> <?php echo $msgstr["pagina_presentacion"]; ?></a>
 			<a href="<?php echo dash_go("pagina_inicio.php"); ?>"><i class="fas fa-home"></i> <?php echo $msgstr["first_page"]; ?></a>
 			<a href="<?php echo dash_go("horizontal_menu.php"); ?>"><i class="fas fa-bars"></i> <?php echo $msgstr["horizontal_menu"]; ?></a>
@@ -243,7 +252,10 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 							<td><strong><?php echo htmlspecialchars($db["name"]); ?></strong> <small>(<?php echo htmlspecialchars($db["id"]); ?>)</small></td>
 							<td><?php echo $db["theme"] !== "" ? htmlspecialchars(dash_theme_name($templates_dir, $db["theme"])) : "<small>" . $msgstr["dash_theme_opac"] . "</small>"; ?></td>
 							<td><?php echo $db["home"] ? $icons["ok"] : "<small>&ndash;</small>"; ?></td>
-							<td><?php echo $db["problems"] ? "<a href=\"" . dash_go("diagnostico.php") . "\">" . $icons["warn"] . " " . $db["problems"] . "</a>" : $icons["ok"]; ?></td>
+							<td><?php
+								$db_state = $db["problems"] ? $icons["warn"] . " " . $db["problems"] : $icons["ok"];
+								echo ($db["problems"] and $opac_cfg_server_pages) ? "<a href=\"" . dash_go("diagnostico.php") . "\">" . $db_state . "</a>" : $db_state;
+								?></td>
 							<td style="white-space:nowrap">
 								<a class="bt bt-gray" href="<?php echo dash_go("procesos_base.php", $db["id"]); ?>"><?php echo $msgstr["dash_configure"]; ?></a>
 								<?php if ($opac_http !== "") { ?>
