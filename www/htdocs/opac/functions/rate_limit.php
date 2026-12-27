@@ -181,7 +181,12 @@ function opac_rate_slots(array $config): int
     return min(64, max(4, 4 * opac_rate_cpus()));
 }
 
-/** Number of processors of the server (1 when it cannot be known) */
+/**
+ * Number of processors of the server (1 when it cannot be known). The
+ * environment variable NUMBER_OF_PROCESSORS (set by Windows; in Apache
+ * "SetEnv NUMBER_OF_PROCESSORS 2") avoids reading /proc and /sys, which
+ * open_basedir may not allow.
+ */
 function opac_rate_cpus(): int
 {
     static $cpus = null;
@@ -189,10 +194,10 @@ function opac_rate_cpus(): int
         return $cpus;
     }
     $cpus = (int) getenv('NUMBER_OF_PROCESSORS');
-    if ($cpus <= 0 && is_readable('/proc/cpuinfo')) {
+    if ($cpus <= 0 && @is_readable('/proc/cpuinfo')) {
         $cpus = preg_match_all('/^processor\s*:/m', (string) @file_get_contents('/proc/cpuinfo'));
     }
-    if ($cpus <= 0 && is_readable('/sys/devices/system/cpu/online')) {
+    if ($cpus <= 0 && @is_readable('/sys/devices/system/cpu/online')) {
         // Format "0-3" or "0,2-5"
         foreach (explode(',', trim((string) @file_get_contents('/sys/devices/system/cpu/online'))) as $range) {
             $ends = explode('-', $range);
