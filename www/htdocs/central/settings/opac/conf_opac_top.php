@@ -14,15 +14,20 @@
 *                      token of the session (inc_security.php).
 * 2026-12-03 rogercgui Question of the delete button of the editable tables.
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
+* 2026-12-27 rogercgui Access also with the right CENTRAL_OPACCONF. Pages about the whole server
+*                      set $opac_cfg_rights = array("CENTRAL_ALL") before including this file
 */
 
 session_start();
 
-// Only administrators of Central (same rule as settings/conf_abcd.php)
-if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+// The right to configure the OPAC, or the one asked by the page (CENTRAL_ALL is always accepted)
+include_once __DIR__ . "/../../common/inc_page_access.php";
+if (!abcd_has_right($opac_cfg_rights ?? array("CENTRAL_OPACCONF"))) {
 	header("Location: ../../common/error_page.php");
 	exit;
 }
+// Shows the links to the pages about the whole server
+$opac_cfg_server_pages = abcd_has_right(array("CENTRAL_ALL"));
 
 $is_opac_admin = true;
 include("../../config_opac.php");
@@ -73,7 +78,7 @@ $opac_cfg_not_saved = opac_cfg_csrf_guard();
 		</div>
 		<div class="actions">
 			<?php
-			$backtoscript = "../conf_abcd.php";
+			$backtoscript = $opac_cfg_server_pages ? "../conf_abcd.php" : "../../common/inicio.php";
 			include "../../common/inc_back.php";
 			?>
 

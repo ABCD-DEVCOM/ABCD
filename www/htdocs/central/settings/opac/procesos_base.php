@@ -11,7 +11,7 @@
 
 include("conf_opac_top.php");
 
-// Save (after conf_opac_top.php: login, CENTRAL_ALL, names and token checked)
+// Save (after conf_opac_top.php: login, right, names and token checked)
 $saved_message = "";
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_db_config']) && !empty($_POST['base'])) {
 	$base = $_POST["base"];

@@ -12,6 +12,8 @@
 * 2026-12-03 rogercgui Created (theme manager)
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 */
+// About the whole server, not only the OPAC of the databases folder: CENTRAL_ALL
+$opac_cfg_rights = array("CENTRAL_ALL");
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/appearance/themes";
 include "../../common/inc_div-helper.php";

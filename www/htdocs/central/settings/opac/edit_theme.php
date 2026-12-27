@@ -18,6 +18,8 @@
  * -------------------------------------------------------------------------
  */
 
+// About the whole server, not only the OPAC of the databases folder: CENTRAL_ALL
+$opac_cfg_rights = array("CENTRAL_ALL");
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/databases/theme";
 include "../../common/inc_div-helper.php";

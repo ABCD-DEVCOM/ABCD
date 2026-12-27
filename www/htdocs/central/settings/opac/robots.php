@@ -15,6 +15,8 @@
 * 2026-12-18 rogercgui Limits per address and pages at the same time
 * 2026-12-18 rogercgui robots.txt in the opac folder when the OPAC is at the root of its domain
 */
+// About the whole server, not only the OPAC of the databases folder: CENTRAL_ALL
+$opac_cfg_rights = array("CENTRAL_ALL");
 include("conf_opac_top.php");
 include_once("inc_robots.php");
 

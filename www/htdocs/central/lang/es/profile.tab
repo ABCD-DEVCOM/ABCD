@@ -12,6 +12,7 @@ EDPFT=Crear/editar/guardar formatos de despliegue
 EDREC=Editar registros
 EDSORT=Crear/editar/guardar claves de clasificación
 EXDBDIR=Explorar el directorio de las bases de datos
+OPACCONF=Configurar el OPAC
 GENERATEORDER=Generar órdenes de compra
 GLOBC=Cambios globales
 IMPEXP=Importar/exportar

@@ -43,6 +43,7 @@ EDPFT=Criar/editar/salvar formatos de exibição
 EDREC=Editar registros
 EDSORT=Criar/editar/salvar chaves de ordenação
 EXDBDIR=Explorar diretório de bases de dados
+OPACCONF=Configurar o OPAC
 EXPORT=Exportar
 FULLINV=Geração do arquivo invertido (indexação)
 GENERATEORDER=Gerar ordem de compra

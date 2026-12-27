@@ -17,6 +17,7 @@
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 *                      when <base>.def did not exist yet); alphabets sent as
 *                      langdb[<base>][] (names with "_" were lost).
+* 2026-12-27 rogercgui Only the databases of the profile can be changed; the others stay as they are
 */
 
 
@@ -67,6 +68,13 @@ include "../../common/inc_div-helper.php";
                 list($valor, $HumanNameDb) = array_pad(explode('|', $linha), 2, '');
                 $dbName = str_replace(array('.def', '.par'), '', $valor);
                 if (!opac_cfg_valid_name($dbName)) continue;
+                // A database that is not in the profile of the operator stays as it is
+                if (!abcd_can_use_base($dbName)) {
+                    foreach ($dbopacData as $dbopacLinha) {
+                        if (explode('|', $dbopacLinha)[0] === $dbName) $updatedDbopacData[] = $dbopacLinha;
+                    }
+                    continue;
+                }
                 $checkboxName = 'checkbox_' . $dbName;
                 $textInputName = 'text_' . $dbName;
                 $textInputDescName = 'text_desc_' . $dbName;
@@ -196,6 +204,7 @@ include "../../common/inc_div-helper.php";
                 if (empty($linha)) continue;
                 list($valor, $HumanNameDb) = explode('|', $linha);
                 $valor = str_replace(array('.def', '.par'), '', $valor);
+                if (!abcd_can_use_base($valor)) continue;
 
                 if ((substr($HumanNameDb, 0, 3) != "Acq") and (substr($HumanNameDb, 0, 4) != "Circ") and (substr($HumanNameDb, 0, 3) != "Sys")) {
                     $isChecked = isInDbopac($valor, $dbopacData);

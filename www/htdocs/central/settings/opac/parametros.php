@@ -20,6 +20,8 @@
 * 2026-12-18 rogercgui Size limit of the cache (CACHE_MAX_MB) and its statistics; clearing with opac_cache_clear()
 * 2026-12-04 rogercgui Messages with opac_cfg_message(); help on the documentation site
 * 2026-12-25 rogercgui Logo and icon kept in opac_conf/uploads/ of the databases folder
+* 2026-12-27 rogercgui lang (default language) is kept on save; opac.def opened after the kept keys are
+*                      read (they were lost); link to the themes only with CENTRAL_ALL
 */
 include("conf_opac_top.php");
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/global/general";
@@ -128,9 +130,6 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 		$icon_to_save = $new_icon_url;
 	}
 
-	// 4. Abre o arquivo .def para escrever
-	$fp = fopen($file_update, "w");
-
 	// Garante que os radio buttons/checkboxes desmarcados sejam salvos como "N" ou com valor padrão
 	if (!isset($_REQUEST["conf_ONLINESTATMENT"])) $_REQUEST["conf_ONLINESTATMENT"] = "N";
 	if (!isset($_REQUEST["conf_WEBRENOVATION"])) $_REQUEST["conf_WEBRENOVATION"] = "N";
@@ -153,17 +152,19 @@ if (isset($_REQUEST["Opcion"]) and $_REQUEST["Opcion"] == "Guardar") {
 	$_REQUEST["conf_THEME_SWITCH_LIST"] = implode(",", $theme_switch_list);
 
 	$saved_content = "";
-	// Keys saved by other pages are kept (THEMES_DISABLED: OPAC settings > Themes;
+	// Keys saved by other pages or by hand (lang) are kept (THEMES_DISABLED: OPAC settings > Themes;
 	// EXTERNAL_SOURCES: OPAC settings > External sources; ROBOTS_*, SITEMAP and
 	// OPAC_URL: OPAC settings > Robots and indexing)
 	if (file_exists($file_update)) {
 		$old_def = parse_ini_file($file_update, false, INI_SCANNER_RAW) ?: [];
-		foreach (["THEMES_DISABLED", "EXTERNAL_SOURCES", "ROBOTS_INDEX", "SITEMAP", "OPAC_URL", "ROBOTS_TXT", "ROBOTS_BLOCK_AI", "ROBOTS_BLOCK_SEO", "ROBOTS_CRAWL_DELAY"] as $old_key) {
+		foreach (["lang", "THEMES_DISABLED", "EXTERNAL_SOURCES", "ROBOTS_INDEX", "SITEMAP", "OPAC_URL", "ROBOTS_TXT", "ROBOTS_BLOCK_AI", "ROBOTS_BLOCK_SEO", "ROBOTS_CRAWL_DELAY"] as $old_key) {
 			if (isset($old_def[$old_key]) && !isset($_REQUEST["conf_" . $old_key])) {
 				$_REQUEST["conf_" . $old_key] = $old_def[$old_key];
 			}
 		}
 	}
+	// 4. Abre o arquivo .def para escrever (depois de ler as chaves mantidas)
+	$fp = fopen($file_update, "w");
 	foreach ($_REQUEST as $var => $value) {
 		if (substr($var, 0, 5) == "conf_") {
 			$param_key = substr($var, 5);
@@ -375,7 +376,9 @@ $opac_base_url = rtrim($server_url, '/') . '/' . $opac_path_url;
 						<?php endforeach; ?>
 					</select>
 					<small><?php echo $msgstr["cfg_opac_theme_help"] ?? "Folder in opac/templates/. Files missing in the theme are taken from the default theme."; ?></small>
+					<?php if ($opac_cfg_server_pages) { ?>
 					<small><a href="javascript:EnviarForma('/central/settings/opac/themes.php')"><i class="fas fa-palette"></i> <?php echo $msgstr["thm_manage"]; ?></a></small>
+					<?php } ?>
 				</div>
 				<div class="formRow">
 					<label><?php echo $msgstr["cfg_theme_switch"] ?? "Visitors can choose the theme"; ?></label>

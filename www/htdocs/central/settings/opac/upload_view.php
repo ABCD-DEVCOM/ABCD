@@ -6,11 +6,13 @@
 *
 * CHANGE LOG:
 * 2026-12-25 rogercgui Created
+* 2026-12-27 rogercgui Access also with the right CENTRAL_OPACCONF
 */
 
 ob_start();
 session_start();
-if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+include_once __DIR__ . "/../../common/inc_page_access.php";
+if (!abcd_has_right(array("CENTRAL_OPACCONF"))) {
 	http_response_code(403);
 	exit;
 }

@@ -30,17 +30,23 @@ function getActiveClass($script, $base = '', $o_conf = '')
 	<button type="button" class="accordion" id="general"><i class="fas fa-cog"></i> <?php echo $msgstr["menu_2"]; ?></button>
 	<div class="panel panel-menu">
 		<li class="<?php echo getActiveClass('parametros.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/parametros.php')"><?php echo $msgstr["parametros"]; ?></a></li>
+		<?php if ($opac_cfg_server_pages) { ?>
 		<li class="<?php echo getActiveClass('adm_email.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/adm_email.php')"><?php echo $msgstr["cfg_email"]; ?></a></li>
 		<li class="<?php echo getActiveClass('external_sources.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/external_sources.php')"><?php echo $msgstr["ext_title"]; ?></a></li>
 		<li class="<?php echo getActiveClass('robots.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/robots.php')"><?php echo $msgstr["rbt_menu"]; ?></a></li>
 		<li class="<?php echo getActiveClass('oai_harvest.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/oai_harvest.php')"><?php echo $msgstr["oai_title"]; ?></a></li>
+		<?php } ?>
 		<li class="<?php echo getActiveClass('view_search.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/view_search.php')"><?php echo $msgstr["abcd_analytics"]; ?></a></li>
+		<?php if ($opac_cfg_server_pages) { ?>
 		<li class="<?php echo getActiveClass('diagnostico.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/diagnostico.php')"><?php echo $msgstr["check_conf"]; ?></a></li>
+		<?php } ?>
 	</div>
 
 	<button type="button" class="accordion" id="apariencia"><i class="fas fa-paint-brush"></i> <?php echo $msgstr["apariencia"]; ?></button>
 	<div class="panel panel-menu">
+		<?php if ($opac_cfg_server_pages) { ?>
 		<li class="<?php echo getActiveClass('themes.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/themes.php')"><?php echo $msgstr["thm_menu"]; ?></a></li>
+		<?php } ?>
 		<li class="<?php echo getActiveClass('presentacion.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/presentacion.php')"><?php echo $msgstr["pagina_presentacion"]; ?></a></li>
 		<li class="<?php echo getActiveClass('pagina_inicio.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/pagina_inicio.php')"><?php echo $msgstr["first_page"] ?></a></li>
 		<li class="<?php echo getActiveClass('footer_cfg.php'); ?>"><a href="javascript:EnviarForma('/central/settings/opac/footer_cfg.php')"><?php echo $msgstr["cfg_footer"] ?></a></li>
@@ -65,6 +71,7 @@ function getActiveClass($script, $base = '', $o_conf = '')
 						$x = explode('|', $value);
 						$base_id = trim($x[0]);
 						$base_name = trim($x[1]);
+						if (!abcd_can_use_base($base_id)) continue;
 
 						// Destaque ativo para base específica, exceto se estivermos na página raiz de DBs (conf_databases.php)
 						$is_active = ($req_base === $base_id && $current_script !== 'conf_databases.php') ? 'active-menu-item' : '';

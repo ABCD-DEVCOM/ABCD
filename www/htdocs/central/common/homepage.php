@@ -12,6 +12,7 @@
 2026-09-22 rogercgui Safe initialisation to prevent the ‘Undefined variable’ error in PHP 8.1+
 2026-11-15 fho4abcd Add missing body tag, unset unused session variable
 2026-12-22 rogercgui Administrators see here the scheduled tasks that failed
+2026-12-27 rogercgui Button of the OPAC settings for the right CENTRAL_OPACCONF
 */
 //foreach ($_SESSION as $var => $value) echo "$var = $value<br>";
 //foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";
@@ -362,7 +363,8 @@ if (isset($def["MODULOS"])){
 <?php
 
 if (isset($Permiso["CENTRAL_ALL"])  or isset($Permiso["CENTRAL_CRDB"])  or isset($Permiso["CENTRAL_USRADM"])
-  or isset($Permiso["CENTRAL_RESETLIN"])  or isset($Permiso["CENTRAL_TRANSLATE"])  or isset($Permiso["CENTRAL_EXDBDIR"]))
+  or isset($Permiso["CENTRAL_RESETLIN"])  or isset($Permiso["CENTRAL_TRANSLATE"])  or isset($Permiso["CENTRAL_EXDBDIR"])
+  or isset($Permiso["CENTRAL_OPACCONF"]))
 {
 ?>
     <div class="mainBox" >
@@ -397,6 +399,14 @@ if (isset($Permiso["CENTRAL_ALL"])  or isset($Permiso["CENTRAL_TRANSLATE"])){
 ?>
 				<a href="javascript:CambiarBaseAdministrador('traducir')" class="menuButton translateButton">
 					<span><strong><?php echo $msgstr["translate"]?></strong></span>
+				</a>
+<?php
+}
+// The profile adm opens the settings of the OPAC in "Configure ABCD"
+if ($_SESSION["profile"]!="adm" and (isset($Permiso["CENTRAL_ALL"]) or isset($Permiso["CENTRAL_OPACCONF"]))){
+?>
+				<a href="../settings/opac/index.php" class="menuButton">
+					<span><i class="fas fa-globe" style="font-size: 2em; margin: 0 10px 0 -30px;"></i><strong>OPAC</strong></span>
 				</a>
 <?php
 }

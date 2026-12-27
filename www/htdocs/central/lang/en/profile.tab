@@ -44,6 +44,7 @@ EDPFT=Create/edit/save display formats
 EDREC=Edit records
 EDSORT=Create/edit/save sort keys
 EXDBDIR=Explore databases directory
+OPACCONF=Configure the OPAC
 EXPORT=Export
 FULLINV=Full inverted file generation
 GENERATEORDER=Generate purchase order
