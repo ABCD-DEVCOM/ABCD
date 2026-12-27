@@ -25,6 +25,9 @@
 * 2026-12-24 rogercgui Filter abcd_db_path also for the db_path asked in the request
 * 2026-12-25 rogercgui Contexts in content/opac/config_opac_local.php; filter opac_resolve_context; the OPAC
 *                      keeps its folder in its own session keys and never changes the one of Central
+* 2026-12-27 rogercgui lang of opac.def read before the language is chosen, first installed language when
+*                      there is no English; opac_resolve_context may also return the context;
+*                      display_errors left to php.ini
 * 
 */
 
@@ -32,8 +35,8 @@
 // =========================================================================
 //  BLOCK 1: INITIALIZATION
 // =========================================================================
+// Shown to the visitor or only written to the log: display_errors of php.ini
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
-ini_set('display_errors', 1);
 
 // Start session if not already active (Essential for context persistence).
 // Here only for a visitor that already has one, so that config.php sees it as
@@ -148,16 +151,30 @@ if ($abcd_is_opac_page) {
 	$db_path_resolved = false;
 	$actual_context = "";
 
-	// 0. PLUGINS: another way to know the folder, e.g. by the database (?base=)
+	// 0. PLUGINS: another way to know the folder, e.g. by the database (?base=).
+	// The answer is the folder, or ['folder' => ..., 'ctx' => ...] to give also the
+	// context: the links of the OPAC carry it to the next page
 	$abcd_ctx_asked = isset($_REQUEST['ctx']) && is_string($_REQUEST['ctx']) ? $_REQUEST['ctx'] : '';
 	$abcd_ctx_folder = null;
 	if (function_exists('abcd_run_hook')) {
 		$abcd_base_asked = isset($_REQUEST['base']) && is_string($_REQUEST['base']) ? $_REQUEST['base'] : '';
 		$abcd_ctx_folder = abcd_run_hook('opac_resolve_context', null, $abcd_base_asked, $abcd_ctx_asked);
 	}
+	$abcd_ctx_resolved = $abcd_ctx_asked;
+	if (is_array($abcd_ctx_folder)) {
+		if (isset($abcd_ctx_folder['ctx']) && is_string($abcd_ctx_folder['ctx'])
+			&& preg_match('/^[A-Za-z0-9_\-]{1,64}$/D', $abcd_ctx_folder['ctx'])) {
+			$abcd_ctx_resolved = $abcd_ctx_folder['ctx'];
+		}
+		$abcd_ctx_folder = $abcd_ctx_folder['folder'] ?? null;
+	}
 	if (is_string($abcd_ctx_folder) && trim($abcd_ctx_folder) !== '') {
 		$db_path = abcd_db_path_check($abcd_ctx_folder, 'opac_resolve_context');
-		$actual_context = $abcd_ctx_asked;
+		$actual_context = $abcd_ctx_resolved;
+		if ($abcd_ctx_resolved !== $abcd_ctx_asked) {
+			// The forms that repeat the request send the context of the plugin
+			$_REQUEST['ctx'] = $_GET['ctx'] = $abcd_ctx_resolved;
+		}
 		$db_path_resolved = true;
 		$_SESSION['opac_ctx'] = $actual_context;
 		$_SESSION['opac_db_path'] = $db_path;
@@ -244,6 +261,10 @@ if (!$is_central_context) {
 //  BLOCK 5: LANGUAGE DETECTION 
 // =========================================================================
 
+// opac.def of the databases folder: its lang is the default language
+$opac_global_def = $db_path . "opac_conf/opac.def";
+$opac_gdef = carregar_def_seguro($opac_global_def);
+
 if (!$is_central_context) {
 
 	$installed_languages = [];
@@ -266,7 +287,7 @@ if (!$is_central_context) {
 		$installed_languages = ['pt', 'en', 'es', 'fr'];
 	}
 
-	$lang_default_sistema = isset($opac_gdef['lang']) ? $opac_gdef['lang'] : 'en';
+	$lang_default_sistema = isset($opac_gdef['lang']) ? strtolower($opac_gdef['lang']) : 'en';
 	$lang_final = null;
 
 	// 1. TOP PRIORITY: The user has just clicked on a banner (URL)
@@ -303,9 +324,15 @@ if (!$is_central_context) {
 		$lang_final = $_SESSION['lang'];
 	}
 
-	// 5. ABSOLUTE FALLBACK: Setting for opac.def or English
+	// 5. ABSOLUTE FALLBACK: Setting for opac.def, English or the first installed language
 	if (!$lang_final) {
-		$lang_final = in_array($lang_default_sistema, $installed_languages) ? $lang_default_sistema : 'en';
+		if (in_array($lang_default_sistema, $installed_languages)) {
+			$lang_final = $lang_default_sistema;
+		} elseif (in_array('en', $installed_languages)) {
+			$lang_final = 'en';
+		} else {
+			$lang_final = $installed_languages[0];
+		}
 	}
 
 	// FINAL LANGUAGE
@@ -315,8 +342,7 @@ if (!$is_central_context) {
 
 	// Translation includes. OPAC pages use the charset of opac.def (UTF-8 by default),
 	// not the one of Central, so the messages are converted to it
-	$opac_msg_def = carregar_def_seguro($db_path . "opac_conf/opac.def");
-	$abcd_msg_charset = strtoupper(trim((string) ($opac_msg_def["charset"] ?? ""))) ?: "UTF-8";
+	$abcd_msg_charset = strtoupper(trim((string) ($opac_gdef["charset"] ?? ""))) ?: "UTF-8";
 	if (file_exists($CentralPath . "/lang/opac.php")) include($CentralPath . "/lang/opac.php");
 	if (file_exists($CentralPath . "/lang/admin.php")) include($CentralPath . "/lang/admin.php");
 }
@@ -344,10 +370,6 @@ function carregar_def_seguro($arquivo)
 	}
 	return $config;
 }
-
-// 1. Load opac.def
-$opac_global_def = $db_path . "opac_conf/opac.def";
-$opac_gdef = carregar_def_seguro($opac_global_def);
 
 if (isset($opac_gdef['RESTRICTED_OPAC'])) {
 	$restricted_opac = $opac_gdef['RESTRICTED_OPAC'];
