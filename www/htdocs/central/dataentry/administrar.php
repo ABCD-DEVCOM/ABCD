@@ -13,6 +13,7 @@
 20220227 fho4abcd Always show backbutton. Other back if institutional info not shown
 20251013 fho4abcd Replace $db by $base to ensure correct permissions
 20260529 rogercgui Refactored layout.
+20261226 rogercgui Import buttons not shown for a profile that can only export
 */
 session_start();
 if (!isset($_SESSION["permiso"])) {
@@ -268,7 +269,6 @@ include("../common/header.php");
 					isset($_SESSION["permiso"]["CENTRAL_ALL"]) or
 					isset($_SESSION["permiso"]["CENTRAL_IMPEXP"]) or
 					isset($_SESSION["permiso"]["CENTRAL_IMPORT"]) or
-					isset($_SESSION["permiso"]["CENTRAL_EXPORT"]) or
 					isset($_SESSION["permiso"][$base . "_CENTRAL_DBUTILS"]) or
 					isset($_SESSION["permiso"][$base . "_CENTRAL_ALL"]) or
 					isset($_SESSION["permiso"][$base . "_CENTRAL_IMPEXP"]) or

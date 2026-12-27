@@ -13,6 +13,7 @@
  *
  * CHANGE LOG:
  * 2026-12-25 rogercgui Created
+ * 2026-12-26 rogercgui Import of text files
  */
 
 /**
@@ -95,6 +96,12 @@ function abcd_page_rights(): array
 		"utilities/unlock_db_retag.php" => $utils,
 		"utilities/upload_wrkfile.php" => $import,
 		"utilities/vmx_import_iso.php" => $import,
+
+		// Import of text files; the conversion tables are also used to export
+		"dataentry/carga_txt.php" => $import,
+		"dataentry/carga_txt_ex.php" => $import,
+		"dataentry/carga_txt_cnv.php" => array_merge(array("CENTRAL_EXPORT"), $import),
+		"dataentry/carga_txt_guardar.php" => array_merge(array("CENTRAL_EXPORT"), $import),
 
 		// Configuration of ABCD
 		"settings/abcd_stats.php" => $all,
