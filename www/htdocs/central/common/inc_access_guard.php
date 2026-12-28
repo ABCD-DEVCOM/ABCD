@@ -68,6 +68,20 @@ function abcd_path_inside(string $path, array $folders): bool
 }
 
 /**
+ * True when the extension of an uploaded file name is one that must never be accepted,
+ * because it could run on the server or change its configuration. Used by the upload
+ * endpoints as an allowlist-by-exclusion (everything else is allowed).
+ */
+function abcd_upload_extension_blocked(string $name): bool
+{
+	$blocked = array("", "php", "phtml", "phar", "php3", "php4", "php5", "php7", "php8",
+		"phps", "pht", "phtm", "shtml", "cgi", "pl", "py", "sh", "bash", "bat", "cmd",
+		"com", "exe", "htaccess", "htpasswd", "ini", "asp", "aspx", "jsp", "jspx");
+	$ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+	return in_array($ext, $blocked, true);
+}
+
+/**
  * Was the request sent by a page of this server (or typed, or a bookmark)?
  *
  * Sec-Fetch-Site is sent by current browsers on https; without it, the host of
