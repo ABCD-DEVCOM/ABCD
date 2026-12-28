@@ -173,7 +173,7 @@ $mx_path=$cisis_path.$mx_exec;             // path to mx-executable
 
 // Prepare the command
 // Note that "from"is not present: mx does not honour this option for ISO files
-$command=$mx_path." iso=$db   to=$toiso  2>&1";
+$command=escapeshellarg($mx_path)." ".escapeshellarg("iso=".$db)." to=".(int)$toiso."  2>&1";
 
 // Read the content of the iso file
 exec($command,$contenido,$res);

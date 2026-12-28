@@ -220,13 +220,15 @@ function Exportar($Pft, $fullpath)
 function ExportarMX($fullpath)
 {
     global $mx_path, $db_path, $arrHttp, $msgstr;
-    $strINV = $mx_path . " db=" . $db_path . $arrHttp["base"] . "/data/" . $arrHttp["base"];
-    $strINV .= " iso=";
-    $strINV .= $fullpath;
+    // Each argument is quoted with escapeshellarg(); numeric ranges are cast to int,
+    // so request values cannot break out of the command line.
+    $strINV = escapeshellarg($mx_path);
+    $strINV .= " " . escapeshellarg("db=" . $db_path . $arrHttp["base"] . "/data/" . $arrHttp["base"]);
+    $strINV .= " " . escapeshellarg("iso=" . $fullpath);
 
     // Enter the range
     if (isset($arrHttp["Mfn"]) and trim($arrHttp["Mfn"]) != "") {
-        $strINV .= " from=" . $arrHttp["Mfn"] . " to=" . $arrHttp["to"];
+        $strINV .= " from=" . (int) $arrHttp["Mfn"] . " to=" . (int) ($arrHttp["to"] ?? 0);
     }
     // Enter the marc special for the tag
     if (isset($arrHttp["usemarcformat"]) and $arrHttp["usemarcformat"] == "on") {
@@ -234,8 +236,7 @@ function ExportarMX($fullpath)
     }
     //
     if (isset($arrHttp["Expresion"]) and trim($arrHttp["Expresion"]) != "") {
-        $expresion = str_replace('"', '', trim($arrHttp["Expresion"]));
-        $strINV .= " bool=\"" . $expresion . "\"";
+        $strINV .= " " . escapeshellarg("bool=" . trim($arrHttp["Expresion"]));
     }
     $strINV .= " -all now 2>&1";
     echo $msgstr["commandline"] . ": " . $strINV . "<br>";

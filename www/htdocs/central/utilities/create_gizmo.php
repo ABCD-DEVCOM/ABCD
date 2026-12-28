@@ -279,7 +279,7 @@ if ($confirmcount<=0) {  /* - First screen: Select the iso file -*/
     $parameters.= " &nbsp; ".$showbutton."</td>";
 	$parameters.="</table>";
 
-    $strINV=$mx_path." ".$inputtype."=\"".$datafullfilename."\" create=".$gizmofullfolder."/".$gizmoname."  -all now 2>&1";
+    $strINV=escapeshellarg($mx_path)." ".escapeshellarg($inputtype."=".$datafullfilename)." ".escapeshellarg("create=".$gizmofullfolder."/".$gizmoname)."  -all now 2>&1";
     ?>
     <font face=courier size=2><?php echo $parameters?><br>
           <?php echo $msgstr["commandline"]?>: <?php echo $strINV?><br></font>
