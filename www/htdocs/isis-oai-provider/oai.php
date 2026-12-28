@@ -27,7 +27,7 @@ $repository_description = array(
     "DateGranularity" => "DATE", // ??
     "IDPrefix" =>  $CONFIG['INFORMATION']['IDPREFIX'], 
     "IDDomain" => $CONFIG['INFORMATION']['IDDOMAIN'], 
-    "BaseURL" => "http://" . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'],
+    "BaseURL" => "http://" . oai_public_host() . $_SERVER['SCRIPT_NAME'],
     "AppVersion" => APPLICATION_VERSION,
 );
 
