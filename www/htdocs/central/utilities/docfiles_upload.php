@@ -186,6 +186,12 @@ else if ($upldoc_cnfcnt==2)
             $section=ltrim($section,"/ ");
             $section=str_replace(" ","_",$section);
             $fullsectionpath=$coluplfull."/".$section;
+            // The section is request-controlled: keep it inside the ImportRepo folder, so
+            // ".." cannot climb out and write files elsewhere (e.g. under the webroot).
+            if (!abcd_path_inside($fullsectionpath, array($coluplfull))) {
+                echo "<div style='font-weight:bold;color:red'>".($msgstr["invalidright"] ?? "Not allowed")." ('".htmlspecialchars($section)."')</div>";
+                die;
+            }
             if (! file_exists($fullsectionpath)) {
                 $result=@mkdir($fullsectionpath,0700,true);
                 if ($result === false ) {
@@ -216,6 +222,10 @@ else if ($upldoc_cnfcnt==2)
             // further validation/sanitation of the filename may be appropriate
             // but not done here (done again in import)
             $selname=basename($myfiles["name"][$i]);
+            if ($selname!="" && abcd_upload_extension_blocked($selname)) {
+                $numerrors++;
+                $uploaderrortxt.="<span style='color:red'>".($msgstr["validextensions"] ?? "File type not allowed")."</span>";
+            }
             if ($selname!="") {
                 if ( file_exists($coluplfull."/".$selname) ) {
                     if ( isset($arrHttp["overwrite"])  ) {
@@ -264,6 +274,11 @@ else if ($upldoc_cnfcnt==2)
             // further validation/sanitation of the filename may be appropriate
             // sanitation must match with sanitation above
             $selname = basename($myfiles["name"][$i]);
+            // Never move a file whose extension could run on the server
+            if ($selname!="" && abcd_upload_extension_blocked($selname)) {
+                ?><span style='color:red'><?php echo htmlspecialchars($selname)." : ".($msgstr["validextensions"] ?? "File type not allowed");?><br></span><?php
+                continue;
+            }
             // Remove possible duplicate first (if allowed)
             if ( file_exists($fullsectionpath."/".$selname)  and isset($arrHttp["overwrite"])) {
                 $result=@unlink($fullsectionpath."/".$selname);

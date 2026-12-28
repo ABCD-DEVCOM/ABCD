@@ -216,6 +216,13 @@ if ( isset($arrHttp["backtoscript"])) $backtoscript=$arrHttp["backtoscript"];
 $_POST["Server_Path"]=$db_path;
 if (isset($_SESSION["dir_base"])) $_POST["Server_Path"].=trim($_SESSION["dir_base"]);
 $_SESSION["Server_Path"]=$_POST["Server_Path"];
+// The folder is request-controlled: keep the explorer root inside the databases
+// folder, so ".." cannot climb out of it and reach the rest of the server.
+if (!function_exists("abcd_path_inside")) include_once("../common/inc_access_guard.php");
+if (isset($arrHttp["folder"]) && $arrHttp["folder"]!=="" && !abcd_path_inside($_SESSION["Server_Path"], array($db_path))) {
+	header("Location: ../common/error_page.php");
+	exit;
+}
 $_SESSION['Upload_Extension']="*.png,*.gif,*.jpg,*.pdf,*.xrf,*.mst,*.n01,*.n02,*.l01,*.l02,*.cnt,*.ifp,*.fmt,*.fdt,*.pft,*.fst,*.tab,*.txt,*.par,*.html,*.zip,*.iso";
 $_POST['FILE_EXTENSION']="*.def,*.iso,*.png,*.gif,*.jpg,*.pdf,*.xrf,*.mst,*.n01,*.n02,*.l01,*.l02,*.cnt,*.ifp,*.fmt,*.fdt,*.pft,*.fst,*.tab,*.txt,*.par,*.html,*.zip,";
 if (isset($def["DIRTREE_EXT"]))
