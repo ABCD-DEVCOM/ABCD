@@ -2,6 +2,7 @@
 /*
 20220309 fho4abcd Created
 20220320 fho4abcd modified for new configuration
+20261228 rogercgui Name of the format file is checked; values are escaped
 */
 set_time_limit(0);
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
@@ -10,6 +11,7 @@ session_start();
 
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";//die;
@@ -60,7 +62,7 @@ include "../common/inc_div-helper.php";
 
 include "inc_barcode_constants.php";
 echo "<h3 style='text-align:center'>".$msgstr["barcode_font"].": ".$arrHttp["tipo"].$configfilesuffix;
-echo " (".$arrHttp['desc'].")</h3>";
+echo " (".htmlspecialchars($arrHttp["desc"] ?? "",ENT_QUOTES,"ISO-8859-1").")</h3>";
 
 
 
@@ -84,13 +86,14 @@ if ($fp){
 		$conf=trim($conf);
 		if ($conf!=""){
 			$a=explode('=',$conf,2);
-			$bar_c[$a[0]]=$a[1];
+			$bar_c[$a[0]]=$a[1] ?? "";
 		}
 	}
 }
 
 // Check if the pft is a file
 $ispftfile=false;
+if (!isset($bar_c["label_format"])) $bar_c["label_format"]="";
 if (substr($bar_c["label_format"],0,1)=='@'){
     $ispftfile=true;
 }
@@ -103,7 +106,7 @@ if ( $ispftfile==true) {
     //  Note that it starts with "@"
     $pftfile=$pftfileprefix.substr($pftfilename,1);
     $pftfilefull=$db_path.$pftfile;
-    if (!file_exists($pftfilefull)){
+    if (!bcl_valid_name(substr($pftfilename,1)) or !file_exists($pftfilefull)){
         echo "<div>".$pftfile." ".$msgstr["doesexist"]."</div>";
         echo "<div style='color:red'>".$msgstr["error"].": ".$msgstr["misfile"]." &rarr; ".$pftfile."<br>".$msgstr["barcode_conf"]."</div>";
         echo "</div></div>";
@@ -164,7 +167,7 @@ $font_family=substr($pftcontent,$font_pos_start,$font_pos_end-$font_pos_start);
 </form>
 <br>
 <div>
-    </i><?php echo $msgstr["barcode_font_detected"];?> : <b><?php echo $font_family;?></b>
+    </i><?php echo $msgstr["barcode_font_detected"];?> : <b><?php echo htmlspecialchars($font_family,ENT_QUOTES,"ISO-8859-1");?></b>
          &nbsp; &nbsp;
         <button class="bt-green" type="button"
             title="<?php echo $msgstr["barcode_font_check"]?>" onclick='javascript:Showfont("font")'>

@@ -2,7 +2,7 @@
 /*
  * Script:      common/inc_page_access.php
  * Description: Rights of the operator in the pages of dataentry/, dbadmin/,
- *              utilities/ and settings/. The menus show only what the profile
+ *              utilities/, settings/ and barcode/. The menus show only what the profile
  *              allows; here the same is checked for the address of the page.
  *              abcd_check_page_access()  Runs from config_extended.php: the right
  *                                        for the page and the databases of the request.
@@ -14,6 +14,7 @@
  * CHANGE LOG:
  * 2026-12-25 rogercgui Created
  * 2026-12-26 rogercgui Import of text files
+ * 2026-12-28 rogercgui Labels and barcodes
  */
 
 /**
@@ -31,6 +32,7 @@ function abcd_page_rights(): array
 	$utils   = array("CENTRAL_DBUTILS");
 	$import  = array("CENTRAL_IMPORT", "CENTRAL_IMPEXP", "CENTRAL_DBUTILS");
 	$all     = array("CENTRAL_ALL");
+	$labels  = array("CENTRAL_BARCODE");
 
 	return array(
 		// Operators
@@ -102,6 +104,17 @@ function abcd_page_rights(): array
 		"dataentry/carga_txt_ex.php" => $import,
 		"dataentry/carga_txt_cnv.php" => array_merge(array("CENTRAL_EXPORT"), $import),
 		"dataentry/carga_txt_guardar.php" => array_merge(array("CENTRAL_EXPORT"), $import),
+
+		// Labels and barcodes
+		"barcode/barcode_conf.php" => $labels,
+		"barcode/barcode_conf_ex.php" => $labels,
+		"barcode/barcode_font.php" => $labels,
+		"barcode/barcode_font_ex.php" => $labels,
+		"barcode/bcl_config_label_table.php" => $labels,
+		"barcode/bcl_config_labels.php" => $labels,
+		"barcode/bcl_labelshow.php" => $labels,
+		"barcode/bcl_labelshow_ex.php" => $labels,
+		"barcode/bcl_labelshow_result.php" => $labels,
 
 		// Configuration of ABCD
 		"settings/abcd_stats.php" => $all,
@@ -190,7 +203,7 @@ function abcd_check_page_access(string $db_path): void
 	$script = str_replace("\\", "/", $script);
 	if (stripos($script, $central) !== 0) return; // OPAC and others
 	$page = substr($script, strlen($central));
-	if (!preg_match('#^(dataentry|dbadmin|utilities|settings)/#', $page)) return;
+	if (!preg_match('#^(dataentry|dbadmin|utilities|settings|barcode)/#', $page)) return;
 
 	$bases = array();
 	foreach (array("base", "base_sel", "baseactiva", "db", "basecap") as $key) {

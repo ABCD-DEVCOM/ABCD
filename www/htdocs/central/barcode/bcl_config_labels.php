@@ -1,10 +1,12 @@
 <?php
 /*
 20220316 fho4abcd Created
+20261228 rogercgui Values are escaped
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 include("../config.php");
@@ -74,7 +76,7 @@ echo "<div style='color:blue;text-align:center'>".$msgstr["bcl_info_labelcfgloc"
         $desc=$name;
         if (isset($namedesc[1]) && trim($namedesc[1]!="")) $desc=trim($namedesc[1]);
         ?>
-    <tr><td valign="middle"><?php echo $desc." (".$name.")";?></td>
+    <tr><td valign="middle"><?php echo htmlspecialchars($desc." (".$name.")",ENT_QUOTES,"ISO-8859-1");?></td>
         <td style='padding:10px'><i class="fa fa-cog"></i>
             <a href="barcode_conf.php?base=<?php echo $base;?>&tipo=<?php echo $name;?>&desc=<?php echo urlencode($desc)?>">
                 <?php echo $msgstr["barcode_config"];?></a><br>

@@ -2,10 +2,12 @@
 /*
 20220316 fho4abcd Created
 20220612 fho4abcd improved type
+20261228 rogercgui The last line of the table is saved too; names are checked on the server; values are escaped
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 include("../config.php");
@@ -24,7 +26,7 @@ include("../common/institutional_info.php");
 <script>
 function Enviar(rows){
 	err=false
-	for (i=1;i<rows;i++){
+	for (i=1;i<=rows;i++){
         namepart=eval("document.labeltableform.name_"+i)
         descpart=eval("document.labeltableform.desc_"+i)
         name=namepart.value;
@@ -40,7 +42,7 @@ function Enviar(rows){
             err=true
             continue
         }
-        for (j=i+1;j<rows;j++) {
+        for (j=i+1;j<=rows;j++) {
             namepartj=eval("document.labeltableform.name_"+j)
             namej=namepartj.value;
             if ( name==namej ) {
@@ -137,8 +139,8 @@ if ( $confirmcount==0) {
             if (isset($namedesc[1])) $desc=trim($namedesc[1]);
             ?>
             <tr><?php $tabindex++?>
-                <td><input type=text name=name_<?php echo $tabindex?> size=<?php echo $namesize?> value="<?php echo $name?>"></td>
-                <td><input type=text name=desc_<?php echo $tabindex?> size=<?php echo $descsize?> value="<?php echo $desc?>"></td>
+                <td><input type=text name=name_<?php echo $tabindex?> size=<?php echo $namesize?> value="<?php echo htmlspecialchars($name,ENT_QUOTES,"ISO-8859-1")?>"></td>
+                <td><input type=text name=desc_<?php echo $tabindex?> size=<?php echo $descsize?> value="<?php echo htmlspecialchars($desc,ENT_QUOTES,"ISO-8859-1")?>"></td>
             </tr>
             <?php
         }
@@ -185,19 +187,24 @@ if ( $confirmcount==0) {
 } else {
     // Second screen: Update of the file.
     $outarray=array();
-    $tabindex=$arrHttp["tabindex"];
-    for ( $i=1;$i<$tabindex;$i++) {
+    $tabindex=min(500,(int)($arrHttp["tabindex"] ?? 0));
+    for ( $i=1;$i<=$tabindex;$i++) {
         $name="";
         $desc="";
         if (isset($arrHttp["name_$i"])) $name=$arrHttp["name_$i"];
         if (isset($arrHttp["desc_$i"])) $desc=$arrHttp["desc_$i"];
         if ($name=="" && $desc=="") continue;
+        if (!bcl_valid_name($name)) {
+            echo "<div style='color:red'>".$msgstr["bcl_label_name"].": ".htmlspecialchars($name,ENT_QUOTES,"ISO-8859-1")." ".$msgstr["bcl_invalid_name"]."</div>";
+            continue;
+        }
+        $desc=trim(preg_replace('/[|\r\n]+/',' ',$desc));
         $line=$name."|".$desc;
         $outarray[]=$line.PHP_EOL; 
-        echo "<span>".$line."<br></span>";
+        echo "<span>".htmlspecialchars($line,ENT_QUOTES,"ISO-8859-1")."<br></span>";
     }
     echo "<br>";
-    if ( file_put_contents($labeltablefull,$outarray)===false ) {
+    if ( @file_put_contents($labeltablefull,$outarray)===false ) {
         echo "<div style='color:red'>".$msgstr["cwritefile"].": ".$labeltable."</div>";
     } else {
         echo "<h3>".$msgstr["updatedfile"]." ".$labeltable."</h3>";

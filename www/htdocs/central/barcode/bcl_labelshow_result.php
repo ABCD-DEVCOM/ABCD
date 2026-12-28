@@ -7,6 +7,8 @@
 20220628 fho4abcd removed unused output options (e.g Excel)
 20220630 fho4abcd Improve html, remove unused options
 20220717 fho4abcd Use $actparfolder as location for .par files
+20261228 rogercgui Only the labels are printed, a label is not split between two pages; the name of the
+         format file is checked; the format and the terms are encoded in all the queries
 */
 set_time_limit(0);
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
@@ -15,6 +17,7 @@ session_start();
 
 if (!isset($_SESSION["permiso"])) {
 	header("Location: ../common/error_page.php");
+	exit;
 }
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";//die;
@@ -91,24 +94,23 @@ switch ($arrHttp["output"]) {
 				$conf = trim($conf);
 				if ($conf != "") {
 					$a = explode('=', $conf, 2);
-					$bar_c[$a[0]] = $a[1];
+					$bar_c[$a[0]] = trim($a[1] ?? "");
 				}
 			}
 		}
 
+		foreach (array("label_format", "label_format_txt") as $key) if (!isset($bar_c[$key])) $bar_c[$key] = "";
+		foreach (array("width", "height") as $key) $bar_c[$key] = (float) str_replace(",", ".", $bar_c[$key] ?? "0");
+		$bar_c["cols"] = (int) ($bar_c["cols"] ?? 0);
+
 		// Check if the pft is a file
 		$ispftfile = false;
-		if ($arrHttp["output"] == "txt" or $arrHttp["output"] == "txt_print") {
-			$bar_c["label_format"] = $bar_c["label_format_txt"];
-			if (substr($bar_c["label_format"], 0, 1) == '@') {
-				$bar_c["label_format"] = ",@" . $db_path . $configfileprefix . substr($bar_c["label_format"], 1) . ",";
-				$ispftfile = true;
-			}
-		} else {
-			if (substr($bar_c["label_format"], 0, 1) == '@') {
-				$bar_c["label_format"] = ",@" . $db_path . $configfileprefix . substr($bar_c["label_format"], 1) . ",";
-				$ispftfile = true;
-			}
+		if ($arrHttp["output"] == "txt" or $arrHttp["output"] == "txt_print") $bar_c["label_format"] = $bar_c["label_format_txt"];
+		if (substr($bar_c["label_format"], 0, 1) == '@') {
+			$pftname = trim(substr($bar_c["label_format"], 1));
+			if (!bcl_valid_name($pftname)) $pftname = "?";
+			$bar_c["label_format"] = ",@" . $db_path . $configfileprefix . $pftname . ",";
+			$ispftfile = true;
 		}
 		$Pft = trim($bar_c["label_format"]) . "/";
 		// Check if the barcode pft file exists.
@@ -166,7 +168,16 @@ switch ($arrHttp["output"]) {
 		?>
 
 			<style>
+				@media print {
+					.helper, .bcl_info {
+						display: none;
+					}
 
+					.columna tr {
+						break-inside: avoid;
+						page-break-inside: avoid;
+					}
+				}
 
 				.columna {
 					border-collapse: collapse;
@@ -232,7 +243,7 @@ switch ($arrHttp["output"]) {
 						echo "lineas=Array();i=-1;\n";
 						foreach ($salida as $linea) {
 							echo "i=i+1\n";
-							echo "lineas[i]=\"$linea\"\n";
+							echo "lineas[i]=\"" . strtr($linea, array("\\" => "\\\\", "\"" => "\\\"", "\r" => "", "\n" => "", "</" => "<\\/")) . "\"\n";
 						}
 						?>
 						msgwin = window.open("", "recibo", "width=400, height=300, scrollbars, resizable")
@@ -257,9 +268,9 @@ switch ($arrHttp["output"]) {
 			$cipar = $base . ".par";
 			$Opcion = "leer";
 			$IsisScript = $xWxis . "leer_mfnrange.xis";
-			$query = "&base=$base&cipar=" . abcd_par_path($cipar) . "&from=" . $from . "&to=$to&Pft=$Pft";
+			$query = "&base=$base&cipar=" . abcd_par_path($cipar) . "&from=" . (int) $from . "&to=" . (int) $to . "&Pft=" . urlencode($Pft);
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
-			if ($arrHttp["output"] == "display") echo "<div>" . $msgstr["barcode_script"] . ": " . $IsisScript . "</div>";
+			if ($arrHttp["output"] == "display") echo "<div class=bcl_info>" . $msgstr["barcode_script"] . ": " . $IsisScript . "</div>";
 			//echo $Pft;
 			include("../common/wxis_llamar.php");
 			if (count($contenido) == 1 && $contenido[0] == "") echo "<div style='color:red'>" . $msgstr["barcode_script_empty"] . "</div>";
@@ -319,7 +330,7 @@ switch ($arrHttp["output"]) {
 			global $arrHttp, $xWxis, $msgstr, $db_path, $Wxis, $wxisUrl, $lang_db, $actparfolder;
 			$Prefijo = trim($bar_c["classification_number_pref"]) . trim($arrHttp["classification_from"]);
 			$to = trim($bar_c["classification_number_pref"]) . trim($arrHttp["classification_to"]);
-			$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Opcion=diccionario&prefijo=" . $Prefijo . "&hasta=" . $to . "&Pft=" . $Pft;
+			$query = "&base=" . $base . "&cipar=" . abcd_par_path($base) . "&Opcion=diccionario&prefijo=" . urlencode($Prefijo) . "&hasta=" . urlencode($to) . "&Pft=" . urlencode($Pft);
 			$IsisScript = $xWxis . "indice.xis";
 			if (isset($arrHttp["wxis_sum"])) echo $msgstr["barcode_wxis_cmd"] . ": " . $IsisScript . " &rarr; " . urldecode($query);
 			include("../common/wxis_llamar.php");

@@ -1,10 +1,12 @@
 <?php
 /*
 20220320 fho4abcd Created
+20261228 rogercgui The index of "to" (classification) fills its own field; range of mfn compared as numbers; values are escaped
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 include("../config.php");
@@ -54,7 +56,7 @@ $base_inventory=$arrHttp["base"];
 $base_classification=$arrHttp["base"];
 $bar_c=array();
 
-echo "<h4>".$msgstr["barcode_type"].": ".$arrHttp["desc"]."</h4>";
+echo "<h4>".$msgstr["barcode_type"].": ".htmlspecialchars($arrHttp["desc"] ?? "",ENT_QUOTES,"ISO-8859-1")."</h4>";
 ?>
 <form name=forma1 action=bcl_labelshow_result.php method=post onSubmit='javascript:return false'>
     <input type=hidden name=Indice>
@@ -105,7 +107,7 @@ if (!isset($arrHttp["Mfn"])){
     echo "</td>";
     echo "<td>&nbsp; &nbsp; &nbsp;".$msgstr["cg_to"]."</td>";
     echo "<td>";
-    echo "<a href='javascript:AbrirIndiceAlfabetico(document.forma1.classification_from,\"$classification_number_pref\",\"\",\"\",\"$base_classification\",\"$base_classification.par\",\"classification_to\",\"1\",\"0\",\"".urlencode(str_replace('"','|',$classification_number_format))."\")'><img src=../dataentry/img/defaultButton_list.png border=0 width=16></a>";
+    echo "<a href='javascript:AbrirIndiceAlfabetico(document.forma1.classification_to,\"$classification_number_pref\",\"\",\"\",\"$base_classification\",\"$base_classification.par\",\"classification_to\",\"1\",\"0\",\"".urlencode(str_replace('"','|',$classification_number_format))."\")'><img src=../dataentry/img/defaultButton_list.png border=0 width=16></a>";
     echo "<input type=text name=classification_to size=30>";
     echo "</td>";
     echo "<td><input type=submit name=classification value=".$msgstr["entrar"]." onClick=javascript:PorNumeroClasificacion()></td>";
@@ -158,8 +160,8 @@ if (!isset($arrHttp["Mfn"])){
     echo "</tr>";
     echo "</tr>";
 }else{
-    echo "<input type=hidden name=mfn_from size=30 value=".$arrHttp["Mfn"].">\n";
-    echo "<input type=hidden name=mfn_to size=30 value=".$arrHttp["Mfn"].">\n";
+    echo "<input type=hidden name=mfn_from size=30 value=".(int)$arrHttp["Mfn"].">\n";
+    echo "<input type=hidden name=mfn_to size=30 value=".(int)$arrHttp["Mfn"].">\n";
     echo "<input type=submit name=mfn value=".$msgstr["entrar"]." onClick='javascript:PorRangoMfn()'>";
 }
 echo "<input type=hidden name=tipo value=".$arrHttp["tipo"].">\n";
@@ -273,11 +275,11 @@ function PorFechaIngreso(){
 function PorRangoMfn(){
 	mfn_from=Trim(document.forma1.mfn_from.value)
 	mfn_to=Trim(document.forma1.mfn_to.value)
-    if (Trim(mfn_from)=="" || Trim(mfn_to)=="" || mfn_from==0 || mfn_to==0 ){
+    if (!/^[0-9]+$/.test(mfn_from) || !/^[0-9]+$/.test(mfn_to) || Number(mfn_from)==0 || Number(mfn_to)==0 ){
     	alert("<?php echo $msgstr["range_mfn_invalid"]?>")
     	return
     }
-    if (mfn_to<mfn_from){
+    if (Number(mfn_to)<Number(mfn_from)){
     	alert("<?php echo $msgstr["range_mfn_invalid"]?>")
     	return
     }

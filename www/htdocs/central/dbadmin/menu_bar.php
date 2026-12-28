@@ -247,11 +247,6 @@ unset($_SESSION["Server_Path"]);
 				document.admin.cipar.value = base + ".par"
 				document.admin.action = "../utilities/cnv_csv_to_iso.php"
 				break;
-			case "barcodecheck": //Marino barcode check
-				document.admin.base.value = base
-				document.admin.cipar.value = base + ".par"
-				document.admin.action = "../utilities/barcode_check.php"
-				break;
 			case "docbatchimport": //was Marcos docbatchimport
 				document.admin.base.value = base
 				document.admin.cipar.value = base + ".par"
@@ -368,7 +363,6 @@ unset($_SESSION["Server_Path"]);
 						<li><a href='Javascript:EnviarFormaMNT("sync_copies_to_loanobjects", "<?php echo $msgstr["sync_copies_to_lo"]; ?>")'><?php echo $msgstr["sync_copies_to_lo"]; ?></a></li>
 						<li><a href='Javascript:EnviarFormaMNT("addcopiesdatabase","<?php echo $msgstr["addCPfromDB_mx"] ?>")'><?php echo $msgstr["addCPfromDB_mx"] ?></a></li>
 						<li><a href='Javascript:EnviarFormaMNT("barcodesearch","<?php echo $msgstr["barcode_search"] ?>")'><?php echo $msgstr["barcode_search"] ?></a></li>
-						<!--<li><a href='Javascript:EnviarFormaMNT("barcodecheck","<?php echo "Barcode check" ?>")'><?php echo "Barcode check" ?></a></li>-->
 						<li><a href='Javascript:EnviarFormaMNT("copiesocurrenciesreport","<?php echo $msgstr["CPdupreport_mx"] ?>")'><?php echo $msgstr["CPdupreport_mx"] ?></a></li>
 				<?php }
 				} ?>
