@@ -249,12 +249,12 @@ $db=$db_path.$arrHttp["storein"]."/".$arrHttp["copyname"];
 // In both cases the list command is prepared
 if (pathinfo ( strtolower($arrHttp["copyname"]) , PATHINFO_EXTENSION)=="iso"){
     // command to list an iso file
-	$command=$mx_path." iso=$db from=$from to=$to 2>&1";
+	$command=escapeshellarg($mx_path)." ".escapeshellarg("iso=".$db)." from=".(int)$from." to=".(int)$to." 2>&1";
 	echo "<h4>".$msgstr["readiso_mx"]."</h4>";
 }else{
     // command to list an mst file.
     // "+control" adds MST control record, identified as MFN=0
-	$command=$mx_path." $db +control 2>&1";
+	$command=escapeshellarg($mx_path)." ".escapeshellarg($db)." +control 2>&1";
     // list and show the control records
     echo "<p><font color=blue> Database control record</font></p>";
 	exec($command,$contenido,$res);
@@ -264,7 +264,7 @@ if (pathinfo ( strtolower($arrHttp["copyname"]) , PATHINFO_EXTENSION)=="iso"){
     }
 	unset($contenido);
     // command to list the rest of the mst file
-	$command=$mx_path." $db from=$from to=$to 2>&1";
+	$command=escapeshellarg($mx_path)." ".escapeshellarg($db)." from=".(int)$from." to=".(int)$to." 2>&1";
 }
 
 // Read the content of the iso/mst file

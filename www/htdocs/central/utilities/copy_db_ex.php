@@ -143,7 +143,7 @@ if ($arrHttp["cpreorg"]=="cpreo"){
 	** Following options are accepted but give never any output here: "tell=1", "log=<file.log>"
 	** Option "clean" cannot be tested as ABCD performs already a trim on save record
 	*/
-	$commandline=$mxcp_path." ".$from." create=".$to." 2>&1";
+	$commandline=escapeshellarg($mxcp_path)." ".escapeshellarg($from)." ".escapeshellarg("create=".$to)." 2>&1";
 	echo "<font face='courier new'>".$msgstr["commandline"].": ".$commandline."</font><br> ";
 	$res=exec($commandline,$contenido,$resultado);
     echo "<br>\n";
