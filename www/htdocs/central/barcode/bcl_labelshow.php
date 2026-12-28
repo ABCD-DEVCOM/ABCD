@@ -2,10 +2,12 @@
 /*
 20220320 fho4abcd Created
 20220630 fho4abcd Improved back button
+20261228 rogercgui Values are escaped
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 include("../config.php");
@@ -73,11 +75,11 @@ echo "<h3 style='text-align:center'>".$msgstr['bcl_select']."</h3>";
         if ($name=="") continue;
         $desc=$name;
         if (isset($namedesc[1]) && trim($namedesc[1]!="")) $desc=trim($namedesc[1]);
-        $url="bcl_labelshow_ex.php?base=".$base."&tipo=".$name."&desc=".urlencode($desc);
+        $url="bcl_labelshow_ex.php?base=".$base."&tipo=".urlencode($name)."&desc=".urlencode($desc);
         ?>
     <tr><td ><i class="fa fa-barcode"></i>
             <a href="<?php echo $url?>">
-                <?php echo $desc ?></a><br>
+                <?php echo htmlspecialchars($desc,ENT_QUOTES,"ISO-8859-1") ?></a><br>
          </td>
     </tr>
     <?php } ?>

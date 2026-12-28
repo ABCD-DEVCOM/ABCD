@@ -4,11 +4,13 @@
 20220310 fho4abcd Translated error+cms->cm+do not show strange comment
 20220321 fho4abcd Modified for new configuration, table dimensions
 20240507 fho4abcd Add Opcion to form
+20261228 rogercgui Values of the request and of the file are escaped
 */
 //error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
+	exit;
 }
 include("../common/get_post.php");
 //foreach ($arrHttp as $var=>$value) echo "$var=$value<br>";
@@ -122,12 +124,12 @@ else {
         if ($conf!=""){
             //foreach ($fp as $var=>$value) echo "$var=$value<br>";
             $a=explode('=',$conf,2);
-            $bar_c[$a[0]]=$a[1];
+            $bar_c[$a[0]]=htmlspecialchars($a[1] ?? "",ENT_QUOTES,"ISO-8859-1");
         }
     }
 }
 echo "<h3 style='text-align:center'>".$msgstr['barcode_config'].": ".$arrHttp["tipo"].$configfilesuffix;
-echo " (".$arrHttp['desc'].")</h3>";
+echo " (".htmlspecialchars($arrHttp["desc"] ?? "",ENT_QUOTES,"ISO-8859-1").")</h3>";
 
 ?>
 <form name=forma1 action=barcode_conf_ex.php method=post onsubmit='javascript:return false'>
