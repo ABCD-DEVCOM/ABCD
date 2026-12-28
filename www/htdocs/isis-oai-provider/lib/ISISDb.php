@@ -16,7 +16,9 @@ class ISISDb
       return;
     }
 
-    $this->wxis_host = $_SERVER['HTTP_HOST'];
+    // The internal wxis host comes from configuration / loopback, never from the
+    // request Host header (prevents SSRF on this public, unauthenticated endpoint).
+    $this->wxis_host = oai_wxis_host();
     $this->dbname = $dbname;
     $this->app_path = APPLICATION_PATH;
 

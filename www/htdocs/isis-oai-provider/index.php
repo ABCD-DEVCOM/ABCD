@@ -74,7 +74,7 @@
                 <span><?php
                         // CORREÇÃO: Lógica robusta para encontrar a URL do oai.php
                         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-                        $host = $_SERVER['HTTP_HOST'];
+                        $host = oai_public_host();
                         $directory = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
                         $baseUrl = $protocol . $host . $directory . '/oai.php';
                         echo htmlspecialchars($baseUrl);
