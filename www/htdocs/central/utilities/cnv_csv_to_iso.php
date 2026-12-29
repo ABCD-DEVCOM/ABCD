@@ -227,17 +227,17 @@ if ($confirmcount==1) {  /* - Second screen: Present a menu with parameters -*/
 //foreach ($arrHttp as $var=>$value) echo "$var=".htmlspecialchars($value)."<br>";//die;
     $cnvcsv_sep="";
     if (isset($arrHttp["cnvcsv_sep"])) {
-        $cnvcsv_sep="-c ".$arrHttp["cnvcsv_sep"];
+        $cnvcsv_sep="-c ".escapeshellarg($arrHttp["cnvcsv_sep"]);
     }
     $cnvcsv_seprep="";
     if (isset($arrHttp["cnvcsv_seprep"])) {
-        $cnvcsv_seprep="-r ".$arrHttp["cnvcsv_seprep"];
+        $cnvcsv_seprep="-r ".escapeshellarg($arrHttp["cnvcsv_seprep"]);
     }
     $cnvcsv_html="";
     if (isset($arrHttp["cnvcsv_html"])) {
         $cnvcsv_html="-S";
     }
-    $strINV=$cnvexe." -i \"$fullisoname\"  -o \"$fullisonamefdt\" -d $fullfdtfile";
+    $strINV=escapeshellarg($cnvexe)." -i ".escapeshellarg($fullisoname)."  -o ".escapeshellarg($fullisonamefdt)." -d ".escapeshellarg($fullfdtfile);
     $strINV.=" $cnvcsv_sep $cnvcsv_seprep -8 $cnvcsv_html 2>&1";
     echo "<br>".$msgstr["commandline"].": $strINV<br>";
     ?>

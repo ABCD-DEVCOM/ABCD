@@ -203,9 +203,9 @@ if ($confirmcount<=0) {  /* - First screen: Select the iso file -*/
 	$parameters.="</table>";
 	$inputtype="seq";
 	if ($source_ind=="src_iso"){
-		$strINV=$mx_path." db=\"".$gizmofullfolder."/".$gizmoname."\" iso=\"".$datafullfilename."\"  -all now 2>&1";
+		$strINV=escapeshellarg($mx_path)." ".escapeshellarg("db=".$gizmofullfolder."/".$gizmoname)." ".escapeshellarg("iso=".$datafullfilename)."  -all now 2>&1";
 	} else {
-		$strINV=$mx_path." db=\"".$gizmofullfolder."/".$gizmoname."\" fix=\"".$datafullfilename."\"  -all now 2>&1";
+		$strINV=escapeshellarg($mx_path)." ".escapeshellarg("db=".$gizmofullfolder."/".$gizmoname)." ".escapeshellarg("fix=".$datafullfilename)."  -all now 2>&1";
 	}
     ?>
     <font face=courier size=2><?php echo $parameters?><br>

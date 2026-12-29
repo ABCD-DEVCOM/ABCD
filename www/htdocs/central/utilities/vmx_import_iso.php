@@ -183,7 +183,7 @@ if ($confirmcount==1) {  /* - Second screen: Present a menu with parameters -*/
 	$gizmoparameter="";
 	for ($i=1;$i<=$numgizmos;$i++){
 		if (isset($arrHttp["gizmo".$i])){
-			$gizmostr=$gizmostr." gizmo=".$db_path.$base."/data/".$arrHttp["gizmo".$i];
+			$gizmostr=$gizmostr." ".escapeshellarg("gizmo=".$db_path.$base."/data/".$arrHttp["gizmo".$i]);
 			if($gizmoparameter!="") $gizmoparameter.="<br>";
 			$gizmoparameter.=$db_path.$base."/data/".$arrHttp["gizmo".$i];
 		}
@@ -216,7 +216,7 @@ if ($confirmcount==1) {  /* - Second screen: Present a menu with parameters -*/
     else
         $importisotag="";
 
-    $strINV=$mx_path." iso=".$fullisoname." ".$accion."=".$db_path.$base."/data/".$base." ".$importisotag."  ".$gizmostr."-all now 2>&1";
+    $strINV=escapeshellarg($mx_path)." ".escapeshellarg("iso=".$fullisoname)." ".escapeshellarg(trim($accion)."=".$db_path.$base."/data/".$base)." ".$importisotag."  ".$gizmostr."-all now 2>&1";
     exec($strINV, $output,$status);
     $straux="";
     for($i=0;$i<count($output);$i++){

@@ -45,7 +45,8 @@ $converter_path=$mx_path;
 $backtoscript="../dbadmin/menu_mantenimiento.php"; // The default return script
 $base_ant=$arrHttp["base"];
 
-echo "<body onunload=win.close()>\n";
+echo "<body>\n";
+include("inc_loanobjects_gen.php");
 echo "<script src=../dataentry/js/lr_trim.js></script>";
 if (isset($arrHttp["encabezado"])) {
 	include("../common/institutional_info.php");
@@ -292,7 +293,7 @@ document.form1.typef.focus();
 </div>
 <div class="middle form">
 	<div class="formContent">
-<form action="" method="post" name="form1" target="_self" id="form1" onsubmit="OpenWindows();">
+<form action="" method="post" name="form1" target="_self" id="form1" onsubmit="return loWait(this)">
 <?php
 echo "<p>".$msgstr["addcopiesdatabase"]."</p>";
   echo " <input type=\"hidden\" value=\"$base_ant\" name=\"base\"/>";
@@ -311,21 +312,10 @@ echo "<p>".$msgstr["addcopiesdatabase"]."</p>";
 	<script language="javascript">//estableciendo el foco en el 2do textbox
    document.form1.from.value="1";
   document.form1.to.focus();
-     function OpenWindows() {
-NewWindow("../dataentry/img/preloader.gif","progress",100,100,"NO","center")
-win.focus()
-    }
-function NewWindow(mypage,myname,w,h,scroll,pos){
-if(pos=="random"){LeftPosition=(screen.width)?Math.floor(Math.random()*(screen.width-w)):100;TopPosition=(screen.height)?Math.floor(Math.random()*((screen.height-h)-75)):100;}
-if(pos=="center"){LeftPosition=(screen.width)?(screen.width-w)/2:100;TopPosition=(screen.height)?(screen.height-h)/2:100;}
-else if((pos!="center" && pos!="random") || pos==null){LeftPosition=0;TopPosition=20}
-settings='width='+w+',height='+h+',top='+TopPosition+',left='+LeftPosition+',scrollbars='+scroll+',location=no,directories=no,status=no,menubar=no,toolbar=no,resizable=no';
-win=window.open(mypage,myname,settings);}
-
-  </script>
+</script>
     Last MFN=
 <?php
-$mx_max_mfn="$mx_path $db_path$base_ant/data/$base_ant count=1 " . ' "pft=f(maxmfn-1,0,0)"';
+$mx_max_mfn=escapeshellarg($mx_path)." ".escapeshellarg($db_path.$base_ant."/data/".$base_ant)." count=1 " . ' "pft=f(maxmfn-1,0,0)"';
 exec($mx_max_mfn,$outmx_max_mfn,$banderamx_max_mfn);
 
 if (isset($outmx_max_mfn[0])) {
@@ -352,11 +342,11 @@ echo $total;
   <tr>
   <tr>
     <td align="right"><label>Control Number Field
-  <input name="cnf" type="text" id="cnf" value="<?php if (isset($_POST["cnf"])) echo $_POST["cnf"]; else echo "v1";?>" size="5"/>
+  <input name="cnf" type="text" id="cnf" value="<?php if (isset($_POST["cnf"])) echo lo_h($_POST["cnf"]); else echo "v1";?>" size="5"/>
   </label></td>
     <td align="center">-</td>
     <td align="left"><label>SubField
-  <input name="cnsf" type="text" id="cnsf" value="<?php if (isset($_POST["cnsf"])) echo $_POST["cnsf"];?>" size="5"/>
+  <input name="cnsf" type="text" id="cnsf" value="<?php if (isset($_POST["cnsf"])) echo lo_h($_POST["cnsf"]);?>" size="5"/>
   </label></td>
     <td align="left"><select name=agregar id=atunique onChange=AlterEntry(1) style=width:165px>
 	<option value=''>add</option>
@@ -386,11 +376,11 @@ echo $total;
   </tr>
   <tr>
     <td align="right"><label>Inventory Number Field
-  <input name="inf" type="text" id="inf" value="<?php if (isset($_POST["inf"])) echo $_POST["inf"];?>" size="5"/>
+  <input name="inf" type="text" id="inf" value="<?php if (isset($_POST["inf"])) echo lo_h($_POST["inf"]);?>" size="5"/>
   </label></td>
     <td align="center">-</td>
     <td align="left"><label>SubField
-  <input name="insf" type="text" id="insf" value="<?php if (isset($_POST["insf"])) echo $_POST["insf"];?>" size="5"/>
+  <input name="insf" type="text" id="insf" value="<?php if (isset($_POST["insf"])) echo lo_h($_POST["insf"]);?>" size="5"/>
   </label></td>
     <td align="left"></td>
 	<td align="left">&nbsp;</td>
@@ -406,67 +396,67 @@ echo $total;
 </table>
 <?php
 if (isset($_POST["mlf"]))
-echo '<div id="ml" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Main Library Field&nbsp;<input name="mlf" type="text" id="mlf" value="'.$_POST["mlf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="mlsf" type="text" id="mlsf" value="'.$_POST["mlsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="ml" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Main Library Field&nbsp;<input name="mlf" type="text" id="mlf" value="'.lo_h($_POST["mlf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="mlsf" type="text" id="mlsf" value="'.lo_h($_POST["mlsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="ml" style="display:none"></div>';
 
 if (isset($_POST["blf"]))
-echo '<div id="bl" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Branch Library Field&nbsp;<input name="blf" type="text" id="blf" value="'.$_POST["blf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="blsf" type="text" id="blsf" value="'.$_POST["blsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="bl" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Branch Library Field&nbsp;<input name="blf" type="text" id="blf" value="'.lo_h($_POST["blf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="blsf" type="text" id="blsf" value="'.lo_h($_POST["blsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="bl" style="display:none"></div>';
 
 if (isset($_POST["tomef"]))
-echo '<div id="tome" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Tome Field&nbsp;<input name="tomef" type="text" id="tomef" value="'.$_POST["tomef"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="tomesf" type="text" id="tomesf" value="'.$_POST["tomesf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="tome" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Tome Field&nbsp;<input name="tomef" type="text" id="tomef" value="'.lo_h($_POST["tomef"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="tomesf" type="text" id="tomesf" value="'.lo_h($_POST["tomesf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="tome" style="display:none"></div>';
 
 if (isset($_POST["volumef"]))
-echo '<div id="volume" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Volume Field&nbsp;<input name="volumef" type="text" id="volumef" value="'.$_POST["volumef"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="volumesf" type="text" id="volumesf" value="'.$_POST["volumesf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="volume" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Volume Field&nbsp;<input name="volumef" type="text" id="volumef" value="'.lo_h($_POST["volumef"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="volumesf" type="text" id="volumesf" value="'.lo_h($_POST["volumesf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="volume" style="display:none"></div>';
 
 if (isset($_POST["cpnumf"]))
-echo '<div id="cpnum" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Copy Number Field&nbsp;<input name="cpnumf" type="text" id="cpnumf" value="'.$_POST["cpnumf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="cpnumsf" type="text" id="cpnumsf" value="'.$_POST["cpnumsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="cpnum" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Copy Number Field&nbsp;<input name="cpnumf" type="text" id="cpnumf" value="'.lo_h($_POST["cpnumf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="cpnumsf" type="text" id="cpnumsf" value="'.lo_h($_POST["cpnumsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="cpnum" style="display:none"></div>';
 
 if (isset($_POST["adf"]))
-echo '<div id="ad" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Acquisition Field&nbsp;<input name="adf" type="text" id="adf" value="'.$_POST["adf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="adsf" type="text" id="adsf" value="'.$_POST["adsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="ad" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Acquisition Field&nbsp;<input name="adf" type="text" id="adf" value="'.lo_h($_POST["adf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="adsf" type="text" id="adsf" value="'.lo_h($_POST["adsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="ad" style="display:none"></div>';
 
 if (isset($_POST["providerf"]))
-echo '<div id="provider" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Provider Field&nbsp;<input name="providerf" type="text" id="providerf" value="'.$_POST["providerf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="providersf" type="text" id="providersf" value="'.$_POST["providersf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="provider" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Provider Field&nbsp;<input name="providerf" type="text" id="providerf" value="'.lo_h($_POST["providerf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="providersf" type="text" id="providersf" value="'.lo_h($_POST["providersf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="provider" style="display:none"></div>';
 
 if (isset($_POST["datef"]))
-echo '<div id="date" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Date Field&nbsp;<input name="datef" type="text" id="datef" value="'.$_POST["datef"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="datesf" type="text" id="datesf" value="'.$_POST["datesf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="date" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Date Field&nbsp;<input name="datef" type="text" id="datef" value="'.lo_h($_POST["datef"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="datesf" type="text" id="datesf" value="'.lo_h($_POST["datesf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="date" style="display:none"></div>';
 
 if (isset($_POST["pricef"]))
-echo '<div id="price" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Price Field&nbsp;<input name="pricef" type="text" id="pricef" value="'.$_POST["pricef"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="pricesf" type="text" id="pricesf" value="'.$_POST["pricesf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="price" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Price Field&nbsp;<input name="pricef" type="text" id="pricef" value="'.lo_h($_POST["pricef"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="pricesf" type="text" id="pricesf" value="'.lo_h($_POST["pricesf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="price" style="display:none"></div>';
 
 if (isset($_POST["pof"]))
-echo '<div id="po" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Purchase order Field&nbsp;<input name="pof" type="text" id="pof" value="'.$_POST["pof"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="posf" type="text" id="posf" value="'.$_POST["posf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="po" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Purchase order Field&nbsp;<input name="pof" type="text" id="pof" value="'.lo_h($_POST["pof"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="posf" type="text" id="posf" value="'.lo_h($_POST["posf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="po" style="display:none"></div>';
 
 if (isset($_POST["snf"]))
-echo '<div id="sn" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Suggestion number Field&nbsp;<input name="snf" type="text" id="snf" value="'.$_POST["snf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="snsf" type="text" id="snsf" value="'.$_POST["snsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="sn" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Suggestion number Field&nbsp;<input name="snf" type="text" id="snf" value="'.lo_h($_POST["snf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="snsf" type="text" id="snsf" value="'.lo_h($_POST["snsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="sn" style="display:none"></div>';
 
 if (isset($_POST["condf"]))
-echo '<div id="cond" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Conditions Field&nbsp;<input name="condf" type="text" id="condf" value="'.$_POST["condf"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="condsf" type="text" id="condsf" value="'.$_POST["condsf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="cond" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>Conditions Field&nbsp;<input name="condf" type="text" id="condf" value="'.lo_h($_POST["condf"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="condsf" type="text" id="condsf" value="'.lo_h($_POST["condsf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="cond" style="display:none"></div>';
 
 if (isset($_POST["exchangef"]))
-echo '<div id="exchange" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>In exchange of Field&nbsp;<input name="exchangef" type="text" id="exchangef" value="'.$_POST["exchangef"].'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="exchangesf" type="text" id="exchangesf" value="'.$_POST["exchangesf"].'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
+echo '<div id="exchange" style="display:block"><table width="750" border="0"><tr><td width="202" align="right"><label>In exchange of Field&nbsp;<input name="exchangef" type="text" id="exchangef" value="'.lo_h($_POST["exchangef"]).'" size="5"/></label></td><td width="22" align="center">-</td><td width="187"align="left"><label>SubField&nbsp;<input name="exchangesf" type="text" id="exchangesf" value="'.lo_h($_POST["exchangesf"]).'" size="5"/></label></td><td width="121" align="left"></td><td width="200" align="left">&nbsp;</td></tr></tr><tr><td align="right">&nbsp;</td><td>&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td></tr></table></div>';
 else
 echo '<div id="exchange" style="display:none"></div>';
 ?>
@@ -518,11 +508,11 @@ while(!feof($fp))
       <table width="280px" border="0" cellspacing="0" cellpadding="0">
         <tr>
           <th width="40%" scope="col"><label>Type Field
-  <input name="typef" type="text" id="typef" value="<?php if (isset($_POST["typef"])) echo $_POST["typef"];?>" size="5"/>
+  <input name="typef" type="text" id="typef" value="<?php if (isset($_POST["typef"])) echo lo_h($_POST["typef"]);?>" size="5"/>
   </label></th>
           <th width="20%" scope="col" align="center">-</th>
           <th width="40%" scope="col"><label>SubField
-  <input name="typesf" type="text" id="typesf" value="<?php if (isset($_POST["typesf"])) echo $_POST["typesf"];?>" size="5"/>
+  <input name="typesf" type="text" id="typesf" value="<?php if (isset($_POST["typesf"])) echo lo_h($_POST["typesf"]);?>" size="5"/>
   </label></th>
         </tr>
       </table>
@@ -557,15 +547,29 @@ $field=trim($field);
 if (($field!="") && ($field[0]!=='v')) return 'v'.$field;
 return $field;
 }
+/* Field numbers and subfield codes go into formats and command lines: nothing else is accepted */
+function lo_bad_fields()
+{
+foreach (array("cn","in","ml","bl","tome","volume","cpnum","ad","provider","date","price","po","sn","cond","exchange","type") as $name)
+{
+$field=trim($_POST[$name."f"] ?? "");
+if ($field!="" && lo_tag($field)==="") return $field;
+$sub=trim($_POST[$name."sf"] ?? "");
+if ($sub!="" && lo_sub($sub)==="") return $sub;
+}
+if (trim($_POST["cnf"] ?? "")=="") return "Control Number Field is empty";
+return "";
+}
 function RemovePico($field)
 {
 $field=trim($field);
-if ($field[0]=='^') return str_replace( '^','',$field);
+if ($field!=='' && $field[0]=='^') return str_replace( '^','',$field);
 return $field;
 }
 
 
 
+echo lo_wait_layer();
 if (isset($_POST["submit"]))
 {
 $from=$_POST['from'];
@@ -574,85 +578,89 @@ if (!is_numeric($from) or !is_numeric($to))
 {
 echo '<br /><span style="color:red"><b>The fields "from" or "to" had non numeric values</b></span>';
 }
+elseif (($bad = lo_bad_fields()) !== "")
+{
+echo '<br /><span style="color:red"><b>Not a valid field number or subfield code: '.lo_h($bad).'</b></span>';
+}
 else
 {
 //Getting the fields information
 $cnf=Vfield(strtolower($_POST['cnf']));
 $inf=Vfield(strtolower($_POST['inf']));
 
-if (isset($mlf)) {
+if (isset($_POST['mlf'])) {
   $mlf=Vfield(strtolower($_POST['mlf']));
 } else {
   $mlf="";
 }
 
-if (isset($blf)) {
+if (isset($_POST['blf'])) {
   $blf=Vfield(strtolower($_POST['blf']));
 } else {
   $blf="";
 }
 
-if (isset($tomef)) {
+if (isset($_POST['tomef'])) {
   $tomef=Vfield(strtolower($_POST['tomef']));
 } else {
   $tomef="";
 }
 
-if (isset($volumef)) {
+if (isset($_POST['volumef'])) {
   $volumef=Vfield(strtolower($_POST['volumef']));
 } else {
   $volumef="";
 }
 
-if (isset($cpnumf)) {
+if (isset($_POST['cpnumf'])) {
   $cpnumf=Vfield(strtolower($_POST['cpnumf']));
 } else {
   $cpnumf="";
 }
 
-if (isset($adf)) {
+if (isset($_POST['adf'])) {
   $adf=Vfield(strtolower($_POST['adf']));
 } else {
   $adf="";
 }
 
-if (isset($providerf)) {
+if (isset($_POST['providerf'])) {
   $providerf=Vfield(strtolower($_POST['providerf']));
 } else {
   $providerf="";
 }
 
-if (isset($datef)) {
+if (isset($_POST['datef'])) {
   $datef=Vfield(strtolower($_POST['datef']));
 } else {
   $datef="";
 }
 
-if (isset($pricef)) {
+if (isset($_POST['pricef'])) {
   $pricef=Vfield(strtolower($_POST['pricef']));
 } else {
   $pricef="";
 }
 
-if (isset($pof)) {
+if (isset($_POST['pof'])) {
   $pof=Vfield(strtolower($_POST['pof']));
 } else {
   $pof="";
 }
 
-if (isset($snf)) {
+if (isset($_POST['snf'])) {
   $snf=Vfield(strtolower($_POST['snf']));
 } else {
   $snf="";
 }
 
-if (isset($condf)) {
+if (isset($_POST['condf'])) {
   $condf=Vfield(strtolower($_POST['condf']));
 } else {
   $condf="";
 }
 
-if (isset($exchangef)) {
+if (isset($_POST['exchangef'])) {
   $exchangef=Vfield(strtolower($_POST['exchangef']));
 } else {
   $exchangef="";
@@ -661,91 +669,91 @@ if (isset($exchangef)) {
 
 //Getting the subfields information
 
-if (isset($cnsf)) {
+if (isset($_POST['cnsf'])) {
   $cnsf=RemovePico(strtolower($_POST['cnsf']));
 } else {
   $cnsf="";
 }
 
-if (isset($insf)) {
+if (isset($_POST['insf'])) {
   $insf=RemovePico(strtolower($_POST['insf']));
 } else {
   $insf="";
 }
 
-if (isset($mlsf)) {
+if (isset($_POST['mlsf'])) {
   $mlsf=RemovePico(strtolower($_POST['mlsf']));
 } else {
   $mlsf="";
 }
 
-if (isset($blsf)) {
+if (isset($_POST['blsf'])) {
   $blsf=RemovePico(strtolower($_POST['blsf']));
 } else {
   $blsf="";
 }
 
-if (isset($tomesf)) {
+if (isset($_POST['tomesf'])) {
   $tomesf=RemovePico(strtolower($_POST['tomesf']));
 } else {
   $tomesf="";
 }
   
-if (isset($volumesf)) {
+if (isset($_POST['volumesf'])) {
   $volumesf=RemovePico(strtolower($_POST['volumesf']));
 } else {
   $volumesf="";
 }
 
-if (isset($cpnumsf)) {
+if (isset($_POST['cpnumsf'])) {
   $cpnumsf=RemovePico(strtolower($_POST['cpnumsf']));
 } else {
   $cpnumsf="";
 }
 
-if (isset($adsf)) {
+if (isset($_POST['adsf'])) {
   $adsf=RemovePico(strtolower($_POST['adsf']));
 } else {
   $adsf="";
 }
 
-if (isset($providersf)) {
+if (isset($_POST['providersf'])) {
   $providersf=RemovePico(strtolower($_POST['providersf']));
 } else {
   $providersf="";
 }
 
-if (isset($datesf)) {
+if (isset($_POST['datesf'])) {
   $datesf=RemovePico(strtolower($_POST['datesf']));
 } else {
   $datesf="";
 }
 
-if (isset($pricesf)) {
+if (isset($_POST['pricesf'])) {
   $pricesf=RemovePico(strtolower($_POST['pricesf']));
 } else {
   $pricesf="";
 }
 
-if (isset($posf)) {
+if (isset($_POST['posf'])) {
   $posf=RemovePico(strtolower($_POST['posf']));
 } else {
   $posf="";
 }
 
-if (isset($snsf)) {
+if (isset($_POST['snsf'])) {
   $snsf=RemovePico(strtolower($_POST['snsf']));
 } else {
   $snsf="";
 }
 
-if (isset($condsf)) {
+if (isset($_POST['condsf'])) {
   $condsf=RemovePico(strtolower($_POST['condsf']));
 } else {
   $condsf="";
 }
 
-if (isset($exchangesf)) {
+if (isset($_POST['exchangesf'])) {
   $exchangesf=RemovePico(strtolower($_POST['exchangesf']));
 } else {
   $exchangesf="";
@@ -973,11 +981,12 @@ $savestring="'d*',
 fwrite($fp,$savestring);
 fclose($fp);
 
-$mx=$converter_path." $db_path".$base_ant."/data/".$base_ant." pft=@".$db_path."wrk/cp_create.pft from=$from to=$to lw=600 now -all >".$db_path."wrk/copies.lst";
+$source=$db_path.$base_ant."/data/".$base_ant;
+$mx=escapeshellarg($converter_path)." ".escapeshellarg($source)." ".escapeshellarg("pft=@".$db_path."wrk/cp_create.pft")." from=".(int)$from." to=".(int)$to." lw=600 now -all >".escapeshellarg($db_path."wrk/copies.lst");
 exec($mx,$outmx,$banderamx);
-$mx1=$converter_path." seq=".$db_path."wrk/copies.lst proc=@".$db_path."wrk/cp_create.prc append=".$db_path."copies/data/copies now -all";
+$mx1=escapeshellarg($converter_path)." ".escapeshellarg("seq=".$db_path."wrk/copies.lst")." ".escapeshellarg("proc=@".$db_path."wrk/cp_create.prc")." ".escapeshellarg("append=".$db_path."copies/data/copies")." now -all";
 exec($mx1,$outmx1,$banderamx1);
-$mxinv=$converter_path." ".$db_path."copies/data/copies fst=@".$db_path."copies/data/copies.fst fullinv=".$db_path."copies/data/copies now -all";
+$mxinv=escapeshellarg($converter_path)." ".escapeshellarg($db_path."copies/data/copies")." ".escapeshellarg("fst=@".$db_path."copies/data/copies.fst")." ".escapeshellarg("fullinv=".$db_path."copies/data/copies")." now -all";
 exec($mxinv, $outputmxinv,$banderamxinv);
 //End of Copies Work----------------------------------------------------------------------
 //Loanobjects Work----------------------------------------------------------------------
@@ -995,18 +1004,18 @@ if p(v3330) then
 '^i'v3330,
 '^l'v3335,
 '^b'v3340,\n";
-if ($_POST["radiobutton"]=="systype") $savestring.="'^o".$_POST['type']."',\n";
+if (($_POST["radiobutton"] ?? "systype")=="systype") $savestring.="'^o".str_replace("'","",lo_clean($_POST['type'] ?? ""))."',\n";
 else $savestring.="'^o'".Vfield(strtolower($_POST['typef']))."^".RemovePico(strtolower($_POST['typesf'])).",\n";
 $savestring.="'</959>',),
 fi,
 ";
 fwrite($fp,$savestring);
 fclose($fp);
-$mx=$converter_path." $db_path".$base_ant."/data/".$base_ant." \"join=".$db_path."copies/data/copies,3330:30,3335:35,3320:200,3340:40,3310:10=mpu,'CN_".$base_ant."_'$cnfent\" \"proc=@".$db_path."wrk/lo_create.prc\" append=".$db_path."loanobjects/data/loanobjects ";
-if ($inf!="") $mx.="from=$from to=$to ";
+$mx=escapeshellarg($converter_path)." ".escapeshellarg($source)." ".escapeshellarg("join=".$db_path."copies/data/copies,3330:30,3335:35,3320:200,3340:40,3310:10=mpu,'CN_".$base_ant."_'".$cnfent)." ".escapeshellarg("proc=@".$db_path."wrk/lo_create.prc")." ".escapeshellarg("append=".$db_path."loanobjects/data/loanobjects")." ";
+if ($inf!="") $mx.="from=".(int)$from." to=".(int)$to." ";
 $mx.="now -all";
 exec($mx,$outmx,$banderamx);
-$mxinv=$converter_path." ".$db_path."loanobjects/data/loanobjects fst=@".$db_path."loanobjects/data/loanobjects.fst fullinv=".$db_path."loanobjects/data/loanobjects now -all";
+$mxinv=escapeshellarg($converter_path)." ".escapeshellarg($db_path."loanobjects/data/loanobjects")." ".escapeshellarg("fst=@".$db_path."loanobjects/data/loanobjects.fst")." ".escapeshellarg("fullinv=".$db_path."loanobjects/data/loanobjects")." now -all";
 exec($mxinv, $outputmxinv,$banderamxinv);
 //Update the copy status if necessary
 if ($inf=="")
@@ -1020,7 +1029,7 @@ if (!$fp)
 $savestring="if v10='".$base_ant."' then if v200^a='1' then 'd200', '<200>".$mystatcopy."</200>',fi,fi,";
 fwrite($fp,$savestring);
 fclose($fp);
-$mxchcopies=$converter_path." ".$db_path."copies/data/copies \"proc=@".$db_path."wrk/cp_change.prc\" copy=".$db_path."copies/data/copies now -all";
+$mxchcopies=escapeshellarg($converter_path)." ".escapeshellarg($db_path."copies/data/copies")." ".escapeshellarg("proc=@".$db_path."wrk/cp_change.prc")." ".escapeshellarg("copy=".$db_path."copies/data/copies")." now -all";
 exec($mxchcopies, $outputchcopie,$banderamxchcopie);
 }
 

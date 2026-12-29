@@ -32,6 +32,7 @@
 20250924 fho4abcd Add sort option, translate cleandb
 20260315 fho4abcd Add convert csv to iso option
 20261127 fho4abcd Add Delete copies option
+20261228 rogercgui Side menu; the pages open in the frame beside it
 */
 $lang = $_SESSION["lang"];
 unset($_SESSION["Browse_Expresion"]);
@@ -55,10 +56,6 @@ unset($_SESSION["Last_Level_Node"]);
 unset($_SESSION["Total_Time"]);
 unset($_SESSION["Server_Path"]);
 ?>
-<style>
-
-
-</style>
 <script language="javascript" type="text/javascript">
 	function EnviarFormaMNT(Opcion, Mensaje) {
 
@@ -302,122 +299,110 @@ unset($_SESSION["Server_Path"]);
 //foreach ($_REQUEST AS $var=>$value) echo "$var=$value<br>"; die;
 
 ?>
-<nav>
-
-	<ul class="nav">
-		<li><a href="#"><?php echo $msgstr["dbmaintenance"] ?></a>
-			<ul>
-				<li><a href='javascript:EnviarFormaMNT("fullinv","<?php echo $msgstr["mnt_gli"] ?>")'><?php echo $msgstr["mnt_gli"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("unlock","<?php echo $msgstr["mnt_unlock"] ?>")'><?php echo $msgstr["mnt_unlock"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("cn","<?php echo $msgstr["assigncn"] ?>")'><?php echo $msgstr["assigncn"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("protect","<?php echo $msgstr["protect_db_title"] ?>")'><?php echo $msgstr["protect_db_title"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("inicializar","<?php echo $msgstr["mnt_ibd"] ?>")'><?php echo $msgstr["mnt_ibd"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("eliminarbd","<?php echo $msgstr["mnt_ebd"] ?>")'><?php echo $msgstr["mnt_ebd"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("mxdbread","<?php echo $msgstr["mx_dbread"] ?>")'><?php echo $msgstr["mx_dbread"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("manage_gizmo","<?php echo $msgstr["gizmo_manage"] ?>")'><?php echo $msgstr["gizmo_manage"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("sort_db_records","<?php echo $msgstr["sort_db_records"] ?>")'><?php echo $msgstr["sort_db_records"] ?></a></li>
-			</ul>
-		</li>
-		<li><a href="#"><?php echo $msgstr["cnv_export"] . "/" . $msgstr["cnv_import"] ?></a>
-			<ul>
-				<li><a href='Javascript:EnviarFormaMNT("exportiso","<?php echo $msgstr["cnv_export"] . " " . $msgstr["cnv_iso"] ?>")'><?php echo $msgstr["cnv_export"] . " " . $msgstr["cnv_iso"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("exportjson","<?php echo $msgstr["export_json_title"] ?? ''; ?>")'><?php echo $msgstr["export_json_title"] ?? ''; ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("importiso","<?php echo $msgstr["cnv_import"] . " ISO " . $msgstr["archivo"] ?>")'><?php echo $msgstr["cnv_import"] . " ISO " . $msgstr["archivo"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("matchisofdt","<?php echo $msgstr["matchisofdt"] ?>")'><?php echo $msgstr["matchisofdt"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("uploadfile","<?php echo $msgstr["uploadfile"] ?>")'><?php echo $msgstr["uploadfile"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("crunchmf","<?php echo $msgstr["conv_so"] ?>")'><?php echo $msgstr["conv_so"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("cnvcsvtoiso","<?php echo $msgstr["cnv_csv_to_iso"] ?>")'><?php echo $msgstr["cnv_csv_to_iso"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("conversor_prc","<?php echo $msgstr["prc_title"] ?>")'><?php echo $msgstr["prc_title"] ?></a></li>
-				<?php if ($arrHttp["base"] == ("dcdspace")) { ?>
-					<li><a href='Javascript:EnviarFormaMNT("dcdspace","<?php echo $msgstr["dspace_title"] ?>")'><?php echo $msgstr["dspace_title"] ?></a></li>
-				<?php } ?>
-			</ul>
-		</li>
-		<li><a href="#"><?php echo $msgstr["dd_documents"] ?></a>
-			<ul>
-				<li><a href='Javascript:EnviarFormaMNT("importdoc","<?php echo $msgstr["dd_upload"] ?>")'><?php echo $msgstr["dd_upload"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("docbatchimport","<?php echo $msgstr["dd_batchimport"] ?>")'><?php echo $msgstr["dd_batchimport"] ?></a></li>
-				<li><a href='#'>&nbsp;</a></li>
-				<li><a href='Javascript:EnviarFormaMNT("docfilesconfig","<?php echo $msgstr["dd_config"] ?>")'><?php echo $msgstr["dd_config"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("docfilesconfigrct","<?php echo $msgstr["dd_configrct"] ?>")'><?php echo $msgstr["dd_configrct"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("docfilesrepair","<?php echo $msgstr["dd_repair"] ?>")'><?php echo $msgstr["dd_repair"] ?></a></li>
-			</ul>
-		</li>
-		<li><a href="#"><?php echo $msgstr["dbbackrest"] ?></a>
-			<ul>
-				<li><a href='javascript:EnviarFormaMNT("dbcp","<?php echo $msgstr["db_cp"] ?>")'><?php echo $msgstr["db_cp"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("dbrestore","<?php echo $msgstr["db_restore"] ?>")'><?php echo $msgstr["db_restore"] ?></a></li>
-				<li><a href='javascript:EnviarFormaMNT("dbdelcp","<?php echo $msgstr["db_delcp"] ?>")'><?php echo $msgstr["db_delcp"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("cleandb","<?php echo $msgstr["db_clean"] ?>")'><?php echo $msgstr["db_clean"] ?></a></li>
-			</ul>
-		</li>
-		<li><a href="#"><?php echo $msgstr["copyloanobjects"] ?></a>
-			<ul>
-				<li><a href='javascript:EnviarFormaMNT("linkcopies","<?php echo $msgstr["linkcopies"] ?>")'><?php echo $msgstr["linkcopies"] ?></a></li>
-				<?php if ($arrHttp["base"] != "copies" and $arrHttp["base"] != "providers" and $arrHttp["base"] != "suggestions" and $arrHttp["base"] != "purchaseorder" and $arrHttp["base"] != "users" and $arrHttp["base"] != "loanobjects" and $arrHttp["base"] != "trans" and $arrHttp["base"] != "suspml" and $arrHttp["base"] != "reserve") {
-					if ($copies == "Y" or $arrHttp["base"] == "copies" or $arrHttp["base"] == "loanobjects") {
-				?>
-
-						<li><a href='Javascript:EnviarFormaMNT("addloanobj","<?php echo $msgstr["addLOfromDB_mx"] ?>")'><?php echo $msgstr["addLOfromDB_mx"] ?></a></li>
-						<li><a href='Javascript:EnviarFormaMNT("addloanobjectcopies","<?php echo $msgstr["addLOwithoCP_mx"] ?>")'><?php echo $msgstr["addLOwithoCP_mx"] ?></a></li>
-						<li><a href='Javascript:EnviarFormaMNT("sync_copies_to_loanobjects", "<?php echo $msgstr["sync_copies_to_lo"]; ?>")'><?php echo $msgstr["sync_copies_to_lo"]; ?></a></li>
-						<li><a href='Javascript:EnviarFormaMNT("addcopiesdatabase","<?php echo $msgstr["addCPfromDB_mx"] ?>")'><?php echo $msgstr["addCPfromDB_mx"] ?></a></li>
-						<li><a href='Javascript:EnviarFormaMNT("barcodesearch","<?php echo $msgstr["barcode_search"] ?>")'><?php echo $msgstr["barcode_search"] ?></a></li>
-						<li><a href='Javascript:EnviarFormaMNT("copiesocurrenciesreport","<?php echo $msgstr["CPdupreport_mx"] ?>")'><?php echo $msgstr["CPdupreport_mx"] ?></a></li>
-				<?php }
-				} ?>
-			</ul>
-		</li>
-
-		<li><a href="#"><?php echo $msgstr["convert"]; ?> ISO &harr; UTF-8</A>
-			<ul>
-				<li><a href='Javascript:EnviarFormaMNT("convertdbutf","<?php echo $msgstr["convert_txtutf"] ?>")'><?php echo $msgstr["convert_txtutf"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("convertiso2utf","<?php echo $msgstr["cnv_iso2utf"] ?>")'><?php echo $msgstr["cnv_iso2utf"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("convertlangutf","<?php echo $msgstr["convert_langutf"] ?>")'><?php echo $msgstr["convert_langutf"] ?></a></li>
-				<li><a href='#'>&nbsp;</a></li>
-				<li><a href='Javascript:EnviarFormaMNT("convertdbiso","<?php echo $msgstr["convert_txtiso"] ?>")'><?php echo $msgstr["convert_txtiso"] ?></a></li>
-				<li><a href='Javascript:EnviarFormaMNT("convertlangiso","<?php echo $msgstr["convert_langiso"] ?>")'><?php echo $msgstr["convert_langiso"] ?></a></li>
-			</ul>
-		</li>
-		<?php
-		if (($_SESSION["profile"] == "adm" or isset($_SESSION["permiso"]["CENTRAL_ALL"]) or
-				isset($_SESSION["permiso"]["CENTRAL_EXDBDIR"]) or
-				isset($_SESSION["permiso"][$arrHttp["base"] . "_CENTRAL_EXDBDIR"]))
-			and isset($dirtree) and $dirtree == "Y"
-		) {
-
-		?>
-			<li><a href="#"><?php echo $msgstr["explore"]; ?></A>
-				<ul>
-
-					<li><a href='Javascript:EnviarFormaMNT("dirtree","<?php echo $arrHttp['base'] ?>")'><?php echo $msgstr["db_explorefldr"] . " " . $arrHttp['base'] ?></a></li>
-					<li><a href="#"><?php echo $msgstr["explore_sys_folders"] ?></a>
-						<ul>
-							<li><a href='Javascript:EnviarFormaMNT("dirtree","par")'><?php echo "par" ?></a></li>
-							<li><a href='Javascript:EnviarFormaMNT("dirtree","www")'><?php echo "www" ?></a></li>
-							<li><a href='Javascript:EnviarFormaMNT("dirtree","wrk")'><?php echo "wrk" ?></a></li>
-						</ul>
-					</li>
-
-				</ul>
-			</li>
-	</ul>
+<?php
+/* The side menu: group => [icon, items]. An item is [option, label, message shown, icon] */
+$m = function (string $key) use ($msgstr) { return $msgstr[$key] ?? ""; };
+$item = function (string $option, string $label, string $icon, ?string $message = null) {
+	return array($option, $label, $message ?? $label, $icon);
+};
+$groups = array();
+$groups[$m("dbmaintenance")] = array("fa-database", array(
+	$item("fullinv", $m("mnt_gli"), "fa-sync"),
+	$item("unlock", $m("mnt_unlock"), "fa-unlock"),
+	$item("cn", $m("assigncn"), "fa-list-ol"),
+	$item("protect", $m("protect_db_title"), "fa-shield-alt"),
+	$item("inicializar", $m("mnt_ibd"), "fa-eraser"),
+	$item("eliminarbd", $m("mnt_ebd"), "fa-trash-alt"),
+	$item("mxdbread", $m("mx_dbread"), "fa-eye"),
+	$item("manage_gizmo", $m("gizmo_manage"), "fa-magic"),
+	$item("sort_db_records", $m("sort_db_records"), "fa-sort-amount-down"),
+));
+$convert = array(
+	$item("exportiso", $m("cnv_export") . " " . $m("cnv_iso"), "fa-file-export"),
+	$item("exportjson", $m("export_json_title"), "fa-file-code"),
+	$item("importiso", $m("cnv_import") . " ISO " . $m("archivo"), "fa-file-import"),
+	$item("matchisofdt", $m("matchisofdt"), "fa-equals"),
+	$item("uploadfile", $m("uploadfile"), "fa-upload"),
+	$item("crunchmf", $m("conv_so"), "fa-desktop"),
+	$item("cnvcsvtoiso", $m("cnv_csv_to_iso"), "fa-file-csv"),
+	$item("conversor_prc", $m("prc_title"), "fa-cogs"),
+);
+if ($arrHttp["base"] == "dcdspace") $convert[] = $item("dcdspace", $m("dspace_title"), "fa-exchange-alt");
+$groups[$m("cnv_export") . " / " . $m("cnv_import")] = array("fa-exchange-alt", $convert);
+$groups[$m("dd_documents")] = array("fa-file-pdf", array(
+	$item("importdoc", $m("dd_upload"), "fa-upload"),
+	$item("docbatchimport", $m("dd_batchimport"), "fa-layer-group"),
+	$item("docfilesconfig", $m("dd_config"), "fa-cog"),
+	$item("docfilesconfigrct", $m("dd_configrct"), "fa-sliders-h"),
+	$item("docfilesrepair", $m("dd_repair"), "fa-wrench"),
+));
+$groups[$m("dbbackrest")] = array("fa-save", array(
+	$item("dbcp", $m("db_cp"), "fa-copy"),
+	$item("dbrestore", $m("db_restore"), "fa-undo"),
+	$item("dbdelcp", $m("db_delcp"), "fa-trash"),
+	$item("cleandb", $m("db_clean"), "fa-broom"),
+));
+$loans = array($item("linkcopies", $m("linkcopies"), "fa-link"));
+$system_bases = array("copies", "providers", "suggestions", "purchaseorder", "users", "loanobjects", "trans", "suspml", "reserve");
+if (!in_array($arrHttp["base"], $system_bases) and $copies == "Y") {
+	$loans[] = $item("addloanobj", $m("addLOfromDB_mx"), "fa-plus-circle");
+	$loans[] = $item("addloanobjectcopies", $m("addLOwithoCP_mx"), "fa-plus-square");
+	$loans[] = $item("sync_copies_to_loanobjects", $m("sync_copies_to_lo"), "fa-sync-alt");
+	$loans[] = $item("addcopiesdatabase", $m("addCPfromDB_mx"), "fa-clone");
+	$loans[] = $item("barcodesearch", $m("barcode_search"), "fa-barcode");
+	$loans[] = $item("copiesocurrenciesreport", $m("CPdupreport_mx"), "fa-list-alt");
+}
+$groups[$m("copyloanobjects")] = array("fa-book-reader", $loans);
+$groups[$m("convert") . " ISO / UTF-8"] = array("fa-language", array(
+	$item("convertdbutf", $m("convert_txtutf"), "fa-arrow-right"),
+	$item("convertiso2utf", $m("cnv_iso2utf"), "fa-arrow-right"),
+	$item("convertlangutf", $m("convert_langutf"), "fa-arrow-right"),
+	$item("convertdbiso", $m("convert_txtiso"), "fa-arrow-left"),
+	$item("convertlangiso", $m("convert_langiso"), "fa-arrow-left"),
+));
+if ((($_SESSION["profile"] ?? "") == "adm" or isset($_SESSION["permiso"]["CENTRAL_ALL"]) or
+		isset($_SESSION["permiso"]["CENTRAL_EXDBDIR"]) or
+		isset($_SESSION["permiso"][$arrHttp["base"] . "_CENTRAL_EXDBDIR"]))
+	and isset($dirtree) and $dirtree == "Y"
+) {
+	// For dirtree the "message" is the folder to open
+	$groups[$m("explore")] = array("fa-folder-open", array(
+		$item("dirtree", $m("db_explorefldr") . " " . $arrHttp["base"], "fa-folder", $arrHttp["base"]),
+		$item("dirtree", "par", "fa-folder", "par"),
+		$item("dirtree", "www", "fa-folder", "www"),
+		$item("dirtree", "wrk", "fa-folder", "wrk"),
+	));
+}
+$h = function ($s) use ($content_charset) {
+	return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, $content_charset ?? "UTF-8", false);
+};
+?>
+<nav class="mnt-nav">
+	<a class="mnt-home" href="#"><i class="fas fa-home"></i> <?php echo $h($msgstr["maintenance"] . ": " . $arrHttp["base"]) ?></a>
+<?php foreach ($groups as $title => $group) { ?>
+	<details>
+		<summary><i class="fas <?php echo $group[0] ?>"></i> <?php echo $h($title) ?></summary>
+		<ul>
+<?php foreach ($group[1] as $entry) { ?>
+			<li><a href="#" data-option="<?php echo $h($entry[0]) ?>" data-message="<?php echo $h($entry[2]) ?>"><i class="fas <?php echo $entry[3] ?>"></i> <?php echo $h($entry[1]) ?></a></li>
+<?php } ?>
+		</ul>
+	</details>
 <?php } ?>
 </nav>
 <!--administrar_default.php is never used see document.admin.action in javascript above -->
-<form name=admin method=post action=administrar_default.php onSubmit="Javascript:return false">
-	<input type=hidden name=base value=<?php if (isset($_REQUEST["base"])) echo $_REQUEST["base"] ?>>
-	<input type=hidden name=cipar value=<?php if (isset($_REQUEST["base"])) echo $_REQUEST["base"] ?>.par>
+<form name=admin method=post action=administrar_default.php target="mnt_content" onSubmit="Javascript:return false">
+	<input type=hidden name=base value="<?php echo htmlspecialchars($arrHttp["base"]) ?>">
+	<input type=hidden name=cipar value="<?php echo htmlspecialchars($arrHttp["base"]) ?>.par">
 	<input type=hidden name=Opcion>
 	<input type=hidden name=storein>
 	<input type=hidden name=copyname>
-	<input type=hidden name=encabezado value=s>
 	<input type=hidden name=folder>
 	<input type=hidden name=backtoscript value="/central/dbadmin/menu_mantenimiento.php">
 	<input type=hidden name=inframe value=0>
 	<input type=hidden name=tipo>
 	<input type=hidden name=function>
 	<input type=hidden name=targetcode>
-	<input type=hidden name=activa value=<?php echo $_REQUEST["base"] ?>>
+	<input type=hidden name=activa value="<?php echo htmlspecialchars($arrHttp["base"]) ?>">
 	<input type=hidden name=lang value=<?php echo $_SESSION["lang"] ?>>
 </form>

@@ -127,9 +127,9 @@ if (!isset($arrHttp["confirmcount"])) {
 		$outisotag1="outisotag1=3000";
 		$isotag1="isotag1=3000";
 	}
-	$strINV=$mx_path." ".$bd_mst." iso=$fullisoname  $outisotag1 -all now 2>&1";
+	$strINV=escapeshellarg($mx_path)." ".escapeshellarg($bd_mst)." ".escapeshellarg("iso=".$fullisoname)."  $outisotag1 -all now 2>&1";
 	echo $msgstr["commandline"].": $strINV<br>";
-	$strINV=$mx_path." ".$bd_mst." iso=$fullisoname  $outisotag1 -all now 2>&1";
+	$strINV=escapeshellarg($mx_path)." ".escapeshellarg($bd_mst)." ".escapeshellarg("iso=".$fullisoname)."  $outisotag1 -all now 2>&1";
 	ob_flush();flush();
 	exec($strINV, $output,$status);
 	$straux="";
@@ -151,7 +151,7 @@ if (!isset($arrHttp["confirmcount"])) {
 	ob_flush();flush();
 	//importing iso
 	if ($numerr==0){
-		$strINV=$mx_path." iso=$fullisoname create=".$db_path.$base."/data/".$base." $isotag1 -all now 2>&1";
+		$strINV=escapeshellarg($mx_path)." ".escapeshellarg("iso=".$fullisoname)." ".escapeshellarg("create=".$db_path.$base."/data/".$base)." $isotag1 -all now 2>&1";
 		echo "<br>".$msgstr["commandline"].": $strINV<br>";
 		exec($strINV, $output,$status);
 		$straux="";

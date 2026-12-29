@@ -1,346 +1,141 @@
 <?php
 /*
 20211215 fho4abcd Backbutton by & helper by included file
+20261228 rogercgui Rewritten: one loan object per record with its copies, messages
+                   for what is left out, no silent failure; see inc_loanobjects_gen.php
 */
 session_start();
-if (!isset($_SESSION["permiso"])){
-	header("Location: ../common/error_page.php") ;
+if (!isset($_SESSION["permiso"])) {
+    header("Location: ../common/error_page.php");
+    exit;
 }
-if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
+set_time_limit(0);
+if (!isset($_SESSION["lang"])) $_SESSION["lang"] = "en";
 include("../common/get_post.php");
 include("../config.php");
-$lang=$_SESSION["lang"];
+$lang = $_SESSION["lang"];
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
 include("../lang/acquisitions.php");
 include("../common/header.php");
-$base=$arrHttp['base']; //$_POST['base'];
-$backtoscript="../dbadmin/menu_mantenimiento.php"; // The default return script
-
+include("inc_loanobjects_gen.php");
+$base = $arrHttp["base"] ?? "";
+if ($base === "" || !preg_match('/^[A-Za-z0-9_-]+$/', $base) || !is_dir($db_path . $base)) die;
+$backtoscript = "../dbadmin/menu_mantenimiento.php";
+$send = ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["send"]));
 echo "<body>\n";
-echo "<script src=../dataentry/js/lr_trim.js></script>";
-if (isset($arrHttp["encabezado"])) {
-	include("../common/institutional_info.php");
-	$encabezado="&encabezado=s";
-
-}
-echo "<script language=\"javascript\">
-function validar()
-{
-if(document.form1.from.value<=0)
-{
-alert(\"Check the range!\");
-event.returnValue=false;
-return false;
-}
-return true;
-}
-</script>";
+if (isset($arrHttp["encabezado"])) include("../common/institutional_info.php");
 ?>
 <div class="sectionInfo">
-    <div class="breadcrumb"><?php echo "Add to Loan Objects: " . $base?>
-    </div>
-    <div class="actions">
-    <?php include "../common/inc_back.php";?>
-	</div>
-	<div class="spacer">&#160;</div>
+    <div class="breadcrumb"><?php echo lo_h(lo_msg("addLOfromDB_mx", "Add to Loan Objects")) . ": " . lo_h($base); ?></div>
+    <div class="actions"><?php include "../common/inc_back.php"; ?></div>
+    <div class="spacer">&#160;</div>
 </div>
 <?php
-$ayuda="menu_mantenimiento_addloanobject.html";
+$ayuda = "menu_mantenimiento_addloanobject.html";
 include "../common/inc_div-helper.php";
+$max_mfn = lo_max_mfn($base);
+$types = lo_item_types();
+$value = function (string $name, string $default = "") {
+    return lo_h($_POST[$name] ?? $default);
+};
 ?>
-</div>
 <div class="middle form">
-	<div class="formContent">
-<form id="form1" name="form1" method="post" action="">
-<label>
-<strong> Base:</strong>
-<?php include("../common/get_post.php");
-$base=$_POST['base'];
-echo $base;
-?>
-</label>
-<table>
-  <tr>
-  <td>
-    From
-	</td>
-	<td>
-   <input type="text" name="from" id="from" value="1"/>
- </td>
-  <td>To</td>
-  <td>
-  <input type="text" name="to" id="to" value="9999" />
-  </td>
-  <td>
-  last MFN=
-<?php
-  include("../common/get_post.php");
-$base=$_POST['base'];
-//$OS=strtoupper(PHP_OS);
-//$converter_path=$mx_path;
-//if (strpos($OS,"WIN")=== false)
-//{
-//$converter_path=str_replace('mx.exe','',$converter_path);
-//$converter_path.=$cisis_ver."mx";
-//}
-//else
-//$converter_path.=$cisis_ver."mx";
-//$mx_path=$converter_path;
-  $mx_max_mfn="$mx_path $db_path$base/data/$base count=1 " . ' "pft=f(maxmfn-1,0,0)"';
-  exec($mx_max_mfn,$outmx_max_mfn,$banderamx_max_mfn);
-//echo "cmd=$mx_max_mfn<BR>";
-//var_dump($outmx_max_mfn);
-//die;
-//for($i=0;$i<count($outmx_max_mfn);$i++)
-//{
-//$datosMFN.=$outmx_max_mfn[$i];
-//}
-//$split_mfn=explode("mfn=",$datosMFN);
-//$max_mfn=count($split_mfn);
- $max_mfn  = $outmx_max_mfn[0];
-  echo $max_mfn;
-?>
-  </td>
-  </tr>
-  <tr>
-  <td>
-  Field for barcode
-  </td>
-  <td>
-  <input type="text" name="field" id="field" value="82"/>
-  </td>
-  <td>
-  Sub-field
-  </td>
-  <td>
-  <input type="text" name="tag" id="tag" value="a"/>
-  </td>
- <td>
-  Control number field
-  </td>
-  <td>
-  <input name="cnf" type="text" id="cnf" value="1" />
-  </td>
-  </tr>
-  <tr>
-   <td>
-  Number of copies
-  </td>
-  <td>
-  <input name="nc" type="text" id="nc" value="3" />
-  </td>
-  <td>
-   or take the number of copies from field
-   </td>
-   <td>
-   <input name="fnc" type="text" id="fnc" />
-   </td>
-   <td>
-    and sub-field
-	</td>
-	<td>
-    <input type="text" name="ncsf" id="ncsf" />
-	</td>
-    </tr>
-	<tr>
-	<td>
-    Type of object
-	</td>
-	<td>
-     <select name="type" id="type">
-    <?php
-	@ $fp = fopen($db_path."circulation/def/$lang/items.tab", "r");
- flock($fp, 1);
- if (!$fp)
-   {
-     echo "Unable to open file circulation/def/$lang/items.tab.</strong></p></body></html>";
+<div class="formContent">
+<style>
+.lo-form td { padding: 4px 8px; vertical-align: middle; }
+.lo-form input[type=text], .lo-form input[type=number] { width: 8em; }
+.lo-result { margin-top: 1.5em; }
+</style>
 
-     exit;
-
-   }
-
-while(!feof($fp))
-{
- $order= fgets($fp, 100);
- $splitorder=explode("|",$order);
- echo "<option value=\"$splitorder[0]\"> $splitorder[1]</option>";
-}
- flock($fp, 3);
-  fclose($fp);
-	?>
-
-
-    </select>
-	</td>
-     <td>Main Library</td>
-	 <td>
-    <input type="text" name="ml" id="ml" />
-    </td>
-    <td>Secundary Library</td>
-	<td>
-    <input type="text" name="sl" id="sl" />
-    </td>
-   </tr>
-   <tr>
-   <td>
-        <?php
- include("../common/get_post.php");
-  $base=$arrHttp["base"];
-
-  echo " <input type=\"hidden\" value=\"$base\" name=\"base\"/>";
-  ?>
-      <input type="submit" name="sub" id="sub" value="Submit"
-  onClick="javascript:validar();" />
-  </td>
-     </tr>
-	 </table>
-
+<form method="post" action="" onsubmit="return loWait(this)">
+<input type="hidden" name="base" value="<?php echo lo_h($base); ?>">
+<?php if (isset($arrHttp["encabezado"])) echo "<input type='hidden' name='encabezado' value='s'>"; ?>
+<table class="lo-form">
+<tr><td>From</td><td><input type="number" min="1" name="from" value="<?php echo $value("from", "1"); ?>" required></td>
+    <td>To</td><td><input type="number" min="1" name="to" value="<?php echo $value("to", (string) max(1, $max_mfn)); ?>" required></td>
+    <td colspan="2">last MFN = <?php echo $max_mfn; ?></td></tr>
+<tr><td>Field for barcode</td><td><input type="text" name="field" value="<?php echo $value("field", "v82"); ?>" required></td>
+    <td>Sub-field</td><td><input type="text" name="tag" value="<?php echo $value("tag", "a"); ?>"></td>
+    <td>Control number field</td><td><input type="text" name="cnf" value="<?php echo $value("cnf", "v1"); ?>" required></td></tr>
+<tr><td>Number of copies</td><td><input type="number" min="1" max="500" name="nc" value="<?php echo $value("nc", "1"); ?>"></td>
+    <td>or take the number of copies from field</td><td><input type="text" name="fnc" value="<?php echo $value("fnc"); ?>"></td>
+    <td>and sub-field</td><td><input type="text" name="ncsf" value="<?php echo $value("ncsf"); ?>"></td></tr>
+<tr><td>Type of object</td><td><select name="type">
+<?php foreach ($types as $code => $name) {
+    $sel = (($_POST["type"] ?? "") === (string) $code) ? " selected" : "";
+    echo "<option value=\"" . lo_h($code) . "\"" . $sel . ">" . lo_h($name) . "</option>\n";
+} ?>
+</select>
+</td>
+    <td>Main Library</td><td><input type="text" name="ml" value="<?php echo $value("ml"); ?>"></td>
+    <td>Secondary Library</td><td><input type="text" name="sl" value="<?php echo $value("sl"); ?>"></td></tr>
+</table>
+<p><input type="submit" class="bt bt-green" name="send" value="<?php echo lo_h($msgstr["update"] ?? "Update"); ?>"></p>
 </form>
-</div>
 <?php
-include("../common/get_post.php");
-$base=$_POST['base'];
-$bdp="loanobjects";
-// calling wxis with IsisScript hi.xis in $db_path
-$IsisScript=$Wxis." IsisScript=".$db_path."hi.xis";
-//echo "hixis=$IsisScript<BR>";
-if (isset($_POST['from'])){
-$from=$_POST['from'];
-$to=$_POST['to'];
-$bprinc=$_POST['ml'];;
-$bsec=$_POST['sl'];
-$campo=$_POST['field'];
-$tag=$_POST['tag'];
-$CNF=$_POST['cnf'];
-//$OS=strtoupper(PHP_OS);
-//$converter_path=$mx_path;
-//if (strpos($OS,"WIN")=== false)
-//{
-//$converter_path=str_replace('mx.exe','',$converter_path);
-//$converter_path.=$cisis_ver."mx";
-//}
-//else
-//$converter_path.=$cisis_ver."mx.exe";
-//$mx_path=$converter_path;
-
-$mx="$mx_path"." $db_path".$base."/data/".$base." from=$from to=$to pft=v".$campo;
-$queryNro="$mx_path"." $db_path".$base."/data/".$base." from=$from to=$to pft=v".$CNF;
-$cantCopias=$_POST['nc'];
-$numcopiascampo=$_POST['fnc'];
-$numcopiassubcampo=$_POST['ncsf'];
-$type=$_POST['type'];
-exec($mx,$outmx,$banderamx);
-exec($queryNro,$outNro,$banderaNro);
-$dospuntos=explode("..",$outmx[0]);
-$dospuntosNro=explode("..",$outNro[0]);
-$cantReg=0;
-
-if($from<=$to && $to>0 && $from>0&&$to<=$max_mfn-1)
-{
-if(strlen($numcopiascampo)>0&& strlen($numcopiassubcampo)>0)
-{
-unset($strOutNumCop);
-$mx_num_cop="$mx_path"." $db_path".$base."/data/".$base." from=$from to=$to pft=v".$numcopiascampo;
-
-exec($mx_num_cop,$outmx_num_cop,$banderamx_num_cop);
-$splitCantCop=explode("..",$outmx_num_cop[0]);
-$numcopdef="yes";
-
-}
-$dif=$to-$from;
-for($i=1;$i<=$dif+1;$i++)
-{
-
-$valor=explode("^".$tag,$dospuntos[$i-1]);
-$inv=$valor[1];
-$invaux=explode("^",$inv);//comprobar q no existen mas etiquetas
-if(count($invaux)>0)
-{
-$inv=$invaux[0];
-}
-$Nro=$dospuntosNro[$i-1];
-if($numcopdef=="yes")
-{
-$cantC=0;
-$tmpStrSplit=$splitCantCop[$i-1];
-
-for($it=0;$it<strlen($tmpStrSplit)-1;$it++)
-{
-
-if($tmpStrSplit[$it]=='^'&&$tmpStrSplit[$it+1]=='n')
-{
-$cantC++;
-}
-}
-$cantCopias=$cantC;
-}
-else
-{
-$cantCopias=$_POST['nc'];
-}
-
-for($j=1;$j<=$cantCopias;$j++)
-{
-
-$str="<IsisScript name=hi>
-<parm name=cipar><pft>'$bdp.*=$db_path"."$bdp/data/$bdp.*',/
-'htm.pft=$bdp\data\$bdp.pft'</pft></parm>
-<do task=update>
-<parm name=db>$bdp</parm>
-<parm name=fst><pft>cat('$bdp.fst')</pft></parm>
-<parm name=mfn>New</parm>
-<field action=define tag=1102>Isis_Status</field>
-<update>
-<field action=add tag=1>".$Nro."</field>
-<field action=add tag=10>".$base."</field>
-<field action=add tag=959>^i".$inv."-".$j."^l".$bprinc."^b".$bsec."^o$type</field>
-<field action=add tag=1001>45</field>
-<field action=add tag=1092>0</field>
-<field action=add tag=1091>0</field>
-<field action=add tag=1002>45</field>
-<field action=add tag=3030>all</field>
-<field action=add tag=5001>$bdp</field>
-<field action=replace tag=100 split=occ><pft>(v100/)</pft></field>
-<write>Unlock</write>
-<display>
-<pft>if val(v1102) = 0 then '<b>Created!</b><hr>' fi </pft>
-<pft>if val(v1102) = 1 then '<b>Sorry, no registries created!</b><hr>' fi </pft>
-</display>
-</update>
-</do>
-</IsisScript>";
-// hi.xis script will be temporarily written to bases-directory as defined in $db_path
-@ $fp = fopen($db_path . "hi.xis", "w");
-
-@  flock($fp, 2);
-
-  if (!$fp)
-  {
-    echo "<p><strong> Error occurred in creating ISISScript. "
-         ."Please try again.</strong></p></body></html>";
-    exit;
-  }
-
-  fwrite($fp, $str);
-  flock($fp, 3);
-  fclose($fp);
-exec($IsisScript,$salida,$bandera);
-if(count($salida[0])>0)
-$cantReg++;
-
-}
-}
-if($cantReg>=1)
-echo "$cantReg loanobject records created!";
-else
-echo "NO loanobject records created!";
-}
-}
+echo lo_wait_layer();
+if ($send) lo_from_form($base, $max_mfn);
 ?>
 </div>
-
-<?php if (isset($arrHttp["encabezado"])) echo "<input type=hidden name=encabezado value=s>"?>
+</div>
 <?php
 include("../common/footer.php");
-?>
+
+/** One copy for each number: inventory = barcode value + "-" + number */
+function lo_from_form(string $base, int $max_mfn): void
+{
+    $from = max(1, (int) ($_POST["from"] ?? 1));
+    $to = min($max_mfn, (int) ($_POST["to"] ?? 0));
+    $field = lo_tag($_POST["field"] ?? "");
+    $cnf = lo_tag($_POST["cnf"] ?? "");
+    $fnc = lo_tag($_POST["fnc"] ?? "");
+    $nc = min(500, (int) ($_POST["nc"] ?? 0));
+    $errors = array();
+    if ($from > $to) $errors[] = "Check the range: \"from\" must not be greater than \"to\" or than the last MFN (" . $max_mfn . ").";
+    if ($field === "" || $cnf === "") $errors[] = "Fill in the barcode field and the control number field (field numbers, for example v82 and v1).";
+    if ($fnc === "" && $nc < 1) $errors[] = "Give the number of copies, or the field it is taken from.";
+    if ($errors) {
+        foreach ($errors as $e) echo "<p class='color-red'><strong>" . lo_h($e) . "</strong></p>";
+        return;
+    }
+    $count = ($fnc === "") ? "''" : "(" . lo_v($fnc, lo_sub($_POST["ncsf"] ?? "")) . "|~;~|)";
+    $lines = lo_mx($base, "mfn(1),'~|~',v" . $cnf . ",'~|~'," . lo_v($field, lo_sub($_POST["tag"] ?? "")) . "[1],'~|~'," . $count . "/", $from, $to);
+    $existing = lo_existing($base);
+    if ($lines === null || $existing === null) {
+        echo "<p class='color-red'><strong>mx could not read the database. Check \$cgibin_path in config.php.</strong></p>";
+        return;
+    }
+    $library = "^l" . lo_clean($_POST["ml"] ?? "") . "^b" . lo_clean($_POST["sl"] ?? "") . "^o" . lo_clean($_POST["type"] ?? "");
+    $records = $total = 0;
+    $skipped = array();
+    foreach ($lines as $line) {
+        $p = explode("~|~", $line);
+        if (count($p) != 4) continue;
+        list($mfn, $cn, $barcode, $from_field) = $p;
+        $mfn = (int) $mfn;
+        $cn = trim($cn);
+        $barcode = lo_clean($barcode);
+        if ($cn === "") { $skipped["without control number"][] = $mfn; continue; }
+        if ($barcode === "") { $skipped["with the barcode field empty"][] = $mfn; continue; }
+        if (isset($existing[$cn])) { $skipped["that already have loan objects"][] = $mfn; continue; }
+        $n = $nc;
+        if ($fnc !== "") {
+            // A number in the field is the number of copies; if not, each occurrence is a copy
+            $occ = array_values(array_filter(array_map("trim", explode("~;~", $from_field)), "strlen"));
+            $n = (count($occ) == 1 && ctype_digit($occ[0])) ? (int) $occ[0] : count($occ);
+            $n = min(500, $n);
+        }
+        if ($n < 1) { $skipped["without copies in the copies field"][] = $mfn; continue; }
+        $copies = array();
+        for ($j = 1; $j <= $n; $j++) $copies[] = "^i" . $barcode . "-" . $j . $library;
+        if (lo_create($base, $cn, $copies)) {
+            $records++;
+            $total += $n;
+            $existing[$cn] = true;
+        } else {
+            $skipped["that could not be written"][] = $mfn;
+        }
+    }
+    lo_report($records, $total, $skipped);
+}

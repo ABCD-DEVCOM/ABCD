@@ -178,7 +178,8 @@ foreach (array_keys($module_registry) as $registered_slug) {
         // is cross-origin), window.frameElement is null/inaccessible and the
         // function simply does nothing.
         function syncHostIframeForDropdown(openMenuEl) {
-            if (!window.frameElement) return;
+            // The bar is hidden in the content frame of the database maintenance, which sets its own height
+            if (!window.frameElement || window.name === "mnt_content") return;
             try {
                 if (openMenuEl) {
                     const neededHeight = Math.ceil(openMenuEl.getBoundingClientRect().bottom) + 8;

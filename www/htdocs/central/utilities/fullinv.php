@@ -517,7 +517,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                 $gizmoparameter = "";
                 for ($i = 1; $i <= $numgizmos; $i++) {
                     if (isset($arrHttp["gizmo" . $i])) {
-                        $gizmostr = $gizmostr . " gizmo=" . $db_path . $base . "/data/" . $arrHttp["gizmo" . $i];
+                        $gizmostr = $gizmostr . " " . escapeshellarg("gizmo=" . $db_path . $base . "/data/" . $arrHttp["gizmo" . $i]);
                         if ($gizmoparameter != "") $gizmoparameter .= "<br>";
                         $gizmoparameter .= $db_path . $base . "/data/" . $arrHttp["gizmo" . $i];
                     }
@@ -602,7 +602,7 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                     unset($tellnumber);
                     if (isset($_POST['tellnumber'])) $tellnumber = $_POST['tellnumber'];
                     $tellnumbervar = "1000000";
-                    if (isset($tellnumber)) $tellnumbervar = $tellnumber;
+                    if (isset($tellnumber)) $tellnumbervar = (string)(int)$tellnumber;
                 }
                 $tellvar .= $tellnumbervar;
 
@@ -675,16 +675,16 @@ if (isset($arrHttp["fstfile"]))      $presetfstfile = $arrHttp["fstfile"];
                     }
                 }
 
-                $strINV = $mx_path;
-                $strINV .= " cipar=" . $cipar_seguro;
-                $strINV .= " db=" . $bd . "/data/" . $base;
-                $strINV .= " fst=@" . $bd . "/data/" . $fst;
+                $strINV = escapeshellarg($mx_path);
+                $strINV .= " " . escapeshellarg("cipar=" . $cipar_seguro);
+                $strINV .= " " . escapeshellarg("db=" . $bd . "/data/" . $base);
+                $strINV .= " " . escapeshellarg("fst=@" . $bd . "/data/" . $fst);
                 $strINV .= $gizmostr;
                 $strINV .= " " . $strip_var;
-                if ($actab != "ansi") $strINV .= " actab=" . $actab;
-                if ($uctab != "ansi") $strINV .= " uctab=" . $uctab;
-                if ($stw != "") $strINV .= " stw=@" . $stw;
-                $strINV .= " " . $incr_var . "=" . $bd . "/data/" . $base . " -all now " . $tellvar . " 2>&1";
+                if ($actab != "ansi") $strINV .= " " . escapeshellarg("actab=" . $actab);
+                if ($uctab != "ansi") $strINV .= " " . escapeshellarg("uctab=" . $uctab);
+                if ($stw != "") $strINV .= " " . escapeshellarg("stw=@" . $stw);
+                $strINV .= " " . escapeshellarg(trim($incr_var) . "=" . $bd . "/data/" . $base) . " -all now " . $tellvar . " 2>&1";
 
                 // ===================================================================================
                 // NEW LAYOUT OF THE EXECUTION PROCESS (Conditional Integrated Terminal)

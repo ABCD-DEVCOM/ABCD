@@ -95,7 +95,7 @@ if (!isset($arrHttp["confirmcount"])) {
     $parameters= "<br>";
     $parameters.= "database: ".$bd."/data/".$base."<br>";
     $retag_path=$cisis_path."retag".$exe_ext;
-    $strINV=$retag_path." ".$bd."/data/".$base." unlock 2>&1";
+    $strINV=escapeshellarg($retag_path)." ".escapeshellarg($bd."/data/".$base)." unlock 2>&1";
 
     // execute the command
     exec($strINV, $output,$status);

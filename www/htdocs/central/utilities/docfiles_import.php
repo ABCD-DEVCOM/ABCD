@@ -628,7 +628,7 @@ global $cisis_ver, $cgibin_path, $coldocfull, $colsrcfull, $db_path, $msgstr, $m
     ** Read from stdin so tika will not complain about the filename (or filename encoding).
     ** Using < in the command implies that the log message must contain &lt; in stead of <
     */
-    $tikacommand='java -jar '.$cgibin_path.$tikajar.' -r -'.$textmode.' <'.$docpath.' 2>&1 >'.$tikafile;
+    $tikacommand='java -jar '.escapeshellarg($cgibin_path.$tikajar).' -r '.escapeshellarg('-'.$textmode).' < '.escapeshellarg($docpath).' 2>&1 > '.escapeshellarg($tikafile);
     $tikashowcmd='java -jar '.$cgibin_path.$tikajar.' -r -'.$textmode.' &lt;'.$docpath.' 2>&1 >'.$tikafile;
     tolog ("<li>".$msgstr['procesar'].": ".$tikashowcmd."</li>");
     exec( $tikacommand, $output, $status);
@@ -948,7 +948,7 @@ global $cisis_ver, $cgibin_path, $coldocfull, $colsrcfull, $db_path, $msgstr, $m
         /*
         ** run mx to create the record
         */
-        $mxcommand= $mx_path." null proc=@".$procfile. " append=".$db_path.$basename."/data/".$basename. " count=1 now -all 2>&1";
+        $mxcommand= escapeshellarg($mx_path)." null ".escapeshellarg("proc=@".$procfile)." ".escapeshellarg("append=".$db_path.$basename."/data/".$basename)." count=1 now -all 2>&1";
         $mxpretty=str_replace("<","&lt;",$mxcommand);
         $mxpretty=str_replace(">","&gt;",$mxpretty);
         tolog("<li>".$msgstr['procesar'].": ".$mxpretty."</li>");
