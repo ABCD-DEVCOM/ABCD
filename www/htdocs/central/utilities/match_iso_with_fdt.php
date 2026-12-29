@@ -219,9 +219,9 @@ if ($confirmcount==1) {  /* - Second screen: Present a menu with parameters -*/
     </table><hr>
     <?php
     if (isset($arrHttp["feedbacklevel"])) {
-        $feedback="-f ".$arrHttp["feedbacklevel"];
+        $feedback="-f ".escapeshellarg($arrHttp["feedbacklevel"]);
     }
-    $strINV=$cnvexe." -i $fullisoname  -o $fullisonamefdt -d $fullfdtfile $feedback 2>&1";
+    $strINV=escapeshellarg($cnvexe)." -i ".escapeshellarg($fullisoname)."  -o ".escapeshellarg($fullisonamefdt)." -d ".escapeshellarg($fullfdtfile)." $feedback 2>&1";
     //Execute command
     exec($strINV, $output,$status);
     $straux="";

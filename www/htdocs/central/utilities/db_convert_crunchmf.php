@@ -42,7 +42,7 @@ if (isset($arrHttp["accion"]) && $arrHttp["accion"] == "convert_export") {
     $target_full_path = $data_path . $target_base_name;
 
     // Command: crunchmf base base_suffix
-    $cmd = "$crunchmf $full_base_path $target_full_path 2>&1";
+    $cmd = escapeshellarg($crunchmf)." ".escapeshellarg($full_base_path)." ".escapeshellarg($target_full_path)." 2>&1";
 
     exec($cmd, $output, $status);
 

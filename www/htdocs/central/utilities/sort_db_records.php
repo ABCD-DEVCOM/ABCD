@@ -255,11 +255,11 @@ if ($confirmcount==2) {
 	}
 	$from=$db_path.$arrHttp["base"]."/data/".$arrHttp["base"];
 
-	$commandline=$msrt_path." ".$from." ".$sort_key_length." ";
+	$commandline=escapeshellarg($msrt_path)." ".escapeshellarg($from)." ".(int)$sort_key_length." ";
 	if ($tipof=="fmttag") {
-		$commandline=$commandline."tag=".$fmttag;
+		$commandline=$commandline.escapeshellarg("tag=".$fmttag);
 	} else {
-		$commandline=$commandline.$fmtformat;
+		$commandline=$commandline.escapeshellarg($fmtformat);
 	}
 	/* Option -mfn NOT used
 	** $commandline=$commandline." -mfn";

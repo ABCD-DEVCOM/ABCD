@@ -56,6 +56,17 @@ echo abcd_run_hook('abcd_header_end', '');
 	<?php
 	include("css_settings.php");
 	?>
+	<!-- Pages opened in the content frame of the database maintenance menu -->
+	<style>html.mnt-frame .heading, html.mnt-frame .footer, html.mnt-frame .sectionInfo, html.mnt-frame .helper { display: none !important; }
+	html.mnt-frame body, html.mnt-frame .middle, html.mnt-frame .formContent { background: #fff; }
+	html.mnt-frame .middle.form, html.mnt-frame .middle.form > .formContent { border: 0; box-shadow: none; margin: 0; }</style>
+	<script>
+		if (window.name === "mnt_content" && window.parent !== window) {
+			// The home page takes the whole window again
+			if (/\/(inicio|homepage)\.php$/.test(location.pathname)) window.top.location.href = location.href;
+			else document.documentElement.classList.add("mnt-frame");
+		}
+	</script>
 </head>
 <?php
 /*

@@ -178,6 +178,11 @@ $donimg="img src='../dataentry/img/recordvalidation_p.gif' alt='" .$msgstr["okac
     </table>
     <br>
 <?php
+if (!is_dir($targetfolder)) {
+    echo "<p class='color-red'><strong>Folder not found: ".htmlspecialchars($targetfolder)."</strong></p></div></div>";
+    include("../common/footer.php");
+    die;
+}
 // Get an iterator for this folder. Throws an execption when folder does not exist
 $iterator  = new RecursiveDirectoryIterator($targetfolder);
 
