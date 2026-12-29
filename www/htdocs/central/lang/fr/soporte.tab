@@ -566,6 +566,7 @@ sort_not_in_fdt=L'étiquette est absente du FDT.
 sort_tag=Trier par étiquette
 sort_tagval=La valeur de l'étiquette doit être comprise entre 1 et 999.
 sourceis=La source est
+suggestion=Suggestion
 start=Commencer
 status_all_ext=Extensions activées
 status_collection=Utilisez-vous des fichiers numériques ?
