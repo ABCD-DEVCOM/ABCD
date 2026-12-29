@@ -566,6 +566,7 @@ sort_not_in_fdt=Tag is NOT present in the FDT
 sort_tag=Sort by tag
 sort_tagval=Tag value must be in range 1-999
 sourceis=Source is
+suggestion=Suggestion
 start=Start
 status_all_ext=Enabled Extensions
 status_collection=Do you use digital files?

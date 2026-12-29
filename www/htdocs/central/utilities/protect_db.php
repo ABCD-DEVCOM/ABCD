@@ -2,6 +2,7 @@
 /* Modifications
 20210413 fho4abcd Redesign. Improved:helper fragment+breadcrumb+feedback+simplified coding,...
 20211215 fho4abcd Backbutton by included file. Rename file to protect_db.php. Improve strings
+20261229 fho4abcd Test referrer+ radio buttons replace checkbox: better status and feedback+translated
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
@@ -9,12 +10,14 @@ if (!isset($_SESSION["permiso"])){
 }
 if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include ("../config.php");
 $lang=$_SESSION["lang"];
 include("../common/header.php");
 include("../lang/dbadmin.php");
 include("../lang/admin.php");
 include("../lang/soporte.php");
+//foreach ($arrHttp as $var=>$value) echo "$var=".htmlspecialchars($value)."<br>";//die;
 
 $backtoscript="../dbadmin/menu_mantenimiento.php";
 $base=$arrHttp["base"];
@@ -52,21 +55,19 @@ if (!isset($_SESSION["permiso"]["CENTRAL_ALL"])){
 if (!isset($arrHttp["action"])){
     ?>
     <div align=center>
-        <b><?php echo $msgstr["bd"].": ".$arrHttp["base"]." &rarr; ".$protectstatusmsg ?></b><br><br>
+        <b><?php echo $msgstr["bd"].": ".$arrHttp["base"]." &rarr; ".$msgstr["currentstatus"]." &rarr; ".$protectstatusmsg ?></b><br><br>
     </div>
     <form name=protect method=post>
         <input type=hidden name=base value=<?php echo $arrHttp["base"]?>>
         <table align=center>
-            <?php if ($protectstatus==0) {?>
-            <tr><td><input type=checkbox name=action value=protect_db></td>
+            
+            <tr><td><input type=radio name=action value=protect_db <?php if ($protectstatus==0) {echo "checked";}?>></td>
                 <td><?php echo $msgstr["protect_db"]?></td>
             </tr>
-            <?php } else { ?>
-            <tr><td><input type=checkbox name=action value=unprotect_db></td>
+            <tr><td><input type=radio name=action value=unprotect_db <?php if ($protectstatus!=0) {echo "checked";}?>></td>
                 <td><?php echo $msgstr["unprotect_db"]?></td>
             </tr>
-            <?php } ?>
-            <tr><td></td><td><input type=submit  value=<?php echo $msgstr["procesar"]?> ></td></tr>
+            <tr><td></td><td><input type=submit class="bt-green" value="<?php echo $msgstr["procesar"]?>" ></td></tr>
         </table>
     </form>
     </div>
@@ -77,32 +78,36 @@ if (!isset($arrHttp["action"])){
     if (isset($_POST['action'])) $action=$_POST['action'];
     if ($action=="protect_db") {
         if (!$handle = fopen($protectfilename, 'w')) {
-            $execstatus=" FAILED!!! &rarr; Cannot open file ".$protectfilename;
+            $execstatus=$msgstr["notok"]." !!! &rarr;<br>".$msgstr["copenfile"]." '".$protectfilename."'";
         }        
         if ( $handle and fwrite($handle, "PROTECTED") === FALSE) {
-            $execstatus=" FAILED!!! &rarr; Cannot write to file ".$protectfilename;
+            $execstatus=$msgstr["notok"]." !!! &rarr;<br>".$msgstr["cwritefile"]." '".$protectfilename."'";
         }
         if ( $handle and $execstatus=="??") {
             fclose($handle);
-            $execstatus= " OK";
+            $execstatus=$msgstr["isok"];
         }
     } else if ($action=="unprotect_db") {
-        $execstatus= " OK";
+        $execstatus=$msgstr["isok"];
         if (file_exists($protectfilename)){
             if (!unlink($protectfilename)) {
-                $execstatus=" FAILED!!!";
+                $execstatus=$msgstr["notok"]." !!! &rarr; <br>'".$protectfilename."' ".$msgstr["nodeleted"];
             }
         }
     }
     if (file_exists($protectfilename)) {
-        $protectstatusmsg="Protected";
+        $protectstatusmsg=$msgstr["protect_db_prot"];
     } else {
-        $protectstatusmsg="NOT protected";
+        $protectstatusmsg=$msgstr["protect_db_unprot"];
     }
 ?>
     <div align=center>
+        <?php if ($execstatus==$msgstr["isok"]) {?>
         <h4><?php echo $arrHttp["base"].": ".$msgstr[$arrHttp["action"]]." &rarr; ".$execstatus?></h4>
-         <b><?php echo $msgstr["bd"].": ".$arrHttp["base"]." &rarr; ".$protectstatusmsg ?></b>
+        <?php } else { ?>
+        <h4 style="color:red"><?php echo $arrHttp["base"].": ".$msgstr[$arrHttp["action"]]." &rarr; ".$execstatus?></h4>
+        <?php }?>
+        <b><?php echo $msgstr["bd"].": ".$arrHttp["base"]." &rarr; ".$msgstr["currentstatus"]." &rarr; ".$protectstatusmsg ?></b><br><br>
     </div>
 </div>
 </div>

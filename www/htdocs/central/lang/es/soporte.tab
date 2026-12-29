@@ -566,6 +566,7 @@ sort_not_in_fdt=La etiqueta NO está presente en el FDT
 sort_tag=Ordenar por etiqueta
 sort_tagval=El valor de la etiqueta debe estar en el rango 1.-999
 sourceis=La fuente es
+suggestion=Sugerencia
 start=Comenzar
 status_all_ext=Extensiones habilitadas
 status_collection=¿Utilizas archivos digitales?

@@ -5,12 +5,14 @@
 20210324 fho4abcd Reprogrammed, improved feedback
 20211215 fho4abcd Backbutton by included file
 20220713 fho4abcd Use $actparfolder as location for .par files
+20261228 fho4abcd Test referrer+ colored buttons
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
 	header("Location: ../common/error_page.php") ;
 }
 include("../common/get_post.php");
+include("../common/inc_check_referrer.php");
 include("../config.php");
 include("../lang/admin.php");
 include("../lang/dbadmin.php");
@@ -26,9 +28,9 @@ function Confirmar(){
     global $msgstr;
     ?>
     <br><br>
-	<input type=button name=continuar value="<?php echo $msgstr["procesar"]?>" onclick=Confirmar()>
+	<input type=button name=continuar class="bt-red" value="<?php echo $msgstr["procesar"]?>" onclick=Confirmar()>
 	&nbsp; &nbsp;
-    <input type=button name=cancelar value="<?php echo $msgstr["cancelar"] ?>" onclick=Regresar()>
+    <input type=button name=cancelar class="bt-green" value="<?php echo $msgstr["cancelar"] ?>" onclick=Regresar()>
 	</div></div></body></html>
     <?php
 }
