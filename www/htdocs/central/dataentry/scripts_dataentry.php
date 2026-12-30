@@ -786,6 +786,7 @@ function CancelarActualizacion(){
 		}
 
 		tbody.appendChild(newRow);
+		document.dispatchEvent(new CustomEvent('abcd:fields-changed', { detail: { tag: String(tag) } }));
 	}
 
 	function deleteRow(tableID) {

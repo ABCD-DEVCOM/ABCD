@@ -3,6 +3,7 @@
 20250402 fho4abcd Copy default from worksheet to <input value=...>, replace dropdown by button
 20250901 fho4abcd Copy default from worksheet for dropdown list in case of redraw command
 20260529 rogercgui Implement type IND for indicators, added historical fallback for older databases that still use ‘S’ for indicators, added comments and improved code readability
+20261229 rogercgui Attributes of the plugins in the inputs of the subfields (hook dataentry_input_attributes)
 */
 // The occurrences of the field / para colocar las ocurrencias del campo
 var valoresCampo=new Array(200)
@@ -391,6 +392,15 @@ function Redraw(xsalida,newSc,add_name){
     html+="</table>"
     elem = document.getElementById("asubc");
     elem.innerHTML = html;
+    // Attributes of the plugins, SubCampoAttr is written by campos.php
+    for (i=0;i<=M;i++){
+        code=lista_sc[i].substr(1,1)
+        ctrl=returnObjById(lista_sc[i])
+        attrs=(i<2 && SubCampoAttr["I"+code]) || SubCampoAttr[code]
+        if (!ctrl || !attrs) continue
+        for (var attr in attrs) ctrl.setAttribute(attr,attrs[attr])
+    }
+    document.dispatchEvent(new CustomEvent("abcd:fields-changed",{detail:{tag:TagCampo.substr(3)}}))
 }
 
 function BajarOcurrencia(id){

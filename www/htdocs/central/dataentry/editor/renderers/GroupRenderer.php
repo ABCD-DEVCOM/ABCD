@@ -393,6 +393,7 @@ class GroupRenderer
             var currentRow = btn.closest('tr');
             currentRow.parentNode.insertBefore(clone, currentRow.nextSibling);
             ABCD_updateRowNumbers(tag);
+            document.dispatchEvent(new CustomEvent('abcd:fields-changed', { detail: { tag: String(tag) } }));
         }
 
         function ABCD_removeInlineRow(tag, btn) {
