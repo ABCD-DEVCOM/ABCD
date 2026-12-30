@@ -7,6 +7,7 @@
 20250402 fho4abcd Added translations for js. Added standard helper and footer
 20260529 rogercgui Implement type IND for indicators, added historical fallback for older databases that still use ‘S’ for indicators, added comments and improved code readability
 20260923 fho4abcd Added script Ayuda (copied from scripts_dataentry). Can be extended for subfield help
+20261229 rogercgui Hook dataentry_input_attributes for the inputs of the subfields
 */
   session_start();
 if (!isset($_SESSION["permiso"])){
@@ -17,6 +18,7 @@ include("../common/get_post.php");
 include("../config.php");
 
 include ("../lang/admin.php");
+require_once("editor/helpers/HookHelper.php");
 include("../common/header.php");
 
 // Extract the subfields
@@ -47,6 +49,7 @@ echo "is_marc='".$arrHttp["is_marc"]."'\n";
 echo "PickList=new Array()\n";
 echo "NamePickList=new Array()\n";
 echo "SubCampos=new Array()\n";
+echo "SubCampoAttr={}\n";
 
 // Array para reconstruir a variável SubC global do JS legado
 $subc_js_array = array();
@@ -87,6 +90,10 @@ foreach ($fp as $linea) {
 			// Alimenta os rótulos de forma indexada
 			$label = isset($l[2]) ? trim($l[2]) : $key;
 			echo "SubCampos['" . $key . "']='" . addslashes($label) . "'\n";
+
+			// Attributes of the plugins, set by Redraw() in editarocurrencias.js
+			$attributes = HookHelper::inputAttributes(preg_replace('/[^A-Za-z0-9]/', '', (string)($arrHttp["tag"] ?? "")), $base, ($l[0] == "IND" ? "I" : "") . $code);
+			if ($attributes) echo "SubCampoAttr[" . json_encode($key, JSON_HEX_TAG) . "]=" . json_encode($attributes, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
 		}
 	}
 }

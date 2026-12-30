@@ -13,6 +13,7 @@
 require_once __DIR__ . '/helpers/ConfigHelper.php';
 require_once __DIR__ . '/helpers/SubfieldHelper.php';
 require_once __DIR__ . '/helpers/CalendarHelper.php';
+require_once __DIR__ . '/helpers/HookHelper.php';
 
 // Renderers
 require_once __DIR__ . '/renderers/HtmlAreaRenderer.php';

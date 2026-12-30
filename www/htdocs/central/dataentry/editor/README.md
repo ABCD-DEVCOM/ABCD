@@ -13,6 +13,7 @@ This directory contains the modular classes extracted from the `dibujarhojaentra
 - **SubfieldHelper.php**: Responsible for extracting and decoding CISIS subfield values (e.g., `^aValue^bValue`).
 - **CalendarHelper.php**: Renders the datepicker button and manages the logic for date selection and ISO format conversion.
 - **ConfigHelper.php**: Reads system-level definitions (such as `dr_path.def`) to dynamically enable modern features like Inline Subfields.
+- **HookHelper.php**: Hooks for plugins in the fields: `dataentry_field_actions` (buttons beside the field) and `dataentry_input_attributes` (extra attributes of the inputs, e.g. for autocomplete).
 
 ### Renderers (HTML Interface Components)
 - **TextRenderer.php**: The core component for rendering standard text boxes, password fields, and autoincrement fields.

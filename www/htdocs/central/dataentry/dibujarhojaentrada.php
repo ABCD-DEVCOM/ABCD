@@ -21,6 +21,7 @@
 20251223 fho4abcd Formatted code +HTML5
 20260602 rogercgui Added suppot for more fixed fields: Matrix (M) and LDR. For Matrix, both Edit and Add buttons are added if the field is repeatable in the FDT. For LDR, only the Edit button is added.
 20261204 rogercgui Tab styles/scripts printed by PrepararFormato(), not on include (page was in Quirks Mode)
+20261229 rogercgui Hooks for plugins: dataentry_field_actions and dataentry_input_attributes (editor/helpers/HookHelper.php)
 */
 require_once("combo_inc.php");
 require_once("../common/inc_calendar.php");
@@ -439,6 +440,7 @@ function PrepararFormato()
 								} else {
 									if ($t[7] != "I") echo "";
 								}
+								if ($t[7] != "I") echo HookHelper::fieldActions((string) $tag, (string) $arrHttp["base"]);
 								echo "</td>\n";
 							}
 							$nsc = strlen(rtrim($t[5]));
@@ -456,6 +458,9 @@ function PrepararFormato()
 							if (trim($tipo_e) == "") $tipo_e = "X";
 							if (isset($t[15]))
 								if (!$ver and $valortag[$tag] == "") $valortag[$tag] = $t[15];
+							// Attributes of the plugins in the inputs of this field
+							$input_hook = !$ver && HookHelper::hasInputHook();
+							if ($input_hook) ob_start();
 							switch ($tipo_e) { // Switch on mix of field type/field type
 								case "HASH":
 									HashRenderer::render($vars[$ivars], $fondocelda, $titulo, $ver, $len, $tag, $ksc, $tipo, $delrep, $ayuda);
@@ -858,6 +863,7 @@ function PrepararFormato()
 									}
 									break;
 							} //end switch tipo_e
+							if ($input_hook) echo HookHelper::addAttributes((string) ob_get_clean(), (string) $tag, (string) $arrHttp["base"]);
 						}
 					}
 				}
