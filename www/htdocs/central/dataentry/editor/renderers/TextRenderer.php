@@ -12,6 +12,7 @@
  * - 2026-05-01: Added comments and documentation for the render method and its parameters.
  * - 2026-06-10: Implemented support for password fields with optional secure password validation based on configuration settings.
  * - 2026-06-11: Refactored the render method to improve readability and maintainability, and added handling for auto-increment fields with permission checks for assigning control numbers.
+ * - 2026-12-30: A password that the operator cannot see (inc_private_fields.php) is not shown; empty keeps it.
  */
 
 
@@ -159,6 +160,9 @@ class TextRenderer {
                         case "P":
                         case "PR":
                             $it = "password\"";
+                            include_once __DIR__ . "/../../../common/inc_private_fields.php";
+                            $keep_password = ($arrHttp["Mfn"] ?? "New") != "New" && in_array((string) $tag, abcd_private_tags((string) $arrHttp["base"]), true);
+                            if ($keep_password) $it .= " data-keep=\"1\" autocomplete=\"new-password\"";
                             if ((isset($SECURE_PASSWORD_LEVEL) and $SECURE_PASSWORD_LEVEL != "") or
                                 (isset($SECURE_PASSWORD_LENGTH) and $SECURE_PASSWORD_LENGTH != "")
                             )
@@ -252,7 +256,7 @@ class TextRenderer {
             if ($tipo == "P" or $tipo == "PR") {
                     ?>
                     <script>tag_password='tag<?php echo $tag; ?>'
-            mandatory_password='<?php echo $mandatory; ?>'
+            mandatory_password='<?php echo $keep_password ? "0" : $mandatory; ?>'
             </script>
             <a class="bt-fdt w-2" href="javascript:DisplayPassword('tag<?php echo $tag ?>')">
             <i class="far fa-eye"></i> <?php echo $msgstr["ver"] ?></a>
@@ -288,6 +292,7 @@ class TextRenderer {
             <a class="bt-fdt w-2" href="javascript:DisplayPassword('confirmpwd')">
             <i class="far fa-eye"></i> <?php echo $msgstr["ver"]; ?></a>
             <?php
+                if ($keep_password) echo "<br><small>" . ($msgstr["pass_keep"] ?? "") . "</small>";
                 }
             }
             if ($tipo == "SRO" or $tipo == "MRO") {

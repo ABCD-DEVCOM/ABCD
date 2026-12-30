@@ -187,6 +187,7 @@ openwindow=Ouvrir dans une nouvelle fenêtre
 osep=Répéter le séparateur
 otrotermino_1=Pour aller à un terme spécifique, tapez ses premiers caractères
 otrotermino_2=et cliquer sur
+pass_keep=Le mot de passe actuel n'est pas affiché. Laissez le champ vide pour le conserver.
 passconfirm=Le mot de passe et sa confirmation ne correspondent pas
 password=Mot de passe
 permisodb=Vous avez ouvert une session sur cette base de données en qualité de

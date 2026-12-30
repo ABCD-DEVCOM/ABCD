@@ -17,6 +17,7 @@
 20250310 fho4abcd Write log controlled by $log (set in abcd.def parameter REG_LOG)
 20261130 rogercgui OPAC: query values converted to ISO-8859-1 for ANSI databases (as the output is converted to UTF-8)
 20261225 rogercgui Hooks abcd_wxis_before (a plugin can refuse the operation) and abcd_wxis_after
+20261230 rogercgui Password of the library users only for CENTRAL_ALL (inc_private_fields.php)
 */
 global $def_db,$server_url, $wxis_exec, $wxisUrl, $unicode,$charset,$cgibin_path,$postMethod,$meta_encoding,$def,$arrHttp;
 global $ABCD_scripts_path,$app_path, $log;
@@ -38,6 +39,10 @@ if (function_exists('abcd_run_hook')) {
         abcd_refuse_request((int)($abcd_wxis_gate['status'] ?? 403), (string)($abcd_wxis_gate['message'] ?? 'Operation not allowed.'));
     }
 }
+
+// Fields that the operator can not see
+include_once __DIR__."/inc_private_fields.php";
+$query=abcd_private_query($query,$IsisScript,(string)$actual_db);
 
 // Always read dr_path.def
 if (file_exists($db_path.$actual_db."/dr_path.def")){
@@ -182,6 +187,7 @@ if (isset($wxisUrl) and $wxisUrl!=""){
         }
     }
 }
+$contenido=abcd_private_output($contenido,(string)$actual_db);
 // Convert to UTF-8 if necessary
 $cset=strtoupper($meta_encoding);
 unset($cont_cnv);

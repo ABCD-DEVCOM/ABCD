@@ -18,6 +18,7 @@
 		<field action=cgi tag=2022>id</field>
 		<field action=cgi tag=3000>Expresion</field>
 		<field action=cgi tag=3030>Formato</field>
+		<field action=cgi tag=3032>prepft</field>	<!-- put in front of the format of the record -->
 		<field action=cgi tag=3040>prologo</field>
 		<field action=cgi tag=3050>epilogo</field>
 		<field action=cgi tag=3033>Diferido</field>
@@ -73,9 +74,10 @@
 
 				<loop>
 					<field action=import tag=3030>3030</field>
+					<field action=import tag=3032>3032</field>
 					<field action=import tag=5001>5001</field>
 					<display><pft>if val(v1091)=1 or val(v1091)=2 then '$$DELETED' fi</pft></display>
-					<display><pft type=reload><pft>if val(v1091)<>1 and val(v1091)<>2 then if v3030='ALL' then v3030 else '@'v3030'.pft' fi fi</pft</pft></display>
+					<display><pft type=reload><pft>if val(v1091)<>1 and val(v1091)<>2 then if v3030='ALL' then v3030 else v3032,'@'v3030'.pft' fi fi</pft</pft></display>
 				</loop>
 				<display><pft></pft></display>
 				<display><pft type=reload><pft>if val(v1091)<>1 and val(v1091)<>2 then if v3030<>'ALL' and v9001<>'presentar_captura' then '@epilogoact.pft' fi FI</pft></pft></display>
@@ -95,9 +97,10 @@
 				<field action=define tag=1199>Isis_RecordStatus</field>
 				<loop>
 					<field action=import tag=3030>3030</field>
+					<field action=import tag=3032>3032</field>
 					<field action=import tag=5001>5001</field>
 					<display><pft>if val(v1102)=1 then 'Registro Eliminado' fi</pft></display>
-					<display><pft type=reload><pft>if v3030= 'ALL' then v3030 else '@'v3030,'.pft' fi</pft></pft></display>
+					<display><pft type=reload><pft>if v3030= 'ALL' then v3030 else v3032,'@'v3030,'.pft' fi</pft></pft></display>
 				</loop>
 			</do>
 		<flow action=exit>1</flow>
@@ -165,8 +168,9 @@
                 <field action=import tag=5001>5001</field>
                 <field action=import tag=5015>5015</field>
                 <field action=import tag=3030>3030</field>
+                <field action=import tag=3032>3032</field>
 				<field action=import tag=3000>3000</field>
-                <display><pft type=reload><pft>if v3030='ALL' then 'ALL' else '@'v3030'.pft' fi</pft></pft></display>
+                <display><pft type=reload><pft>if v3030='ALL' then 'ALL' else v3032,'@'v3030'.pft' fi</pft></pft></display>
 
                 <field action=export tag=3000>3000</field>
              </loop>

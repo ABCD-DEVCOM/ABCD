@@ -285,6 +285,7 @@ pass_format_2=Must contain at least one lowercase letter
 pass_format_3=Must contain at least one lowercase and one uppercase letter
 pass_format_4=Must contain at least one lowercase , one uppercase letter and one number
 pass_format_5=Must contain at least one lowercase , one uppercase letter, one number and one special character
+pass_keep=The current password is not shown. Leave it empty to keep it.
 passconfirm=Password and confirmation does not match
 passreenter=Re-enter password
 password=Password
