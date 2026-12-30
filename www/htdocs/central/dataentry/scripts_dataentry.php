@@ -989,6 +989,8 @@ if (isset($arrHttp["encabezado"])) {
 				<div class="actions">
 					<?php
 					$backtoscript = $retorno . $return;
+					// Cancel: back to the list that opened the form, which also unlocks the record
+					if ($retorno != "") $backtocancelscript = $retorno . $return;
 					$savescript = "javascript:EnviarForma()";
 					include "../common/inc_cancel.php";
 					include "../common/inc_save.php";
