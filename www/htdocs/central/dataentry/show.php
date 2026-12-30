@@ -1,6 +1,7 @@
 <?php
 /*
 20220715 fho4abcd Use $actparfolder as location for .par files
+20261230 rogercgui Always require the login (old calls from the web are no longer used)
 */
 /**
  * @program:   ABCD - ABCD-Central - http://reddes.bvsaude.org/projects/abcd
@@ -28,20 +29,15 @@
  *
  * == END LICENSE ==
 */
-if (!isset($_REQUEST["vienede"])){
-	session_start();
-	if (!isset($_SESSION["permiso"])){
-		header("Location: ../common/error_page.php") ;
-	}
-	if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
-	$lang=$_SESSION["lang"];
+session_start();
+if (!isset($_SESSION["permiso"])){
+	header("Location: ../common/error_page.php") ;
+	exit;
 }
+if (!isset($_SESSION["lang"]))  $_SESSION["lang"]="en";
+$lang=$_SESSION["lang"];
 include("../common/get_post.php");
 include("../config.php");
-if (isset($arrHttp["vienede"])) {
-	$lang=$arrHttp["lang"];
-	$_SESSION["lang"]=$lang;
-}
 
 include("../lang/acquisitions.php");
 include("../lang/admin.php");
