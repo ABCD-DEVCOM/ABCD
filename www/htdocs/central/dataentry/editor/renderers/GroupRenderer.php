@@ -13,6 +13,7 @@
  * - 2026-06-10: Refactored the render method to separate traditional and inline rendering logic, and added a method to extract subfield definitions from the FDT or local variables.
  * - 2026-06-11: Implemented JavaScript functions to handle dynamic addition and removal of subfield rows in inline mode, and to update the hidden input field with the correct MARC21 string format whenever changes are made.
  * - 2026-12-29: The terms of the indexes and thesauri are written in the subfields (ABCD_setInlineTerm). Indicators defined with type S in MARC worksheets are treated as indicators.
+ * - 2026-12-29: Subfields that are repeated or not defined in the worksheet, and values that are not in the picklist, stay in the form and are not lost when the field is edited.
  */
 class GroupRenderer
 {
@@ -202,6 +203,48 @@ class GroupRenderer
         self::injectJS();
     }
 
+    /**
+     * Content of one occurrence for each input (key of $subfield_defs => text).
+     * What has no input of its own (repeated subfields, subfields that are not in
+     * the worksheet, text before the first subfield) stays in the text of the input
+     * before it, for example ^x = 'History^y1900^xSources'. Same rule as ABCD_fillInlineRow().
+     */
+    private static function splitOccurrence(string $occ_val, array $subfield_defs, bool $hasIndicators): array
+    {
+        $values = [];
+        $last = null;
+        foreach ($subfield_defs as $key => $def) {
+            if ($def['is_ind']) continue;
+            $values[$key] = "";
+            // The first text input receives what comes before the first subfield
+            if ($last === null && !self::isSelect($def)) $last = $key;
+        }
+        if (!$values) return $values;
+        if (isset($values['S__'])) $last = 'S__';
+        if ($last === null) $last = array_key_first($values);
+
+        $parts = explode('^', $occ_val);
+        $start = array_shift($parts);
+        if (!($hasIndicators && $parts && strlen($start) <= 2)) $values[$last] = $start;
+
+        foreach ($parts as $part) {
+            if ($part === "") continue;
+            $key = 'S_' . substr($part, 0, 1);
+            if (isset($values[$key]) && $values[$key] === "") {
+                $values[$key] = (string) substr($part, 1);
+                if (!self::isSelect($subfield_defs[$key])) $last = $key;
+            } else {
+                $values[$last] .= '^' . $part;
+            }
+        }
+        return $values;
+    }
+
+    private static function isSelect(array $def): bool
+    {
+        return !empty($def['options']) || $def['type'] == 'S';
+    }
+
     // Smart extraction depending on whether it is IND or S
     private static function renderRow($tag, $idx, $occ_val, $subfield_defs, $isTemplate = false)
     {
@@ -232,6 +275,8 @@ class GroupRenderer
             $ind_string = str_pad(substr($occ_val, 0, min(2, (int) strpos($occ_val, '^'))), 2, ' ');
         }
 
+        $values = $isTemplate ? [] : self::splitOccurrence((string) $occ_val, $subfield_defs, $hasIndicatorsDef);
+
         foreach ($subfield_defs as $chave_composta => $def) {
             $parts = explode('_', $chave_composta, 2);
             $code = isset($parts[1]) ? $parts[1] : $chave_composta;
@@ -248,17 +293,18 @@ class GroupRenderer
             } else {
                 $label_sufixo = " (<b>^{$code}</b>)";
                 if (!$isTemplate) {
-                    $val = self::sanitize(SubfieldHelper::extract($occ_val, $code));
+                    $val = $values[$chave_composta] ?? "";
                 }
             }
 
             echo "<div style='font-size:12px; color:#444; white-space: nowrap;'>{$def['title']}{$label_sufixo}</div>";
 
+            $safe_val = self::sanitize($val);
             echo "<div class='subfield-input-container' style='display:flex; align-items:center; width:100%;'>";
 
             $data_is_ind = $def['is_ind'] ? "data-is-ind='true'" : "";
 
-            if (!empty($def['options']) || $def['type'] == 'S') {
+            if (self::isSelect($def)) {
                 echo "<select class='inline-sub-input td' data-subcode='{$code}' {$data_is_ind} style='padding: 4px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow:1;' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>";
                 echo "<option value=''></option>";
                 foreach ($def['options'] as $optVal => $optLabel) {
@@ -267,15 +313,15 @@ class GroupRenderer
                     $selected = ((string)$val === (string)$optVal) ? "selected" : "";
                     echo "<option value='" . self::sanitize((string)$optVal) . "' $selected>" . self::sanitize((string)$optLabel) . "</option>";
                 }
-                // An indicator that is not in the list would be lost
-                if ($def['is_ind'] && trim($val) !== "" && !isset($def['options'][$val])) {
+                // A value that is not in the list would be lost
+                if (trim($val) !== "" && !isset($def['options'][$val])) {
                     echo "<option value='" . self::sanitize($val) . "' selected>" . self::sanitize($val) . "</option>";
                 }
                 echo "</select>";
             } elseif ($def['type'] == 'U') {
                 $unique_etq = $tag . "_" . $idx . "_" . $code;
 
-                echo "<input type='text' class='inline-sub-input td' id='tag{$unique_etq}' data-subcode='{$code}' {$data_is_ind} value='{$val}' size='{$def['size']}' {$def['maxlength']} style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>";
+                echo "<input type='text' class='inline-sub-input td' id='tag{$unique_etq}' data-subcode='{$code}' {$data_is_ind} value='{$safe_val}' size='{$def['size']}' {$def['maxlength']} style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>";
 
                 echo "<div style='display:flex; gap:4px; margin-left:6px;'>";
                 echo "<button type='button' class='abcd-btn-upload' style='padding: 5px 10px;' onclick=\"ABCD_openUploadModal('tag{$unique_etq}')\" title='Enviar Arquivo'><i class='fas fa-cloud-upload-alt'></i></button>";
@@ -291,9 +337,9 @@ class GroupRenderer
                     if ($def['maxlength'] !== '') {
                         $rows = $def['size'];
                     }
-                    echo "<textarea class='inline-sub-input td' data-subcode='{$code}' {$data_is_ind} rows='{$rows}' style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1; resize: vertical; min-height: 28px; line-height: 1.4;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>{$val}</textarea>";
+                    echo "<textarea class='inline-sub-input td' data-subcode='{$code}' {$data_is_ind} rows='{$rows}' style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1; resize: vertical; min-height: 28px; line-height: 1.4;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>{$safe_val}</textarea>";
                 } else {
-                    echo "<input type='text' class='inline-sub-input td' data-subcode='{$code}' {$data_is_ind} value='{$val}' size='{$def['size']}' {$def['maxlength']} style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>";
+                    echo "<input type='text' class='inline-sub-input td' data-subcode='{$code}' {$data_is_ind} value='{$safe_val}' size='{$def['size']}' {$def['maxlength']} style='padding: 4px 6px; border: 1px solid #ccc; font-family: monospace; border-radius: 2px; flex-grow: 1;' onkeyup='ABCD_updateHiddenTag(\"{$tag}\")' onchange='ABCD_updateHiddenTag(\"{$tag}\")'>";
                 }
             }
 
@@ -406,6 +452,12 @@ class GroupRenderer
             document.dispatchEvent(new CustomEvent('abcd:fields-changed', { detail: { tag: String(tag) } }));
         }
 
+        // A value that is not in the picklist is added to it
+        function ABCD_setInlineValue(input, value) {
+            if (input.options && value !== '' && !Array.from(input.options).some(o => o.value === value)) input.add(new Option(value, value));
+            input.value = value;
+        }
+
         // Writes one occurrence, such as '10^aTitle^cAuthor', in the inputs of a row.
         // Indicators that are not in the text are kept. Subfields without an input,
         // or repeated, stay in the text of the input before them.
@@ -420,23 +472,22 @@ class GroupRenderer
             if (indicators.length && parts.length && start.length <= 2) {
                 if (start !== '') indicators.forEach(function(input) {
                     var value = start.charAt(Number(input.getAttribute('data-subcode')) - 1).trim();
-                    if (input.options && value !== '' && !Array.from(input.options).some(o => o.value === value)) input.add(new Option(value, value));
-                    input.value = value;
+                    ABCD_setInlineValue(input, value);
                 });
                 start = '';
             }
 
             subfields.forEach(i => i.value = '');
-            var last = subfields.find(i => i.getAttribute('data-subcode') === '_') || subfields[0];
-            last.value = start;
+            var last = subfields.find(i => i.getAttribute('data-subcode') === '_') || subfields.find(i => !i.options) || subfields[0];
+            ABCD_setInlineValue(last, start);
             parts.forEach(function(part) {
                 if (part === '') return;
                 var input = subfields.find(i => i.getAttribute('data-subcode') === part.charAt(0));
                 if (input && input.value === '') {
-                    input.value = part.substr(1);
+                    ABCD_setInlineValue(input, part.substr(1));
                     if (!input.options) last = input;
                 } else {
-                    last.value += '^' + part;
+                    ABCD_setInlineValue(last, last.value + '^' + part);
                 }
             });
         }
