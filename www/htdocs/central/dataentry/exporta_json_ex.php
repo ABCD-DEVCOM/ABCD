@@ -19,6 +19,8 @@ if (!isset($_SESSION["permiso"])) {
 }
 include("../common/get_post.php");
 include("../config.php");
+include_once("../common/inc_private_fields.php");
+abcd_private_stop_export($arrHttp["base"] ?? "");
 $lang = $_SESSION["lang"];
 
 include("../lang/admin.php");

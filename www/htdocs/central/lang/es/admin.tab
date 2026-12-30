@@ -284,6 +284,7 @@ pass_format_2=Debe contener al menos una letra minúscula
 pass_format_3=Debe contener al menos una letra minúscula y una mayúscula
 pass_format_4=Debe contener al menos una letra minúscula, una mayúscula y un número
 pass_format_5=Debe contener al menos una letra minúscula, una mayúscula, un número y un carácter especial
+pass_keep=La contraseña actual no se muestra. Déjela en blanco para conservarla.
 passconfirm=La contraseña y la confirmación no coinciden
 passreenter=Ingrese la contraseña nuevamente
 password=Contraseña

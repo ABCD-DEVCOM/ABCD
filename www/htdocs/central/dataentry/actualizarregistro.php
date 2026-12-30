@@ -5,6 +5,7 @@
 20230106 fho4abcd Use div-helper, improve human readability, removed trailing \n before explosion of value
 20260324 rogecgui Fix PHP 8 bug in CodificaSubCampos: prevent empty delimiter from swallowing the first character of a field
 20260707 rogercgui Fix collumn width in the output of duplicate validation;
+20261230 rogercgui A password that the operator can not see is kept when the field is empty
 */
 
 
@@ -270,6 +271,14 @@ function ActualizarRegistro($debugparameter=null){
             if ($dataentry!="B") $variables["tag".$tag]="";       //THE EXTERNAL HTML IS NOT UPDATED
         }
     } // end foreach ($vars as $fdt
+
+    // The form does not show these fields: empty means that they were not changed
+    if ($arrHttp["Mfn"]!="New") {
+        include_once(__DIR__."/../common/inc_private_fields.php");
+        foreach (abcd_private_tags((string)$arrHttp["base"]) as $tag) {
+            if (trim($arrHttp["tag".$tag] ?? "")=="") unset($variables["tag".$tag]);
+        }
+    }
 
     // debug echo "<br>variables=";var_dump($variables);echo "<br>";
     $tags_in_check_select = array(); // NEW: Array for tracking tags already processed by JS
