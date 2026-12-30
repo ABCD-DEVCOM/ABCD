@@ -1,0 +1,67 @@
+/* Lists of the circulation (browse.php, show_record.php). 2026-12-30 rogercgui Created. */
+.cl-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cl-views { display: flex; flex-wrap: wrap; border: 1px solid #c3ccd6; border-radius: 6px; overflow: hidden; background: #fff; }
+.cl-views a { padding: 7px 14px; color: #1a365d; text-decoration: none; border-right: 1px solid #c3ccd6; }
+.cl-views a:last-child { border-right: 0; }
+.cl-views a:hover { background: #eef3f8; }
+.cl-views a.on { background: #1a365d; color: #fff; }
+.cl-search { display: flex; gap: 4px; flex: 1 1 240px; max-width: 420px; }
+.cl-search input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #6b7c93; border-radius: 4px; }
+.cl-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-summary { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; min-height: 26px; }
+.cl-chip { padding: 3px 10px; border-radius: 12px; background: #dbeafe; color: #1e3a8a; text-decoration: none; font-size: 13px; }
+.cl-chip:hover { background: #bfdbfe; }
+.cl-scroll { overflow-x: auto; }
+.cl-table { width: 100%; font-size: 14px; }
+.cl-table th { padding: 0; text-align: left; vertical-align: bottom; border-bottom: 2px solid #94a3b8; }
+.cl-table td { padding: 5px 6px; vertical-align: middle; }
+.cl-table .cl-long { overflow-wrap: anywhere; }
+.cl-table tbody tr:hover { background: #f1f5f9; }
+.cl-nowrap { white-space: nowrap; }
+.cl-head { width: 100%; margin: 0; padding: 8px 6px; border-radius: 0; box-shadow: none; line-height: 1.25; border: 0; background: none; font: inherit; font-weight: bold; color: inherit; text-align: left; cursor: pointer; }
+.cl-head:hover, .cl-head[aria-expanded=true] { background: #e2e8f0; }
+.cl-head .fa-caret-down { color: #64748b; }
+.cl-head.filtered .fa-filter { color: #1d4ed8; font-size: 11px; }
+.cl-pop { position: fixed; z-index: 50; width: 250px; padding: 8px; overflow-y: auto; box-sizing: border-box; background: #fff; border: 1px solid #94a3b8; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.2); font-weight: normal; }
+.cl-pop[hidden] { display: none; }
+.cl-pop .cl-sort { display: block; margin: 0; box-shadow: none; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 4px; background: none; color: #1f2937; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.cl-pop .cl-sort:hover { background: #eef3f8; }
+.cl-pop .cl-sort.on { background: #dbeafe; color: #1e3a8a; }
+.cl-pop label { display: block; padding: 6px 8px 2px; }
+.cl-pop input[type=text], .cl-pop input[type=date] { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #6b7c93; border-radius: 4px; }
+.cl-values { max-height: 220px; overflow-y: auto; margin-top: 4px; border-top: 1px solid #e2e8f0; }
+.cl-values label { padding: 4px 8px; }
+.cl-values small { color: #64748b; }
+.cl-pop-buttons { display: flex; gap: 6px; padding: 8px 8px 2px; }
+.cl-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; background: #e2e8f0; color: #334155; }
+.cl-badge.ok { background: #d1fae5; color: #065f46; }
+.cl-badge.wait { background: #e0e7ff; color: #3730a3; }
+.cl-badge.bad { background: #fee2e2; color: #991b1b; }
+.cl-late { color: #b91c1c; font-weight: bold; }
+.cl-missing { color: #64748b; font-style: italic; }
+.cl-none { padding: 24px !important; text-align: center; color: #475569; }
+.cl-table .cl-row-actions, .cl-table th:last-child { position: sticky; right: 0; background: #fff; }
+.cl-table tbody tr:hover .cl-row-actions { background: #f1f5f9; }
+.cl-row-actions .bt { margin: 0 1px; padding: 4px 7px; min-width: 0; }
+.cl-print .cl-table th:last-child { position: static; }
+.cl-pages { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 12px; }
+.cl-pages a, .cl-pages strong { min-width: 30px; padding: 5px 8px; box-sizing: border-box; border: 1px solid #c3ccd6; border-radius: 4px; text-align: center; text-decoration: none; }
+.cl-pages strong { background: #1a365d; color: #fff; }
+.cl-pages label { margin-left: auto; }
+.cl-error { padding: 8px 12px; margin-bottom: 10px; border-radius: 4px; background: #fee2e2; color: #991b1b; }
+#cl-dialog { width: min(760px, 94vw); height: min(640px, 90vh); padding: 12px; border: 0; border-radius: 8px; }
+#cl-dialog::backdrop { background: rgba(15,23,42,.5); }
+#cl-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+#cl-dialog iframe { flex: 1; width: 100%; border: 0; }
+#cl-dialog .bt { align-self: flex-end; }
+body.cl-record { padding: 8px; background: #fff; font-family: Arial, Helvetica, sans-serif; }
+.cl-card { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 14px; border: 1px solid #c3ccd6; border-left: 4px solid #1a365d; border-radius: 6px; background: #f8fafc; }
+.cl-card-who small, .cl-card-who strong, .cl-card-who span { display: block; }
+.cl-card-who small, .cl-card-who span { color: #475569; }
+.cl-card-who strong { font-size: 18px; }
+.cl-card-title { flex-basis: 100%; }
+body.cl-print { background: #fff; padding: 10px; }
+.cl-print .cl-tools, .cl-print .footer { display: none; }
+.cl-print .cl-table { border-collapse: collapse; font-size: 12px; }
+.cl-print .cl-table th, .cl-print .cl-table td { padding: 4px; border: 1px solid #999; }
+.cl-print .cl-chip i, .cl-print .cl-clear { display: none; }

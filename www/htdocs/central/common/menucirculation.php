@@ -100,21 +100,21 @@ if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CI
 					</div>
 					<div class="sectionButtons">
 
-						<a href="../dataentry/browse.php?base=users&modulo=loan" class="menuButton userButton">
+						<a href="../circulation/browse.php?base=users" class="menuButton userButton">
 							<span><strong><?php echo $msgstr["users"]?></strong></span>
 						</a>
-						<a href="../dataentry/browse.php?base=trans&modulo=loan" class="menuButton transactionsButton">
+						<a href="../circulation/browse.php?base=trans" class="menuButton transactionsButton">
 							
 							<span><strong><?php echo $msgstr["trans"]?></strong></span>
 						</a>
-						<a href="../dataentry/browse.php?base=suspml&modulo=loan" class="menuButton sanctionsButton">
+						<a href="../circulation/browse.php?base=suspml" class="menuButton sanctionsButton">
 							
 							<span><strong><?php echo $msgstr["suspen"]."/".$msgstr["multas"]?></strong></span>
 						</a>
 <?php
 	if (!isset($reserve_active) or isset($reserve_active) and $reserve_active=="Y"){
 ?>
-						<a href="../dataentry/browse.php?base=reserve&modulo=loan" class="menuButton reserveButton">
+						<a href="../circulation/browse.php?base=reserve" class="menuButton reserveButton">
 							
 							<span><strong><?php echo $msgstr["reservas"]?></strong></span>
 						</a>

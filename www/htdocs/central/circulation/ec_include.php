@@ -97,6 +97,8 @@ if (isset($arrHttp["usuario"])){
 		$np=0;   //Total libros en poder del usuario
 	   // echo "<pre>".print_r($politica);
 		if (count($prestamos)>0) {
+			$pos_aviso=strlen($ec_output);
+			$sin_politica=array();
 			$ec_output.= "\n<br><h3>".$msgstr["loans"]."</h3><hr>
 			<table class='table striped w-10'>";
 			if (!isset($ecta_web)  or (isset($ecta_web) and $ecta_web=="Y")){
@@ -125,12 +127,23 @@ if (isset($arrHttp["usuario"])){
 						$politica_este=explode('|',$p[17]);
 						$politica_str=$politica_este[7];
 					}else{
-						$politica_este=explode('|',$politica[strtoupper($p[3])][strtoupper($p[6])]);
-						$politica_str=$politica[strtoupper($p[3])][strtoupper($p[6])];
+						// The policy of both types, or the general ones (type 0) as in the loan
+						$tipo_o=strtoupper(trim($p[3]));
+						$tipo_us_p=strtoupper(trim($p[6]));
+						$linea_pol="";
+						foreach (array(array($tipo_o,$tipo_us_p),array("0",$tipo_us_p),array($tipo_o,"0"),array("0","0")) as $k){
+							$linea_pol=trim($politica[$k[0]][$k[1]] ?? "");
+							if ($linea_pol!="") break;
+						}
+						if ($linea_pol=="") $sin_politica[$tipo_us_p." / ".$tipo_o]=1;
+						$politica_este=array_pad(explode('|',$linea_pol),18,"");
+						$politica_este[0]=$tipo_o;
+						if ($politica_este[5]=="") $politica_este[5]="D";
+						$politica_str=$politica_este[7];
 						$politica_raw="";
 					}
 
-					if ($politica_str=="") $politica_str=$locales['fine'];
+					if ($politica_str=="") $politica_str=$locales['fine'] ?? 0;
 			
 
 	                $lapso_p=$politica_este[5];
@@ -236,6 +249,12 @@ if (isset($arrHttp["usuario"])){
 	        	}
 			}
 			$ec_output.= "</table>\n";
+			if (count($sin_politica)>0){
+				$aviso="\n<div role=\"alert\" style=\"margin:12px 0;padding:10px 14px;border-left:4px solid #b45309;background:#fef3c7;color:#78350f\">";
+				$aviso.="<i class=\"fas fa-exclamation-triangle\"></i> ".($msgstr["policy_missing"] ?? $msgstr["nopolicy"]);
+				$aviso.=": <strong>".htmlspecialchars(implode(", ",array_keys($sin_politica)),ENT_QUOTES,"ISO-8859-1")."</strong></div>\n";
+				$ec_output=substr_replace($ec_output,$aviso,$pos_aviso,0);
+			}
 			
 	        $ec_output.= "<script>
 			np=$np

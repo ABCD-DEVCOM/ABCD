@@ -28,7 +28,7 @@ function circ_renew_policy(string $saved, string $type_object, string $type_user
 {
 	if (trim($saved) != "") return trim($saved);
 	$policy = circ_reserve_policy();
-	foreach (array(array($type_object, $type_user), array("0", $type_user), array($type_user, "0"), array("0", "0")) as $k) {
+	foreach (array(array($type_object, $type_user), array("0", $type_user), array($type_object, "0"), array("0", "0")) as $k) {
 		$line = $policy[$k[0]][$k[1]] ?? "";
 		if (trim($line) != "") return trim($line);
 	}
@@ -67,6 +67,7 @@ function circ_renew(int $mfn, array $opt = array()): array
 	if (isset($opt["user"]) and $user !== (string) $opt["user"]) return $fail("notloaned");
 
 	$ppres = circ_renew_policy($saved_policy, $type_object, $type_user);
+	if ($ppres == "") return $fail("policy_missing", $type_user . " / " . $type_object);
 	$p = explode("|", $ppres . str_repeat("|", 20));
 	$lapso = trim($p[3]);
 	$unit = trim($p[5]) != "" ? trim($p[5]) : "D";
