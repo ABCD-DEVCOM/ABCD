@@ -104,6 +104,11 @@ echo "
 				window.opener.top.Expresion='"'+"<?php echo $prefix_search_tesaurus?>"+Seleccion+'"'
 				window.opener.top.Menu("ejecutarbusqueda")
 			}else{				Var=eval("window.opener.document.forma1."+Tag)
+				// Subfields in the form (SUBFIELDS_INLINE)
+				if (window.opener.ABCD_setInlineTerm && window.opener.ABCD_setInlineTerm(Tag,Seleccion,true)){
+					self.close()
+					return
+				}
 				if (Var.type=="text")
 					Separa=";"
 				else

@@ -3,6 +3,7 @@
 20220112 fh04abcd line-ends+improved html+layout like in alfa (buttons,letters left)+removed duplicates from output
 20220131 fh04abcd Removed duplicates from output (better)
 20220711 fho4abcd Use $actparfolder as location for .par files
+20261229 rogercgui The term is also written in fields with the subfields in the form (SUBFIELDS_INLINE)
 */
 session_start();
 if (!isset($_SESSION["permiso"])){
@@ -173,6 +174,7 @@ else
 		index="<?php if (isset($arrHttp["index"])) echo $arrHttp["index"]?>"
 		if (index=="jerar") document.Lista.preview.checked=true
 		Seleccion=""
+		Terminos=[]
 		Pref="<?php echo $arrHttp["prefijo"]?>"
 
 		Var=eval("window.opener.document.forma1."+Tag)
@@ -194,6 +196,7 @@ else
 				tt='$$'+term+'$$'
 				if (Repetible!="R"){     //   NON REPETEABLE FIELD
 					Seleccion=term
+					Terminos=[term]
 				}else{
 					if (selected.indexOf(tt)==-1){
 						if (Seleccion==""){  //EMPTY BOX
@@ -202,6 +205,7 @@ else
 							Seleccion+=Separa+term
 						}
 						selected+=tt
+						Terminos.push(term)
 					}
 				}
 			}
@@ -225,6 +229,13 @@ else
 			return
 		}
 
+
+		// Subfields in the form: the field is hidden and is built from them
+		if (Seleccion.substr(0,4)!="_TAG" && window.opener.document.getElementById("inline_container_"+Tag.substr(3))){
+			for (i=0;i<Terminos.length;i++) window.opener.ABCD_setInlineTerm(Tag,Terminos[i],Repetible=="R")
+			if (Repetible!="R") self.close()
+			return
+		}
 
 		VarOriginal=Var.value
 		ss=Seleccion.split("^")
@@ -309,6 +320,7 @@ function CopyToFields(Seleccion){
 	for (ix=1;ix<t.length;ix++){
 		val=t[ix].split(':')
 		Ctrl=eval("window.opener.document.forma1.tag"+val[0])
+		if (window.opener.ABCD_setInlineTerm && window.opener.ABCD_setInlineTerm(val[0],val[1],false)) continue
 		Ctrl.value=val[1]
 	}
 }

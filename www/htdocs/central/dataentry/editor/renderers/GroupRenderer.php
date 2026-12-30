@@ -12,6 +12,7 @@
  * - 2026-05-01: Added support for rendering subfields inline within the group field, based on configuration settings.
  * - 2026-06-10: Refactored the render method to separate traditional and inline rendering logic, and added a method to extract subfield definitions from the FDT or local variables.
  * - 2026-06-11: Implemented JavaScript functions to handle dynamic addition and removal of subfield rows in inline mode, and to update the hidden input field with the correct MARC21 string format whenever changes are made.
+ * - 2026-12-29: The terms of the indexes and thesauri are written in the subfields (ABCD_setInlineTerm). Indicators defined with type S in MARC worksheets are treated as indicators.
  */
 class GroupRenderer
 {
@@ -123,13 +124,18 @@ class GroupRenderer
 
     private static function renderInline($linea01, $fondocelda, $titulo, $ver, $len, $tag, $ksc, $tipo, $delrep, $ayuda, $subfieldsDefLines): void
     {
-        global $valortag, $arrHttp;
+        global $valortag, $arrHttp, $is_marc;
 
+        $position = 0;
         $subfield_defs = [];
         foreach ($subfieldsDefLines as $line) {
             $parts = explode('|', $line);
             $tipo_linha = trim(isset($parts[0]) ? $parts[0] : '');
             $code = trim(isset($parts[5]) ? $parts[5] : '');
+            $position++;
+
+            // Older MARC worksheets define the indicators as the subfields 1 and 2 (same rule as campos.php)
+            if ($is_marc == "S" && $tipo_linha == 'S' && $position <= 2 && ($code === '1' || $code === '2')) $tipo_linha = 'IND';
 
             if ($code !== '' && ($tipo_linha == 'S' || $tipo_linha == 'IND')) {
                 $len_str = trim(isset($parts[9]) ? $parts[9] : '50');
@@ -222,8 +228,8 @@ class GroupRenderer
         $ind_string = "";
         if (!$isTemplate && strlen($occ_val) > 0 && $hasIndicatorsDef) {
             // Fill with space if the database has accidentally stored only one character
-            $padded_val = str_pad($occ_val, 2, ' ');
-            $ind_string = substr($padded_val, 0, 2);
+            // If the subfields start before, the indicators are missing in the record
+            $ind_string = str_pad(substr($occ_val, 0, min(2, (int) strpos($occ_val, '^'))), 2, ' ');
         }
 
         foreach ($subfield_defs as $chave_composta => $def) {
@@ -260,6 +266,10 @@ class GroupRenderer
                     // resolvendo a pegadinha das picklists numéricas do PHP.
                     $selected = ((string)$val === (string)$optVal) ? "selected" : "";
                     echo "<option value='" . self::sanitize((string)$optVal) . "' $selected>" . self::sanitize((string)$optLabel) . "</option>";
+                }
+                // An indicator that is not in the list would be lost
+                if ($def['is_ind'] && trim($val) !== "" && !isset($def['options'][$val])) {
+                    echo "<option value='" . self::sanitize($val) . "' selected>" . self::sanitize($val) . "</option>";
                 }
                 echo "</select>";
             } elseif ($def['type'] == 'U') {
@@ -394,6 +404,62 @@ class GroupRenderer
             currentRow.parentNode.insertBefore(clone, currentRow.nextSibling);
             ABCD_updateRowNumbers(tag);
             document.dispatchEvent(new CustomEvent('abcd:fields-changed', { detail: { tag: String(tag) } }));
+        }
+
+        // Writes one occurrence, such as '10^aTitle^cAuthor', in the inputs of a row.
+        // Indicators that are not in the text are kept. Subfields without an input,
+        // or repeated, stay in the text of the input before them.
+        function ABCD_fillInlineRow(row, text) {
+            var inputs = Array.from(row.querySelectorAll('.inline-sub-input'));
+            var indicators = inputs.filter(i => i.hasAttribute('data-is-ind'));
+            var subfields = inputs.filter(i => !i.hasAttribute('data-is-ind'));
+            if (!subfields.length) return;
+
+            var parts = text.split('^');
+            var start = parts.shift();
+            if (indicators.length && parts.length && start.length <= 2) {
+                if (start !== '') indicators.forEach(function(input) {
+                    var value = start.charAt(Number(input.getAttribute('data-subcode')) - 1).trim();
+                    if (input.options && value !== '' && !Array.from(input.options).some(o => o.value === value)) input.add(new Option(value, value));
+                    input.value = value;
+                });
+                start = '';
+            }
+
+            subfields.forEach(i => i.value = '');
+            var last = subfields.find(i => i.getAttribute('data-subcode') === '_') || subfields[0];
+            last.value = start;
+            parts.forEach(function(part) {
+                if (part === '') return;
+                var input = subfields.find(i => i.getAttribute('data-subcode') === part.charAt(0));
+                if (input && input.value === '') {
+                    input.value = part.substr(1);
+                    if (!input.options) last = input;
+                } else {
+                    last.value += '^' + part;
+                }
+            });
+        }
+
+        // Term chosen in an index or in a thesaurus. Returns false if the field has no subfields in the form.
+        function ABCD_setInlineTerm(name, term, repeatable) {
+            var tag = String(name).replace(/^tag/, '');
+            var tbody = document.getElementById('tbody_' + tag);
+            if (!tbody) return false;
+
+            var rows = Array.from(tbody.querySelectorAll('.inline-occ-row'));
+            var row = rows[0];
+            if (repeatable) {
+                row = rows.find(r => Array.from(r.querySelectorAll('.inline-sub-input:not([data-is-ind])')).every(i => i.value.trim() === ''));
+                if (!row) {
+                    var last = rows[rows.length - 1];
+                    ABCD_addInlineRow(tag, last.lastElementChild);
+                    row = last.nextElementSibling;
+                }
+            }
+            ABCD_fillInlineRow(row, term);
+            ABCD_updateHiddenTag(tag);
+            return true;
         }
 
         function ABCD_removeInlineRow(tag, btn) {
