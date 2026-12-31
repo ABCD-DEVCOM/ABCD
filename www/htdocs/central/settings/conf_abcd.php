@@ -7,6 +7,7 @@
 20250305 fho4abcd Improve link to edit abcd.def
 20260305 rogercgui Added backup management page, with backup creation, download and deletion functionalities. Backups are stored in a "backups" folder inside the "wrk" folder. The script detects the operating system to use the appropriate command for creating backups. It also checks if the backup folder exists and creates it if it doesn't. The backup creation logic uses the ZipArchive class to create a zip file containing the database files. The download and deletion logic uses the basename function to prevent directory traversal attacks. The script includes error handling for file operations and provides feedback messages for each action.
 20261221 rogercgui Button "Advanced services and resources" (advanced_services.php)
+20261231 rogercgui Warning when cgi-bin answers to other computers
 */
 
 
@@ -75,6 +76,7 @@ include("../common/header.php");
 					<h1><i class="fas fa-cogs"></i> <?php echo $msgstr["configure"] . " ABCD"; ?></h1>
 				</div>
 
+				<?php if (is_file(__DIR__ . "/../common/inc_cgi_check.php")) { include_once __DIR__ . "/../common/inc_cgi_check.php"; abcd_cgi_check(true); } ?>
 				<div class="sectionButtons">
 
 					<?php if ($_SESSION["profile"] == "adm") { ?>

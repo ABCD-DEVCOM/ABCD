@@ -97,7 +97,8 @@ contêm os valores para uma instalação padrão do ABCD.
 - O arquivo virtual host determina os locais para os componentes do ABCD. As configurações padrão são diferentes para Linux e Windows.
 O servidor web aborda estas pastas com parâmetros:
   - **DocumentRoot** : pasta com PHP-scripts ABCD
-  - **ScriptAlias cgi-bin** : pasta com arquivos executáveis (ex. CISIS, jar,...)
+  - **ScriptAlias cgi-bin** : pasta com arquivos executáveis (ex. CISIS, jar,...).
+    Deve ficar fechada para outros computadores (`Require local`), veja os comentários no arquivo de exemplo
   - **Alias docs** : pasta com pastas de banco de dados
 - O arquivo virtual host de exemplo especifica um local específico para os registros deste host virtual. Deve ser uma pasta existente! Crie se ela não existir.
 - O arquivo virtual host de exemplo contém flags PHP comuns.

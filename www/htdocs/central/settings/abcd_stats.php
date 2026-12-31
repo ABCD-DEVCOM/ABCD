@@ -6,6 +6,7 @@
 * This file can be deleted if it poses a risk to the server.´
 * 2022-12-02 rogercgui Publish the first version of this script
 * 2022-12-04 fho4abcd Improvement for $actparfolder not equal to standard par/
+* 2026-12-31 rogercgui State of cgi-bin (common/inc_cgi_check.php)
 * 2025-02-10 fho4abcd Correct index "status_inf_mbstring" to "status_inf__mbstring" (=less work as updating all language files)
 */
 
@@ -187,6 +188,7 @@ $ip_server = getHostByName(php_uname('n'));
 <div class="formContent">
 
 <h1><?php echo $msgstr["status_server"]; ?></h1>
+<?php if (is_file(__DIR__ . "/../common/inc_cgi_check.php")) { include_once __DIR__ . "/../common/inc_cgi_check.php"; abcd_cgi_check(false); } ?>
 
 <table>
 <tr>

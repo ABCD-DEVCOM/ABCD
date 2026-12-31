@@ -646,3 +646,6 @@ unsaved_text=Este registro tiene cambios sin guardar. ¿Qué desea hacer?
 unsaved_save=Guardar cambios
 unsaved_discard=Descartar cambios
 unsaved_keep=Seguir editando
+cgi_check_open=Los programas de esta carpeta responden a cualquier computadora, sin login. Cierre la carpeta en la configuración del servidor web: reemplace "Require all granted" por "Require local" en el bloque &lt;Directory&gt; de cgi-bin y reinicie Apache (vea los archivos de ejemplo en zz_installation).
+cgi_check_closed=Cerrado para otras computadoras.
+cgi_check_local=Este navegador está en el propio servidor, por eso la prueba no es concluyente. Abra esta página en otra computadora.
