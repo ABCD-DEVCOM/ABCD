@@ -646,3 +646,6 @@ unsaved_text=This record has unsaved changes. What do you want to do?
 unsaved_save=Save changes
 unsaved_discard=Discard changes
 unsaved_keep=Keep editing
+cgi_check_open=The programs of this folder answer to any computer, without login. Close the folder in the configuration of the web server: replace "Require all granted" with "Require local" in the &lt;Directory&gt; block of cgi-bin and restart Apache (see the example files in zz_installation).
+cgi_check_closed=Closed to other computers.
+cgi_check_local=This browser runs on the server, so the test is not conclusive. Open this page from another computer.

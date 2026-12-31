@@ -647,3 +647,6 @@ unsaved_text=Este registro tem alterações não salvas. O que você deseja fazer?
 unsaved_save=Salvar alterações
 unsaved_discard=Descartar alterações
 unsaved_keep=Continuar editando
+cgi_check_open=Os programas desta pasta respondem a qualquer computador, sem login. Feche a pasta na configuração do servidor web: troque "Require all granted" por "Require local" no bloco &lt;Directory&gt; do cgi-bin e reinicie o Apache (veja os arquivos de exemplo em zz_installation).
+cgi_check_closed=Fechado para outros computadores.
+cgi_check_local=Este navegador está no próprio servidor, por isso o teste não é conclusivo. Abra esta página em outro computador.

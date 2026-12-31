@@ -22,6 +22,7 @@
 *                       action; levels follow what the OPAC really needs; WXIS
 *                       program of each database; _colecciones.tab read from the
 *                       folder of the database (where it is saved).
+* 2026-12-31 rogercgui: State of cgi-bin (common/inc_cgi_check.php).
 */
 
 $n_wiki_help = "abcd-modules/opac-abcd/opac-admin/tools/diagnostics";
@@ -95,6 +96,8 @@ function dx_section_table(array $items): void
 		<p>
 			<?php foreach (["error", "warn", "info", "ok"] as $st) echo $icons[$st] . " <strong>" . $status_text[$st] . "</strong>: " . dx_t("dx_legend_" . $st) . "<br>"; ?>
 		</p>
+
+		<?php if (is_file(__DIR__ . "/../../common/inc_cgi_check.php")) { include_once __DIR__ . "/../../common/inc_cgi_check.php"; abcd_cgi_check(false); } ?>
 
 		<div class="dx-summary">
 			<?php if ($count["error"] == 0 and $count["warn"] == 0) { ?>

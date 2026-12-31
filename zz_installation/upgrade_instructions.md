@@ -77,6 +77,15 @@ The distribution contains now `htdocs/central/config.php.template` with a defaul
 
 &rArr; Merge your existing `config.php` with the template file
 
+### Modifications in the web server configuration
+
+The virtual host file is not changed by an upgrade of the code. Compare yours with the example files in `zz_installation`.
+
+- **cgi-bin**: replace `Require all granted` with `Require local` in the `<Directory>` block of `cgi-bin` and restart the web server.
+  Only ABCD itself needs these programs. The page "Configure ABCD" shows a warning while the folder is open to other computers.
+- If the web server is behind a proxy on the same machine every visitor looks local: configure `mod_remoteip`,
+  or set `$postMethod=0` in `htdocs/central/config.php` and use `Require all denied` (the OAI-PMH provider needs `cgi-bin` and stops).
+
 ### Modifications in the database files
 
 #### In file bases/www/epilogoact.pft

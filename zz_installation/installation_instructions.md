@@ -98,7 +98,8 @@ contain the values for a default ABCD installation.
 - The virtual host file determines the locations for the ABCD components. The defaults are different for Linux and Windows.
 The webserver adresses these folders with parameters:
   - **DocumentRoot** : folder with ABCD PHP-scripts
-  - **ScriptAlias cgi-bin** : folder with executable files (e.g. CISIS, jar's,...)
+  - **ScriptAlias cgi-bin** : folder with executable files (e.g. CISIS, jar's,...).
+    Must be closed to other computers (`Require local`), see the comments in the example file
   - **Alias docs** : folder with database folders
 - The example virtual host file specifies a specific location for the logs of this virtual host. Must be an existing folder ! Create it if it does not exist.
 - The example virtual host file contains common PHP flags 

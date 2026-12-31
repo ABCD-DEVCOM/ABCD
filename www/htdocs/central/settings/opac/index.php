@@ -154,6 +154,7 @@ $opac_http = trim($opac_gdef['OpacHttp'] ?? "");
 		</h3>
 		<p><?php echo $msgstr["dash_intro"]; ?></p>
 
+		<?php if ($opac_cfg_server_pages && is_file(__DIR__ . "/../../common/inc_cgi_check.php")) { include_once __DIR__ . "/../../common/inc_cgi_check.php"; abcd_cgi_check(true); } ?>
 		<div class="dash-grid">
 			<?php if ($opac_cfg_server_pages) { ?>
 			<div class="dash-card">

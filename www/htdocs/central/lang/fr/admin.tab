@@ -394,3 +394,6 @@ unsaved_text=Cet enregistrement contient des modifications non enregistrées. Que
 unsaved_save=Enregistrer les modifications
 unsaved_discard=Abandonner les modifications
 unsaved_keep=Continuer la modification
+cgi_check_open=Les programmes de ce dossier répondent à n'importe quel ordinateur, sans connexion. Fermez le dossier dans la configuration du serveur web : remplacez "Require all granted" par "Require local" dans le bloc &lt;Directory&gt; de cgi-bin et redémarrez Apache (voir les fichiers d'exemple dans zz_installation).
+cgi_check_closed=Fermé aux autres ordinateurs.
+cgi_check_local=Ce navigateur est sur le serveur lui-même, le test n'est donc pas concluant. Ouvrez cette page depuis un autre ordinateur.
