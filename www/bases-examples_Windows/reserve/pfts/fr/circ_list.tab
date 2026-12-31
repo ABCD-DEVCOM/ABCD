@@ -1,0 +1,11 @@
+state|Evénement
+title|Title
+database|B.D.
+cn|Numéro de contrôle
+user|Numéro d'emprunter
+name|Usager
+usertype|Type d'emprunteur
+date|Réservé le
+assigned|Disponible le
+until|À retirer avant le
+operator|Opérateur

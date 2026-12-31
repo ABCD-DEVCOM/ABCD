@@ -1,0 +1,10 @@
+state|Situación
+inventory|No. de Inventario
+title|Título
+user|Código de usuario
+name|Usuario
+usertype|Usuario clase
+itemtype|Tipo de objeto
+loan|Fecha de préstamo
+due|Devolver hasta
+back|Devuelto el

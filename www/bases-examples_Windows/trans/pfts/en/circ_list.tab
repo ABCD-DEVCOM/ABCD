@@ -1,0 +1,10 @@
+state|Status
+inventory|Accession number
+title|Title
+user|Borrower number
+name|Borrower
+usertype|Borrower type
+itemtype|Type of item
+loan|Loan date
+due|Due date
+back|Returned on

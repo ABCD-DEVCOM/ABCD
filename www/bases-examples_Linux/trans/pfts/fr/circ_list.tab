@@ -1,0 +1,10 @@
+state|Evénement
+inventory|Numéro d'accès
+title|Title
+user|Numéro d'emprunter
+name|Usager
+usertype|Type d'emprunteur
+itemtype|Type d'objet
+loan|Date de prêt
+due|À rendre le
+back|Rendu le

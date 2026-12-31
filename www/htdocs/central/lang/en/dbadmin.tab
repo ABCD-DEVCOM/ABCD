@@ -949,3 +949,5 @@ sru_use_instead=SRU does not need this extension: use the SRU tab above.
 sru_conf=SRU sources of the cataloguing
 sru_conf_help=Catalogues of the import by SRU; they use the conversion tables below.
 sru_conf_no_yaz=The import by SRU does not need this extension.
+mig_circ_list_copied=Columns of the circulation lists (circ_list.tab) added to the databases.
+mig_circ_list_failed=circ_list.tab could not be copied. The lists use the default columns:

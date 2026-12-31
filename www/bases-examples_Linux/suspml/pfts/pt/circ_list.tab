@@ -1,0 +1,9 @@
+state|Status
+kind|Tipo
+user|Código do usuário
+name|Usuário
+date|Data
+reason|Conceito
+amount|Quantidade
+until|Expira
+notes|Observações

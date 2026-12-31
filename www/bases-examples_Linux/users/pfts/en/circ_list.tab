@@ -1,0 +1,6 @@
+name|Borrower
+user|Borrower number
+usertype|Borrower type
+idcard|ID card
+location|Location
+until|Valid until

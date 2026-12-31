@@ -919,3 +919,5 @@ sru_use_instead=O SRU não precisa desta extensão: use a aba SRU acima.
 sru_conf=Fontes SRU da catalogação
 sru_conf_help=Catálogos da importação por SRU; usam as tabelas de conversão abaixo.
 sru_conf_no_yaz=A importação por SRU não precisa desta extensão.
+mig_circ_list_copied=Colunas das listas da circulação (circ_list.tab) acrescentadas às bases de dados.
+mig_circ_list_failed=Não foi possível copiar o circ_list.tab. As listas usam as colunas padrão:

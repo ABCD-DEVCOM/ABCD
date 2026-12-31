@@ -23,6 +23,7 @@
  * -- Added localized fallback messages for v4 config detection ('mig_config_v4') and incomplete update rollback ('mig_config_not_applied').
  * 2026-12-22 rogercgui config.php of 4.0/4.1: only the lines that select the databases folder are updated (abcd_db_path_select), the rest is kept
  * 2026-12-25 rogercgui Contexts of the OPAC in central/config_opac.php: copied to content/opac/config_opac_local.php
+ * 2026-12-31 rogercgui Columns of the circulation lists (circ_list.tab) added to the databases of the library, never overwritten
  */
 
 if (!defined('ABCD_UPDATE_MODE')) die("Direct access not allowed.");
@@ -356,6 +357,32 @@ if (file_exists($bases_dat_path)) {
         @file_put_contents($bases_dat_path, implode(PHP_EOL, $bases_content) . PHP_EOL);
         migrationLog($msgstr["mig_bases_dat_updated"] ?? "Updated bases.dat with spectrum entry.");
     }
+}
+
+// ==================================================================
+// CASE 3b: COLUMNS OF THE CIRCULATION LISTS (4.2)
+// ==================================================================
+// Only where the database has the language and not the file yet: the columns of
+// the library are never overwritten. Without the file the lists use the same columns.
+$circ_list_copied = 0;
+$circ_list_failed = [];
+foreach (['trans', 'suspml', 'reserve', 'users'] as $circ_base) {
+    foreach ((array) glob($bases_src_dir . '/' . $circ_base . '/pfts/*/circ_list.tab') as $circ_src) {
+        $circ_dir = $bases_dst_dir . '/' . $circ_base . '/pfts/' . basename(dirname($circ_src));
+        if (!is_dir($circ_dir) || file_exists($circ_dir . '/circ_list.tab')) continue;
+        if (@copy($circ_src, $circ_dir . '/circ_list.tab')) {
+            $circ_list_copied++;
+        } else {
+            error_clear_last();
+            $circ_list_failed[] = $circ_dir;
+        }
+    }
+}
+if ($circ_list_copied > 0) {
+    migrationLog($msgstr["mig_circ_list_copied"] ?? "Columns of the circulation lists (circ_list.tab) added to the databases.");
+}
+if (count($circ_list_failed) > 0) {
+    migrationLog(($msgstr["mig_circ_list_failed"] ?? "circ_list.tab could not be copied. The lists use the default columns:") . " " . implode(", ", $circ_list_failed), "warning");
 }
 
 // ==================================================================
