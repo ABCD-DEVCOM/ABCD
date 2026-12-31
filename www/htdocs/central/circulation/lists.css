@@ -65,3 +65,15 @@ body.cl-print { background: #fff; padding: 10px; }
 .cl-print .cl-table { border-collapse: collapse; font-size: 12px; }
 .cl-print .cl-table th, .cl-print .cl-table td { padding: 4px; border: 1px solid #999; }
 .cl-print .cl-chip i, .cl-print .cl-clear { display: none; }
+.cc-table input[type=text], .cc-table select { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #6b7c93; border-radius: 4px; }
+.cc-table th { padding: 8px 6px; }
+.cc-table .cc-format { margin-top: 4px; font-family: monospace; }
+.cc-table [hidden] { display: none; }
+.cc-on { width: 60px; text-align: center; }
+.cc-own { color: #475569; }
+.cc-own i { color: #94a3b8; }
+.cc-buttons { white-space: nowrap; width: 130px; }
+.cc-buttons .bt { margin: 0 1px; padding: 4px 7px; min-width: 0; }
+.cc-help { max-width: 80ch; color: #334155; }
+.cc-foot { margin-top: 14px; }
+.cc-saved { padding: 8px 12px; margin-bottom: 10px; border-radius: 4px; background: #d1fae5; color: #065f46; }
