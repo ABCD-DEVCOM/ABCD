@@ -1,0 +1,11 @@
+state|Status
+title|Title
+database|Data Base
+cn|Control number
+user|Borrower number
+name|Borrower
+usertype|Borrower type
+date|Reserved on
+assigned|Ready on
+until|Pick up until
+operator|Operator

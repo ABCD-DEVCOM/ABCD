@@ -1,0 +1,10 @@
+state|Status
+inventory|Número de registro
+title|Título
+user|Código do usuário
+name|Usuário
+usertype|Tipo de Usuário
+itemtype|Tipo de objeto
+loan|Data do empréstimo
+due|Devolver até
+back|Devolvido em

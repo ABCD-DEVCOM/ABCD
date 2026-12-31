@@ -1,0 +1,9 @@
+state|Evénement
+kind|Type
+user|Numéro d'emprunter
+name|Usager
+date|Date
+reason|Evènement
+amount|Montant
+until|Expiration
+notes|Observations

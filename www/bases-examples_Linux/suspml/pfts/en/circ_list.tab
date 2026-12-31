@@ -1,0 +1,9 @@
+state|Status
+kind|Type
+user|Borrower number
+name|Borrower
+date|Date
+reason|Concept
+amount|Amount
+until|Expiration
+notes|Notes

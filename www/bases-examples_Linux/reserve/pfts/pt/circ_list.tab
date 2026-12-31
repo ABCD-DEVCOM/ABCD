@@ -1,0 +1,11 @@
+state|Status
+title|Título
+database|Base de dados
+cn|No. de controle
+user|Código do usuário
+name|Usuário
+usertype|Tipo de Usuário
+date|Reservado em
+assigned|Disponível em
+until|Retirar até
+operator|Operador

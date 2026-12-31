@@ -1,0 +1,6 @@
+name|Usager
+user|Numéro d'emprunter
+usertype|Type d'emprunteur
+idcard|Pièce d'identité
+location|Lieu
+until|Valable jusqu'au

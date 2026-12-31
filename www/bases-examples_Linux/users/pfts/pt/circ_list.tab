@@ -1,0 +1,6 @@
+name|Usuário
+user|Código do usuário
+usertype|Tipo de Usuário
+idcard|Doc. de identidade
+location|Local
+until|Válido até

@@ -3,11 +3,13 @@
  * Lists of the circulation (browse.php and show_record.php): borrowers (users),
  * loans (trans), suspensions and fines (suspml) and reserves (reserve).
  *
- * Each list has its columns here. The rows are read from the database with the
+ * The columns of the database are here; the file circ_list.tab of the database
+ * chooses their order and labels and can add others (clist_columns()). The rows are read from the database with the
  * name of the borrower, and filtered and sorted in PHP. All texts are UTF-8 here;
  * clist_h() writes them for a page of any charset.
  *
  * 2026-12-30 rogercgui Created.
+ * 2026-12-31 rogercgui Columns of <base>/pfts/<lang>/circ_list.tab
  */
 include_once(__DIR__ . "/inc_search.php");
 include_once(__DIR__ . "/inc_config_dashboard.php");
@@ -52,15 +54,108 @@ function clist_table(string $name): array
 	return $list;
 }
 
+/** Bases with a list. */
+function clist_bases(): array
+{
+	return array("trans", "suspml", "reserve", "users");
+}
+
+/** File with the columns of a list, or "" */
+function clist_columns_file(string $base, string $lang): string
+{
+	global $db_path;
+	$file = $db_path . $base . "/pfts/" . $lang . "/circ_list.tab";
+	return is_file($file) ? $file : "";
+}
+
 /**
- * Definition of a list.
+ * Lines of a circ_list.tab, in UTF-8. One column in each line:
+ *   key|label                a column of ABCD (see clist_definition())
+ *   key|label|kind|format    a column of the library: text, list, date or number
+ * The lines that can not be used are left out.
+ *
+ * @param array $own columns of ABCD of the list
+ * @return array key => [label, kind, format]; the keys of the library start with "c_"
+ */
+function clist_read_file(string $file, array $own): array
+{
+	$columns = array();
+	$lines = @file($file, FILE_IGNORE_NEW_LINES);
+	foreach (is_array($lines) ? $lines : array() as $i => $line) {
+		if ($i == 0) $line = preg_replace('/^\xEF\xBB\xBF/', '', $line);
+		$t = array_map("trim", explode("|", circ_search_utf8($line), 4));
+		$key = $t[0];
+		if (!preg_match('/^[a-z][a-z0-9_]{0,29}$/i', $key)) continue;
+		if (isset($own[$key])) {
+			$columns[$key] = $columns[$key] ?? array($t[1] ?? "", $own[$key][1], $own[$key][2]);
+			continue;
+		}
+		if (!in_array($t[2] ?? "", array("text", "list", "date", "number"), true) or !clist_format_ok($t[3] ?? "")) continue;
+		$columns["c_" . $key] = $columns["c_" . $key] ?? array($t[1] != "" ? $t[1] : $key, $t[2], $t[3]);
+	}
+	return $columns;
+}
+
+/**
+ * Can the format of a column be used inside the format of the list? Quotes and
+ * parentheses are complete, and it does not read the password of the users (in
+ * the list of users the field is taken out by inc_private_fields.php).
+ */
+function clist_format_ok(string $format): bool
+{
+	if ($format == "" or strpos($format, "~") !== false or strpos($format, "@") !== false) return false;
+	$code = preg_replace('/\'[^\']*\'|"[^"]*"|\|[^|]*\|/', ' ', $format);
+	if (preg_match('/[\'"|]/', $code)) return false;
+	$open = 0;
+	foreach (str_split($code) as $c) {
+		if ($c == "(") $open++;
+		if ($c == ")" and --$open < 0) return false;
+	}
+	if ($open != 0) return false;
+	return !(preg_match('/\bref\s*\(/i', $code) and preg_match('/v\s*0*610(?!\d)/i', $format));
+}
+
+/**
+ * Columns to show: the ones of circ_list.tab in the language of the session, or
+ * of the default language, or all the columns of ABCD when there is no file.
+ */
+function clist_columns(string $base, array $own): array
+{
+	global $lang_db;
+	foreach (array_unique(array((string) ($_SESSION["lang"] ?? ""), (string) $lang_db)) as $i => $lang) {
+		$file = $lang != "" ? clist_columns_file($base, $lang) : "";
+		if ($file == "") continue;
+		$columns = clist_read_file($file, $own);
+		// The labels of another language are not used when ABCD has its own
+		foreach ($columns as $key => $c) if (isset($own[$key]) and ($i > 0 or $c[0] == "")) $columns[$key][0] = $own[$key][0];
+		if (count($columns) > 0) return $columns;
+	}
+	return $own;
+}
+
+/**
+ * Definition of a list, with the columns chosen by the library. "columns" are
+ * the ones shown; "own" are the ones of ABCD, always read because the situation,
+ * the name of the borrower and the views need them.
+ */
+function clist_definition(string $base): ?array
+{
+	$list = clist_defaults($base);
+	if ($list === null) return null;
+	$list["own"] = $list["columns"];
+	$list["columns"] = clist_columns($base, $list["own"]);
+	return $list;
+}
+
+/**
+ * The lists as they come with ABCD.
  *
  * columns: key => [label, kind, format]. Kinds: text, list (filter with the
  *   values found), date. A column without format is filled by clist_rows().
  * views: the situations offered above the list; "" = all records.
  * index: search expression of a view, when the inverted file can give it.
  */
-function clist_definition(string $base): ?array
+function clist_defaults(string $base): ?array
 {
 	$t = "clist_t";
 	switch ($base) {
@@ -169,9 +264,10 @@ function clist_clean(string $value): string
  * @param array  $formats    key => format
  * @param string $expression search expression, or "" for all the records
  * @param int    $mfn        only this record
+ * @param bool   $quiet      does not show the errors of WXIS
  * @return array rows key => text; "mfn" is added
  */
-function clist_read(string $base, array $formats, string $expression = "", int $mfn = 0): array
+function clist_read(string $base, array $formats, string $expression = "", int $mfn = 0, bool $quiet = false): array
 {
 	global $db_path, $xWxis, $Wxis, $wxisUrl, $arrHttp;
 	$pft = "'~|',f(mfn,1,0)";
@@ -186,7 +282,9 @@ function clist_read(string $base, array $formats, string $expression = "", int $
 		$query .= "&from=" . ($mfn > 0 ? $mfn : 1) . "&to=" . ($mfn > 0 ? $mfn : 999999999);
 	}
 	$contenido = array();
+	if ($quiet) ob_start();
 	include(__DIR__ . "/../common/wxis_llamar.php");
+	if ($quiet) ob_end_clean();
 	$rows = array();
 	$keys = array_keys($formats);
 	// A long value can come in more than one line
@@ -274,12 +372,39 @@ function clist_in_view(string $view, string $state): bool
 	return ($view == "loaned" and $state == "overdue") or ($view == "active" and $state == "ready");
 }
 
+/**
+ * Rows for the columns of ABCD and of the library. WXIS gives no record at all when
+ * one format is wrong: then the formats of the library are tried one by one, and the
+ * wrong ones are left empty.
+ */
+function clist_read_columns(string $base, array $def, string $expression, int $mfn): array
+{
+	$formats = $extra = array();
+	foreach ($def["own"] as $key => $c) if ($c[2] != "") $formats[$key] = $c[2];
+	foreach ($def["columns"] as $key => $c) {
+		if (!isset($def["own"][$key])) $extra[$key] = circ_search_is_ansi($base) ? mb_convert_encoding($c[2], "ISO-8859-1", "UTF-8") : $c[2];
+	}
+	if (count($extra) == 0) return clist_read($base, $formats, $expression, $mfn);
+	$rows = clist_read($base, $formats + $extra, $expression, $mfn, true);
+	if (count($rows) > 0) return $rows;
+	$rows = clist_read($base, $formats, $expression, $mfn);
+	if (count($rows) == 0) return $rows;
+	$good = array();
+	foreach ($extra as $key => $format) {
+		if (count(clist_read($base, array($key => $format), "", $rows[0]["mfn"], true)) == 1) $good[$key] = $format;
+	}
+	if (count($good) > 0) {
+		$again = clist_read($base, $formats + $good, $expression, $mfn, true);
+		if (count($again) > 0) $rows = $again;
+	}
+	foreach ($rows as $i => $r) $rows[$i] += array_fill_keys(array_keys($extra), "");
+	return $rows;
+}
+
 /** Rows of a view, with the name of the borrower and the situation. */
 function clist_rows(string $base, array $def, string $view, int $mfn = 0): array
 {
-	$formats = array();
-	foreach ($def["columns"] as $key => $c) if ($c[2] != "") $formats[$key] = $c[2];
-	$rows = clist_read($base, $formats, $mfn > 0 ? "" : ($def["index"][$view] ?? ""), $mfn);
+	$rows = clist_read_columns($base, $def, $mfn > 0 ? "" : ($def["index"][$view] ?? ""), $mfn);
 	$users = array();
 	if ($base != "users" and count($rows) > 0) {
 		if ($mfn > 0) $users = clist_users($rows[0]["user"]);
@@ -371,7 +496,7 @@ function clist_match_words(array $r, array $def, string $search): bool
 /** Sorts by a column; the empty values always go to the end. */
 function clist_sort(array $rows, array $def, string $key, bool $desc): array
 {
-	$kind = $def["columns"][$key][1] ?? "mfn";
+	$kind = $def["columns"][$key][1] ?? $def["own"][$key][1] ?? "mfn";
 	$values = array();
 	foreach ($rows as $i => $r) {
 		$v = $r[$key] ?? "";

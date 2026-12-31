@@ -245,7 +245,7 @@ foreach ($rows as $r) {
 			if ($base != "users" and !$r["user_found"] and $r["user"] != "") $html = '<span class="cl-missing">' . clist_h(clist_t("clist_no_user")) . '</span>';
 			elseif ($can_loan and !$print and $r["user"] != "") $html = '<a href="panel_loans.php?usuario=' . rawurlencode($r["user"]) . '" title="' . clist_h(clist_t("statment")) . '">' . ($html != "" ? $html : clist_h($r["user"])) . '</a>';
 		}
-		echo '<td' . ($c[1] == "date" || $c[1] == "state" ? ' class="cl-nowrap"' : (in_array($key, array("title", "reason", "notes")) ? ' class="cl-long"' : '')) . '>' . $html . '</td>';
+		echo '<td' . ($c[1] == "date" || $c[1] == "state" ? ' class="cl-nowrap"' : (in_array($key, array("title", "reason", "notes"), true) || ($c[1] == "text" && strpos($key, "c_") === 0) ? ' class="cl-long"' : '')) . '>' . $html . '</td>';
 	}
 	if (!$print) {
 		echo '<td class="cl-nowrap cl-row-actions">';
