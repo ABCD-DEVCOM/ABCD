@@ -9,6 +9,7 @@
  * The two divs are still closed by the page, as before.
  *
  * 2026-12-21 rogercgui Created.
+ * 2026-12-31 rogercgui Columns of the lists (adm_lists.php)
  */
 
 /**
@@ -31,6 +32,7 @@ function circ_config_items(): array
 	if (isset($ILL)) $policy[] = array("interbib_configure.php", "r_ill", "fa-handshake", array());
 	$back = "&encabezado=s&retorno=../circulation/configure_menu.php";
 	$outputs = array(
+		array("adm_lists.php", "clist_cfg", "fa-columns", array()),
 		array("receipts.php?base=trans" . $back, "receipts", "fa-receipt", array("receipts_ex.php")),
 		array("../dbadmin/pft.php?base=trans" . $back, "reports_trans", "fa-exchange-alt", array()),
 		array("../dbadmin/pft.php?base=suspml" . $back, "reports_suspml", "fa-user-slash", array()),
