@@ -18,6 +18,7 @@
 20261130 rogercgui OPAC: query values converted to ISO-8859-1 for ANSI databases (as the output is converted to UTF-8)
 20261225 rogercgui Hooks abcd_wxis_before (a plugin can refuse the operation) and abcd_wxis_after
 20261230 rogercgui Password of the library users only for CENTRAL_ALL (inc_private_fields.php)
+20261231 rogercgui Check the functions allowed in a format from the request (inc_pft_guard.php)
 */
 global $def_db,$server_url, $wxis_exec, $wxisUrl, $unicode,$charset,$cgibin_path,$postMethod,$meta_encoding,$def,$arrHttp;
 global $ABCD_scripts_path,$app_path, $log;
@@ -43,6 +44,12 @@ if (function_exists('abcd_run_hook')) {
 // Fields that the operator can not see
 include_once __DIR__."/inc_private_fields.php";
 $query=abcd_private_query($query,$IsisScript,(string)$actual_db);
+
+// Check the functions allowed in a format that comes in the request
+if (is_file(__DIR__."/inc_pft_guard.php")) {
+    include_once __DIR__."/inc_pft_guard.php";
+    abcd_pft_query_guard($query);
+}
 
 // Always read dr_path.def
 if (file_exists($db_path.$actual_db."/dr_path.def")){

@@ -66,6 +66,11 @@ if (isset($arrHttp["seleccionados"]))
 	$Opcion="seleccionados";
 
 if (isset($arrHttp["guardarformato"])){
+	if (is_file("../common/inc_pft_guard.php")) {
+		include_once("../common/inc_pft_guard.php");
+		$print_bad=abcd_pft_bad_function(stripslashes($arrHttp["pft"] ?? ""));
+		if ($print_bad!=="" and !isset($_SESSION["permiso"]["CENTRAL_ALL"])) { echo "*** ".$print_bad."() not allowed in a saved format"; die; }
+	}
    	$fp=fopen($db_path.$arrHttp["base"]."/".$arrHttp["Dir"]."/".$arrHttp["nombre"],"w",0);
    	fputs($fp, $arrHttp["pft"]); #write all of $data to our opened file
  		fclose($fp); #close the file

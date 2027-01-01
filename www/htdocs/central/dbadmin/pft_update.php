@@ -53,6 +53,15 @@ foreach (array("base","nombre") as $key) {
 include("../config.php");
 
 include("../lang/dbadmin.php");
+// A format with the server function system() is saved only with all the rights
+if (is_file("../common/inc_pft_guard.php")) {
+	include_once("../common/inc_pft_guard.php");
+	$pft_bad = abcd_pft_bad_function(stripslashes($arrHttp["pft"] ?? $arrHttp["pftedit"] ?? ""));
+	if ($pft_bad !== "" and !isset($_SESSION["permiso"]["CENTRAL_ALL"])) {
+		echo "<p style='color:red'>*** The function ".$pft_bad."() is not allowed in a format (needs all the rights).</p>";
+		die;
+	}
+}
 include("../lang/admin.php");
 
 if (!isset($arrHttp["Modulo"])) $arrHttp["Modulo"]="";
